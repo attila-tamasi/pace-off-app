@@ -957,6 +957,20 @@ private extension View {
         .environment(AppNavigation())
 }
 
+#Preview("Today (run and walk plan)") {
+    let session = RunWalkPlanner.weeks[3]
+    let store = TrainingPlanStore.shared
+    store.setActive(RunWalkPlanner.plan(.backToRunning, anchor: Weekday(date: Date()), longestRunSeconds: 1_800))
+    return NavigationStack { TodayView() }
+        .environment(TodayViewModel.preview(
+            voiceLine: VoiceCopy().todayCard(for: .runWalk(session.structure)),
+            planStatus: PlanDayStatus(workout: Workout(session), isCompleted: false)))
+        .environment(PreviewProfileStore.populated)
+        .environment(HealthKitService.shared)
+        .environment(store)
+        .environment(AppNavigation())
+}
+
 #Preview("Today (ten-minute minimum)") {
     NavigationStack { TodayView() }
         .environment(TodayViewModel.preview(

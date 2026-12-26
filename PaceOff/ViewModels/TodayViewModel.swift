@@ -410,11 +410,12 @@ public final class TodayViewModel {
         sex: ReferenceSex? = .male,
         vo2Drop: VO2MaxDrop? = nil,
         minimumChosen: Bool = false,
-        shortDays: Int = 0
+        shortDays: Int = 0,
+        planStatus: PlanDayStatus? = nil
     ) -> TodayViewModel {
         let vm = TodayViewModel()
         vm.prescription = DayPrescription.make(
-            planStatus: nil, readiness: readiness?.level, target: target, easyPace: nil,
+            planStatus: planStatus, readiness: readiness?.level, target: target, easyPace: nil,
             longestRunTodayMeters: todayRun?.distanceMeters ?? 0,
             minimumChosen: minimumChosen, longestRunTodaySeconds: todayRun?.durationSeconds ?? 0)
         vm.pastMinimumDays = Set((1..<max(1, shortDays)).compactMap {
