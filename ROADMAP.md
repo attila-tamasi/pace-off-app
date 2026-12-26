@@ -321,7 +321,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ## Step 2 · Breadth: more runners, and more of their running
 
 ### F-10 · Morning weather: what to run, and when
-- **Status:** done (F-10a PR #48, F-10b PR #NN)
+- **Status:** done (F-10a PR #48, F-10b PR #89)
 - **Size:** L   ·   **Merge:** see the sub-items
 - **Problem:** Pace Off says how far to run, not when. The owner wants the app to check each morning's forecast in the background and send a notification saying what to run and when.
 - **Approach:** WeatherKit (Apple's system framework: no third-party service, key or server of ours) and Core Location's When In Use permission at approximate accuracy. The background refresh fetches the day's hourly forecast; a pure planner picks the run's window; the morning push carries it. iOS decides when background refreshes run, so the push uses the last forecast fetched before it and leaves the weather out when that's over 12 hours old.
@@ -333,7 +333,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - Heat over 25 °C adds "go by effort, not pace" to the plan workout's pace band.
 - **Sub-items:**
   - **F-10a · Run-window planner** (M, `auto`), **done (PR #48)**: a pure function in `PaceOffShared` that takes an hourly forecast (temperature, feels-like, precipitation chance and amount, wind, daylight) plus the day's run (plan workout or target; none on a rest day) and returns the window and a one-line reason ("Dry and 12 °C 07:00–09:00; rain from 16:00"). Tests: rain all afternoon, a hot midday, strong wind, rain all day, a rest day.
-  - **F-10b · Forecast in the morning push**, **done (PR #NN)** (M, `auto`; it adds the WeatherKit entitlement and a location privacy string, so its PR says so): the Profile switch and location request, WeatherKit in `BackgroundRefreshService` and the foreground refresh, the forecast cached in the App Group, and `DailyPushPlanner`'s morning body leading with the window. Done when the morning push names the window whenever a fresh forecast exists, and reads exactly as today without location or forecast.
+  - **F-10b · Forecast in the morning push**, **done (PR #89)** (M, `auto`; it adds the WeatherKit entitlement and a location privacy string, so its PR says so): the Profile switch and location request, WeatherKit in `BackgroundRefreshService` and the foreground refresh, the forecast cached in the App Group, and `DailyPushPlanner`'s morning body leading with the window. Done when the morning push names the window whenever a fresh forecast exists, and reads exactly as today without location or forecast.
 
 ### F-22 · Heat changes the pace, not only the hour
 - **Status:** todo
@@ -1005,7 +1005,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
-- [ ] PR #NN (needs a real iPhone with WeatherKit on for the App ID): Profile → Weather-aware advice: iOS's location prompt, then Today's "When to run" card within seconds; the next morning's push leading with the window; the "Location is off" line after refusing; off removes the card
+- [ ] PR #89 (needs a real iPhone with WeatherKit on for the App ID): Profile → Weather-aware advice: iOS's location prompt, then Today's "When to run" card within seconds; the next morning's push leading with the window; the "Location is off" line after refusing; off removes the card
 - [ ] PR #86: the afternoon push's "Just 10 minutes" button (touch and hold the push): it opens Today with the day already changed; after choosing, the Lock Screen widget, Siri, our watch app and Apple's Workout app all say 10 minutes, and Undo brings the day back
 - [ ] VO₂ max and breaks (PR #85): at the largest text sizes, Today's paired cards stacked one under the other; the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
 - [ ] PR #83: on an iPad with real Health data: Statistics (range picker, totals, bars, this year against last, trends; touch and hold a chart for one reading), Runs beside the open run and its sort menu, the avatar's Profile, onboarding (four steps, iPad copy), landscape, a narrow window, the sidebar, ⌘1 / ⌘2 / ⌘R, VoiceOver over the charts, Increase Contrast and Reduce Transparency. On iPhone: run detail's tiles now fit as many columns as the width allows
@@ -1057,7 +1057,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
-- 2026-12-26 · F-10b: the morning push says when to run, by Apple Weather's forecast, behind a Profile switch; Today shows the same (PR #NN)
+- 2026-12-26 · F-10b: the morning push says when to run, by Apple Weather's forecast, behind a Profile switch; Today shows the same (PR #89)
 - 2026-12-26 · D-01: the Apple Watch app rewritten: the day reaches the watch, Today, run and summary screens, route recording, complications (PR #82)
 - 2026-11-17 · F-08a3: the day's words from `PaceOffShared` reach the String Catalog: voice lines, readiness sentences, adjustment and cap notes, check-in answers, tone names and the run-window reason (PR #80)
 - 2026-11-16 · F-08a2b: onboarding, Profile, the plan screens, sign-in and the legal screens reach the String Catalog; the English legal text is unchanged (PR #79)
