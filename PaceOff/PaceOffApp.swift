@@ -98,23 +98,6 @@ struct PaceOffApp: App {
 
     @ViewBuilder
     private var content: some View {
-        if let shot = UserDefaults.standard.string(forKey: "shot") {
-            NavigationStack { TodayView() }
-                .environment(TodayViewModel.preview(
-                    voiceLine: shot == "offer" ? "Yesterday was 8. Today is 8. Earn the streak."
-                        : shot == "done" ? "You didn't feel like it and went anyway. Today counts."
-                        : "10 easy minutes. Getting out the door is the whole job.",
-                    todayRun: shot == "done" ? RunRecord(startDate: Date(), endDate: Date(), distanceMeters: 1_620, durationSeconds: 640) : nil,
-                    readiness: .sampleGreen, minimumChosen: shot != "offer", shortDays: shot == "three" ? 3 : 0))
-                .environment(PreviewProfileStore.populated)
-                .environment(AppNavigation())
-                .dynamicTypeSize(UserDefaults.standard.bool(forKey: "big") ? .accessibility3 : .large)
-                .task {
-                    guard shot == "three", planStore.activePlan == nil else { return }
-                    let plan = TrainingPlanGenerator().generate(TrainingPlanInputs(goal: .halfMarathon, tier: .medium, vo2Max: 48))
-                    planStore.setActive(plan)
-                }
-        } else {
         switch stage {
         case .splash:
             SplashView(onFinished: advanceFromSplash)
@@ -136,7 +119,6 @@ struct PaceOffApp: App {
             } else {
                 coachRoot
             }
-        }
         }
     }
 
