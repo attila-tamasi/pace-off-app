@@ -58,6 +58,8 @@ public enum AppGroup {
         public static let hasSeenRun = "paceoff.hasSeenRun"
         /// The Profile switch "Weather-aware advice", off until turned on.
         public static let weatherAdvice = "paceoff.weatherAdvice"
+        /// The heat today's paces were last eased for (`HeatEasing`).
+        public static let heatShown = "paceoff.heatShown"
         /// On the watch: the day the iPhone last sent (`WatchDay`, JSON) and
         /// the last run recorded there (`RunRecord`, JSON).
         public static let watchDay = "paceoff.watch.day"

@@ -114,21 +114,21 @@ public final class NotificationScheduler {
         }
     }
 
-    /// The forecast changed: writes it into the morning pushes still to
+    /// The forecast changed: writes it into the run's pushes still to
     /// come, or out of them, and leaves the rest of the day alone. Works
     /// from the scheduled pushes themselves, so a background refresh on a
     /// locked phone, which can't read Health, still brings the morning's
     /// weather up to date.
     public func updateWeather() async {
         let cleared = clearedCount
-        let pushes = await Self.scheduledMorningPushes()
+        let pushes = await Self.scheduledRunPushes()
         guard cleared == clearedCount else { return }
         for push in pushes where push.fireDate > Date() {
             schedule(push)
         }
     }
 
-    nonisolated private static func scheduledMorningPushes() async -> [DailyPush] {
+    nonisolated private static func scheduledRunPushes() async -> [DailyPush] {
         await withCheckedContinuation { continuation in
             UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
                 continuation.resume(returning: requests.compactMap { request in

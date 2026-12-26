@@ -152,4 +152,15 @@ public struct RunForWeather: Codable, Sendable, Equatable {
         return RunWindowPlanner.window(forecast: forecast.hours, runMinutes: minutes, from: date,
                                        calendar: calendar, format: format)
     }
+
+    /// How warm the run will feel: the mean over its window from `date` on,
+    /// or, once no window is left in the day, over the hours a run started
+    /// at `date` takes. Nil without a fresh forecast for them.
+    public func feelsLikeC(in forecast: RunForecast?, from date: Date, calendar: Calendar = .current) -> Double? {
+        if let window = window(in: forecast, from: date, calendar: calendar) { return window.feelsLikeC }
+        guard let forecast, forecast.isFresh(at: date) else { return nil }
+        let end = date.addingTimeInterval(minutes * 60)
+        let hours = forecast.hours.filter { $0.date < end && $0.date.addingTimeInterval(3_600) > date }
+        return hours.isEmpty ? nil : hours.reduce(0) { $0 + $1.feelsLikeC } / Double(hours.count)
+    }
 }

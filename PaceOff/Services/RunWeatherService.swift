@@ -199,9 +199,16 @@ extension DayPrescription {
         return RunForWeather(self)?.window(in: forecast, from: start)
     }
 
-    /// The day with its paces eased for the heat in that window.
+    /// The day with its paces eased for the heat in that window, or from
+    /// `now` on once none is left. A finished run keeps the easing it was
+    /// shown with.
     @MainActor func eased(for forecast: RunForecast?, now: Date) -> DayPrescription {
-        eased(forFeelsLikeC: window(in: forecast, now: now)?.feelsLikeC)
+        let defaults = AppGroup.sharedDefaults
+        guard !isDone else { return eased(by: HeatEasing.shown(in: defaults, now: now)) }
+        let start = DailyPushPlanner.Schedule.stored(in: defaults).windowStart(now: now)
+        let day = eased(forFeelsLikeC: RunForWeather(self)?.feelsLikeC(in: forecast, from: start))
+        HeatEasing.saveShown(day.heat, in: defaults, now: now)
+        return day
     }
 }
 

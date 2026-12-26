@@ -69,10 +69,13 @@ final class RunForecastTests: XCTestCase {
         XCTAssertNotEqual(text(morning, forecast(fetched: date(day: 6, hour: 20))), morning?.body)
     }
 
-    func test_onlyMorningPushes_carryWeather() {
+    func test_onlyMorningPushes_sayWhenToRun() {
         let (day, status) = planDay(easy)
         for push in pushes(now: date(day: 7, hour: 6), prescription: day, status: status) {
-            XCTAssertEqual(push.run != nil, push.slot == .morning || push.slot == .nextMorning, push.slot.rawValue)
+            let mild = forecast(fetched: push.fireDate.addingTimeInterval(-3_600))
+            guard push.slot != .nextMorning else { continue }
+            XCTAssertNotNil(push.run, push.slot.rawValue)
+            XCTAssertEqual(text(push, mild) != push.body, push.slot == .morning, push.slot.rawValue)
         }
     }
 

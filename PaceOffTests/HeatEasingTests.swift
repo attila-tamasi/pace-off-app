@@ -77,9 +77,49 @@ final class HeatEasingTests: XCTestCase {
         }
     }
 
-    func test_theAfternoonPush_namesTheEasedPace() {
-        let afternoon = pushes(day(easy).eased(forFeelsLikeC: 25)).first { $0.slot == .afternoon }
-        XCTAssertEqual(afternoon?.body.hasPrefix("Reminder: Today's plan: 8.0 km · 5:12–5:43/km. Paces eased 4%"), true)
+    /// Cool until noon, then hot: the reminder goes by the heat ahead of it,
+    /// not by the morning the runner missed, and says nothing of a window.
+    func test_theAfternoonPush_goesByItsOwnHours() {
+        let hours = forecast(feelsLike: 25).hours
+        let cool = forecast(feelsLike: 15).hours
+        let day8 = RunForecast(place: WeatherPlace(latitude: 47.5, longitude: 19, seenAt: at(6)), fetchedAt: at(6),
+                               hours: Array(cool[..<12] + hours[12...]))
+        for prescription in [day(easy), day(easy).eased(forFeelsLikeC: 35)] {
+            let afternoon = pushes(prescription).first { $0.slot == .afternoon }
+            XCTAssertEqual(afternoon?.text(forecast: day8, calendar: cal, format: format, units: .metric),
+                           "Reminder: Today's plan: 8.0 km · 5:12–5:43/km. "
+                           + "Paces eased 4% for 25 °C. (\u{F8FF} Weather)")
+            XCTAssertEqual(afternoon?.text(forecast: nil, calendar: cal, format: format, units: .metric),
+                           "Reminder: Today's plan: 8.0 km · 5:00–5:30/km.")
+        }
+    }
+
+    func test_theHeatStays_onceNoWindowIsLeft() {
+        let run = RunForWeather(day(easy))
+        let late = at(20).addingTimeInterval(300)
+        let hot = RunForecast(place: WeatherPlace(latitude: 47.5, longitude: 19, seenAt: at(18)), fetchedAt: at(18),
+                              hours: forecast(feelsLike: 30).hours)
+        XCTAssertNil(run?.window(in: hot, from: late, calendar: cal, format: format))
+        XCTAssertEqual(run?.feelsLikeC(in: hot, from: late, calendar: cal) ?? 0, 30, accuracy: 1e-9)
+        XCTAssertNil(run?.feelsLikeC(in: nil, from: late, calendar: cal))
+        XCTAssertNil(run?.feelsLikeC(in: forecast(feelsLike: 30), from: late, calendar: cal), "fetched 15 hours ago")
+    }
+
+    func test_aFinishedRun_keepsTheEasingItWasShownWith() throws {
+        let name = "HeatEasingTests"
+        let defaults = try XCTUnwrap(UserDefaults(suiteName: name))
+        defer { defaults.removePersistentDomain(forName: name) }
+        HeatEasing.saveShown(HeatEasing(feelsLikeC: 25), in: defaults, now: at(8))
+        XCTAssertNil(HeatEasing.shown(in: defaults, now: at(8).addingTimeInterval(86_400), calendar: cal))
+
+        let done = day(easy, runToday: 8_000).eased(by: HeatEasing.shown(in: defaults, now: at(20), calendar: cal))
+        XCTAssertTrue(done.isDone)
+        let row = LedgerPrescription(done, readiness: nil)
+        XCTAssertEqual(row.paceMinSecPerKm ?? 0, 312, accuracy: 1e-6)
+        XCTAssertEqual(row.heat, HeatEasing(feelsLikeC: 25))
+
+        HeatEasing.saveShown(nil, in: defaults, now: at(9))
+        XCTAssertNil(HeatEasing.shown(in: defaults, now: at(9), calendar: cal))
     }
 
     func test_aDarkWindow_suggestsACheckIn() {

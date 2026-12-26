@@ -180,9 +180,13 @@ public struct DayPrescription: Sendable, Equatable {
     /// feels-like temperature of the run's window. Unchanged without a band
     /// or a window, in mild weather, and once the run is done.
     public func eased(forFeelsLikeC feelsLikeC: Double?) -> DayPrescription {
+        isDone ? withoutHeat : eased(by: feelsLikeC.flatMap { HeatEasing(feelsLikeC: $0) })
+    }
+
+    /// The day with its pace band slowed by `heat`, done or not.
+    public func eased(by heat: HeatEasing?) -> DayPrescription {
         let plain = withoutHeat
-        guard plain.kind == .run, !plain.isDone, let fast = plain.paceMinSecPerKm, let slow = plain.paceMaxSecPerKm,
-              let heat = feelsLikeC.flatMap({ HeatEasing(feelsLikeC: $0) })
+        guard plain.kind == .run, let heat, let fast = plain.paceMinSecPerKm, let slow = plain.paceMaxSecPerKm
         else { return plain }
         var day = plain.withPaces(heat.eased(fast), heat.eased(slow))
         day.heat = heat

@@ -34,4 +34,31 @@ public struct HeatEasing: Codable, Sendable, Equatable {
     public func note(_ format: WeatherFormat = .runner) -> String {
         String(localized: "Paces eased \(percent)% for \(format.degrees(feelsLikeC))")
     }
+
+    // MARK: - What the runner was shown
+
+    private struct Shown: Codable {
+        let day: Date
+        let heat: HeatEasing
+    }
+
+    /// The easing today's paces were last shown with, so a finished run is
+    /// held to the pace that was asked for. Nil when there was none.
+    public static func shown(in defaults: UserDefaults?, now: Date = Date(),
+                             calendar: Calendar = .current) -> HeatEasing? {
+        guard let data = defaults?.data(forKey: AppGroup.Keys.heatShown),
+              let shown = try? JSONDecoder().decode(Shown.self, from: data),
+              calendar.isDate(shown.day, inSameDayAs: now)
+        else { return nil }
+        return shown.heat
+    }
+
+    public static func saveShown(_ heat: HeatEasing?, in defaults: UserDefaults?, now: Date = Date()) {
+        let data = heat.flatMap { try? JSONEncoder().encode(Shown(day: now, heat: $0)) }
+        if let data {
+            defaults?.set(data, forKey: AppGroup.Keys.heatShown)
+        } else {
+            defaults?.removeObject(forKey: AppGroup.Keys.heatShown)
+        }
+    }
 }
