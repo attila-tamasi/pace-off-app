@@ -48,7 +48,7 @@ struct SampleScreen: View {
         case .problem: today(.threshold, problem: .healthAccess)
         case .run: run(meters: 5_760, pace: 266, guide: RunGuide(day: .threshold))
         case .timed: run(meters: 520, pace: 392, guide: RunGuide(day: .tenMinutes), seconds: 204)
-        case .walking: run(meters: 1_180, pace: 690, guide: RunGuide(day: .runWalk), seconds: 640)
+        case .walking: run(meters: 1_180, pace: 690, guide: RunGuide(day: .runWalk), seconds: 520)
         case .free: run(meters: 1_240, pace: nil, guide: RunGuide(day: nil))
         case .paused: run(meters: 5_760, pace: nil, guide: RunGuide(day: .threshold), isPaused: true)
         case .summary: summary(meters: 9_040, isSaved: true)
