@@ -44,7 +44,9 @@ final class RunForecastTests: XCTestCase {
     }
 
     private func text(_ push: DailyPush?, _ forecast: RunForecast?) -> String? {
+        // The leading zero of 08:00 is the system's to keep or drop.
         push?.text(forecast: forecast, calendar: cal, format: format)
+            .replacingOccurrences(of: "\\b0(\\d:)", with: "$1", options: .regularExpression)
     }
 
     // MARK: - The push
@@ -54,7 +56,7 @@ final class RunForecastTests: XCTestCase {
         let morning = pushes(now: date(day: 7, hour: 6), prescription: day, status: status).first
         XCTAssertEqual(morning?.slot, .morning)
         XCTAssertEqual(text(morning, forecast(fetched: date(day: 7, hour: 5))),
-                       "Dry and 12 °C 08:00–09:00; rain from 16:00. Today's plan: \(easy.summary). (\u{F8FF} Weather)")
+                       "Dry and 12 °C 8:00–9:00; rain from 16:00. Today's plan: \(easy.summary). (\u{F8FF} Weather)")
     }
 
     func test_withoutAFreshForecast_thePushReadsAsItDid() {
@@ -100,7 +102,7 @@ final class RunForecastTests: XCTestCase {
         // hour's window is.
         let next = pushes(now: date(day: 7, hour: 22), prescription: nil).last { $0.slot == .nextMorning }
         XCTAssertEqual(text(next, forecast(fetched: date(day: 7, hour: 22))),
-                       "Dry and 12 °C 08:00–09:00; rain from 16:00. \(DailyPushPlanner.newDayBody) (\u{F8FF} Weather)")
+                       "Dry and 12 °C 8:00–9:00; rain from 16:00. \(DailyPushPlanner.newDayBody) (\u{F8FF} Weather)")
     }
 
     func test_aScheduledPush_survivesBeingKeptAsJSON() throws {
