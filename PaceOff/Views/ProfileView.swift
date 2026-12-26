@@ -23,6 +23,7 @@ struct ProfileView: View {
     @AppStorage(AppGroup.Keys.notificationsEnabled, store: AppGroup.sharedDefaults)
     private var pushesEnabled: Bool = true
     @State private var bestEfforts = BestEffortService.shared
+    @State private var weather = RunWeatherService.shared
     /// What iOS allows, read when the section appears and after each ask.
     @State private var pushPermission: NotificationScheduler.Permission?
     @Environment(\.openURL) private var openURL
@@ -382,6 +383,8 @@ struct ProfileView: View {
                     divider
                     voiceRow
                     divider
+                    weatherRow
+                    divider
                 }
                 unitsRow
                 divider
@@ -480,6 +483,39 @@ struct ProfileView: View {
                       color: .purple,
                       title: String(localized: "Voice"),
                       value: String(localized: "Drill Sergeant"))
+    }
+
+    /// Off until turned on: that's when iOS asks for the location.
+    private var weatherRow: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: Binding(get: { weather.isEnabled },
+                                 set: { on in Task { await weather.setEnabled(on) } })) {
+                preferenceLabel(icon: "cloud.sun.fill", color: .teal,
+                                title: String(localized: "Weather-aware advice"), value: nil)
+            }
+            if weather.isDenied {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Label("Location is off for Pace Off in iOS. Open Settings", systemImage: "location.slash")
+                        .font(.system(.footnote, design: .rounded, weight: .medium))
+                        .frame(maxWidth: .infinity, alignment: .leading)
+                }
+                .buttonStyle(.plain)
+                .foregroundStyle(Color.accentColor)
+            }
+            Text("The morning push says when to run, by the forecast for your approximate location. Only Apple Weather gets that location.")
+                .font(.system(.caption, design: .rounded))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+            WeatherSourcesLink()
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
+        .onAppear { weather.checkPermission() }
+        .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
+            weather.checkPermission()
+        }
     }
 
     private var healthRow: some View {

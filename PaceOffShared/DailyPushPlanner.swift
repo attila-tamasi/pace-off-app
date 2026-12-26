@@ -12,9 +12,9 @@
 
 import Foundation
 
-public struct DailyPush: Equatable, Sendable {
+public struct DailyPush: Codable, Equatable, Sendable {
 
-    public enum Slot: String, Sendable, CaseIterable {
+    public enum Slot: String, Codable, Sendable, CaseIterable {
         /// Today's target, or the plan's rest-day note.
         case morning
         /// Reminder when today's run hasn't happened yet.
@@ -46,12 +46,31 @@ public struct DailyPush: Equatable, Sendable {
     public let body: String
     /// The push carries the "Just 10 minutes" button (`MinimumDay`).
     public let offersMinimum: Bool
+    /// The run a morning push may place in the day by the forecast. Nil on
+    /// every other push, and on a morning without a run.
+    public let run: RunForWeather?
 
-    public init(slot: Slot, fireDate: Date, body: String, offersMinimum: Bool = false) {
+    public init(slot: Slot, fireDate: Date, body: String, offersMinimum: Bool = false,
+                run: RunForWeather? = nil) {
         self.slot = slot
         self.fireDate = fireDate
         self.body = body
         self.offersMinimum = offersMinimum
+        self.run = run
+    }
+
+    /// The text that goes out: a morning push with a run leads with when to
+    /// run, by the forecast ("Dry and 12 °C 08:00–09:00; rain from 16:00."),
+    /// and names Apple Weather, as its terms ask. Without a forecast still
+    /// fresh when the push fires, it's `body` as it stands. Kept apart from
+    /// `body`, so a newer forecast can rewrite a push already scheduled.
+    public func text(forecast: RunForecast?, calendar: Calendar = .current,
+                     format: WeatherFormat = .runner) -> String {
+        guard let run, let window = run.window(in: forecast, from: fireDate, calendar: calendar, format: format)
+        else { return body }
+        var weather = "\(window.reason)."
+        if window.goByEffort, run.hasPace { weather += " \(RunWindow.effortNote)" }
+        return "\(weather) \(body) (\(RunWindow.attribution))"
     }
 }
 
@@ -77,6 +96,13 @@ public struct DailyPushPlanner: Sendable {
             self.eveningHour = (1...23).contains(eveningHour) ? eveningHour : Self.defaultEveningHour
         }
 
+        /// The hours the runner set, the defaults where they set none.
+        public static func stored(in defaults: UserDefaults?) -> Schedule {
+            Schedule(morningHour: defaults?.integer(forKey: AppGroup.Keys.notificationMorningHour) ?? 0,
+                     afternoonHour: defaults?.integer(forKey: AppGroup.Keys.notificationAfternoonHour) ?? 0,
+                     eveningHour: defaults?.integer(forKey: AppGroup.Keys.notificationEveningHour) ?? 0)
+        }
+
         /// The local time a slot fires at, the one place the settings
         /// screen and the planner both read: the afternoon push goes at
         /// half past its hour, the others on the hour.
@@ -87,6 +113,14 @@ public struct DailyPushPlanner: Sendable {
             case .evening:               return (eveningHour, 0)
             default:                     return (morningHour, 0)
             }
+        }
+
+        /// Where the search for the day's window starts at `now`: the morning
+        /// push, or now once that's gone. Before it the runner's day hasn't
+        /// begun.
+        public func windowStart(now: Date, calendar: Calendar = .current) -> Date {
+            let morning = calendar.date(bySettingHour: morningHour, minute: 0, second: 0, of: now) ?? now
+            return max(now, morning)
         }
 
         public static let standard = Schedule(
@@ -239,7 +273,8 @@ public struct DailyPushPlanner: Sendable {
             pushes.append(DailyPush(
                 slot: .morning,
                 fireDate: time(of: .morning, in: inputs.schedule, on: inputs.now),
-                body: body
+                body: body,
+                run: inputs.prescription.flatMap { RunForWeather($0) }
             ))
             pushes.append(DailyPush(
                 slot: .afternoon,
@@ -259,12 +294,14 @@ public struct DailyPushPlanner: Sendable {
         pushes = pushes.filter { $0.fireDate > inputs.now }
 
         if let tomorrow = calendar.date(byAdding: .day, value: 1, to: inputs.now) {
+            let next = nextMorning(plan: inputs.plan, tomorrow: tomorrow,
+                                   trainingBreak: TrainingBreak(days: inputs.daysSinceLastRun.map { $0 + 1 }),
+                                   units: inputs.units)
             pushes.append(DailyPush(
                 slot: .nextMorning,
                 fireDate: time(of: .nextMorning, in: inputs.schedule, on: tomorrow),
-                body: nextMorningBody(plan: inputs.plan, tomorrow: tomorrow,
-                                      trainingBreak: TrainingBreak(days: inputs.daysSinceLastRun.map { $0 + 1 }),
-                                      units: inputs.units)
+                body: next.body,
+                run: unwell ? nil : next.run
             ))
             if !unwell {
                 pushes += awayPushes(for: inputs, after: tomorrow)
@@ -316,22 +353,24 @@ public struct DailyPushPlanner: Sendable {
     }
 
     /// Tomorrow's plan workout when there is one, else a nudge to open the
-    /// app. Today's target never carries over.
-    private func nextMorningBody(plan: TrainingPlan?, tomorrow: Date, trainingBreak: TrainingBreak?,
-                                 units: UnitFormatter) -> String {
+    /// app, and the run the forecast can place. Today's target never carries
+    /// over.
+    private func nextMorning(plan: TrainingPlan?, tomorrow: Date, trainingBreak: TrainingBreak?,
+                             units: UnitFormatter) -> (body: String, run: RunForWeather?) {
         let newDay = trainingBreak.map {
             String(localized: "\($0.headline). One easy run ends it. Open Pace Off for today's.")
         } ?? Self.newDayBody
         // Midday, so the plan's own calendar lands on the same day.
         let midday = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: tomorrow) ?? tomorrow
-        guard let day = plan?.todayDay(today: midday) else { return newDay }
+        guard let day = plan?.todayDay(today: midday) else { return (newDay, .unknown) }
         let workout = day.workout
-        if workout.kind == .rest { return day.strength.map(Self.strengthDayBody) ?? Self.restDayBody }
-        if workout.kind == .race { return Self.raceDayBody(workout, units: units) }
+        if workout.kind == .rest { return (day.strength.map(Self.strengthDayBody) ?? Self.restDayBody, nil) }
+        if workout.kind == .race { return (Self.raceDayBody(workout, units: units), nil) }
         // Today's refresh will cut the plan's run after a long break, so
         // this push doesn't name its distance.
-        if let trainingBreak, trainingBreak.days >= TrainingBreak.easePlanFromDays { return newDay }
-        return "\(Self.planLine(workout, then: day.strength, units: units)). Open Pace Off for your target."
+        if let trainingBreak, trainingBreak.days >= TrainingBreak.easePlanFromDays { return (newDay, .unknown) }
+        return ("\(Self.planLine(workout, then: day.strength, units: units)). Open Pace Off for your target.",
+                RunForWeather(workout))
     }
 
     /// Days earlier this week (Monday-based, as the training plan's weeks)

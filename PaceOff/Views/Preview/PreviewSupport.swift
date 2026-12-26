@@ -27,6 +27,14 @@ extension UserProfile {
 
 // MARK: - Sample runs
 
+extension RunWindow {
+    static var sample: RunWindow {
+        let start = Calendar.current.startOfDay(for: Date()).addingTimeInterval(8 * 3_600)
+        return RunWindow(start: start, end: start.addingTimeInterval(3_600), isClear: true, goByEffort: false,
+                         reason: "Dry and 12 °C 08:00–09:00; rain from 16:00")
+    }
+}
+
 extension RunRecord {
     /// A single representative 8 km run with full running-dynamics data.
     static var sample: RunRecord {

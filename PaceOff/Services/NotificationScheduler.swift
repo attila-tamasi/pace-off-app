@@ -33,6 +33,9 @@ public final class NotificationScheduler {
         let overrideBody: String?
     }
     @ObservationIgnored private var lastDay: DayInputs?
+    /// Counts the times the daily pushes were cleared, so a weather update
+    /// that was reading them never brings an old one back.
+    @ObservationIgnored private var clearedCount = 0
 
     private init() {}
 
@@ -79,11 +82,6 @@ public final class NotificationScheduler {
 
         let state = VoiceState(target: target, yesterday: yesterday, currentStreak: currentStreak,
                                planStatus: planStatus, prescription: prescription)
-        let times = DailyPushPlanner.Schedule(
-            morningHour: defaults?.integer(forKey: AppGroup.Keys.notificationMorningHour) ?? 0,
-            afternoonHour: defaults?.integer(forKey: AppGroup.Keys.notificationAfternoonHour) ?? 0,
-            eveningHour: defaults?.integer(forKey: AppGroup.Keys.notificationEveningHour) ?? 0
-        )
         let pushes = DailyPushPlanner().pushes(for: DailyPushPlanner.Inputs(
             now: Date(),
             body: overrideBody ?? voice.notification(for: state),
@@ -92,7 +90,7 @@ public final class NotificationScheduler {
             planStatus: planStatus,
             prescription: prescription,
             daysSinceLastRun: target.daysSinceLastRun,
-            schedule: times,
+            schedule: .stored(in: defaults),
             units: .runner
         ))
 
@@ -115,6 +113,34 @@ public final class NotificationScheduler {
             await BackgroundRefreshService.shared.refreshHealthData()
         }
     }
+
+    /// The forecast changed: writes it into the morning pushes still to
+    /// come, or out of them, and leaves the rest of the day alone. Works
+    /// from the scheduled pushes themselves, so a background refresh on a
+    /// locked phone, which can't read Health, still brings the morning's
+    /// weather up to date.
+    public func updateWeather() async {
+        let cleared = clearedCount
+        let pushes = await Self.scheduledMorningPushes()
+        guard cleared == clearedCount else { return }
+        for push in pushes where push.fireDate > Date() {
+            schedule(push)
+        }
+    }
+
+    nonisolated private static func scheduledMorningPushes() async -> [DailyPush] {
+        await withCheckedContinuation { continuation in
+            UNUserNotificationCenter.current().getPendingNotificationRequests { requests in
+                continuation.resume(returning: requests.compactMap { request in
+                    (request.content.userInfo[pushInfoKey] as? Data)
+                        .flatMap { try? JSONDecoder().decode(DailyPush.self, from: $0) }
+                })
+            }
+        }
+    }
+
+    /// Where a push that can carry weather keeps itself, as JSON.
+    nonisolated private static let pushInfoKey = "push"
 
     /// Today has no target (no run in Health yet): clear its pushes and
     /// forget its inputs, so a settings change can't bring them back.
@@ -186,7 +212,10 @@ public final class NotificationScheduler {
     private func schedule(_ push: DailyPush) {
         let content = UNMutableNotificationContent()
         content.title = "Pace Off"
-        content.body = push.body
+        content.body = push.text(forecast: RunWeatherService.shared.forecast)
+        if push.run != nil, let data = try? JSONEncoder().encode(push) {
+            content.userInfo = [Self.pushInfoKey: data]
+        }
         content.sound = .default
         content.threadIdentifier = "paceoff.daily"
         if push.offersMinimum { content.categoryIdentifier = NotificationActions.minimumCategory }
@@ -206,12 +235,14 @@ public final class NotificationScheduler {
     /// Removes today's scheduled pushes and leaves everything else. Called
     /// when there's no target to push for: no runs in Health yet.
     public func cancelDailyPushes() {
+        clearedCount += 1
         center.removePendingNotificationRequests(withIdentifiers: Self.dailyIds)
     }
 
     /// Removes every scheduled and delivered Pace Off notification. Called
     /// on sign-out.
     public func cancelAll() {
+        clearedCount += 1
         center.removeAllPendingNotificationRequests()
         center.removeAllDeliveredNotifications()
     }
