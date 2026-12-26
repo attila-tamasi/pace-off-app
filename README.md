@@ -1,6 +1,6 @@
 # Pace Off
 
-A no-excuses running app for iPhone and Apple Watch. Reads your VO₂ max and runs from Apple Health, computes a daily push target, and refuses to let you skip.
+A no-excuses running app for iPhone and Apple Watch, with your running statistics on iPad. Reads your VO₂ max and runs from Apple Health, computes a daily push target, and refuses to let you skip.
 
 iOS 26 / watchOS 26 minimum. Swift 6, SwiftUI. No accounts. No servers. Privacy label: *Data Not Collected*.
 
@@ -17,7 +17,7 @@ Pace Off/
 │   ├── Info.plist  ·  PaceOff.entitlements
 │   ├── Services/   (HealthKitService, NotificationScheduler)
 │   ├── ViewModels/ (TodayViewModel)
-│   ├── Views/      (Today, History, Trends, Settings, Onboarding, RunDetail,
+│   ├── Views/      (Statistics: the iPad's screens; Today, History, Trends, Settings, Onboarding, RunDetail,
 │   │                Root, VO2MaxDetail)
 │   └── Assets.xcassets/
 ├── PaceOffWatch Watch App/          ← Apple Watch app

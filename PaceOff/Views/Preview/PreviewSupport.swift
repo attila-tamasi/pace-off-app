@@ -197,4 +197,43 @@ enum PreviewAppleSignInService {
         return svc
     }
 }
+
+// MARK: - Sample statistics
+
+extension StatisticsStore {
+    /// Two and a half years of a runner building up, three to four runs a
+    /// week, with the Health readings of a watch worn day and night.
+    static var preview: StatisticsStore {
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        func morning(_ daysAgo: Int) -> Date {
+            cal.date(byAdding: .hour, value: 7, to: cal.date(byAdding: .day, value: -daysAgo, to: today)!)!
+        }
+        var runs: [RunRecord] = []
+        for daysAgo in 1...900 where [0, 2, 4].contains(daysAgo % 7) || daysAgo % 13 == 0 {
+            let form = 1 - Double(daysAgo) / 900
+            let wobble = sin(Double(daysAgo) * 1.7)
+            let km = (daysAgo % 7 == 0 ? 11.0 : 5.5) * (0.8 + 0.5 * form) + wobble
+            let pace = 385 - 55 * form + 12 * wobble
+            runs.append(RunRecord(startDate: morning(daysAgo), endDate: morning(daysAgo).addingTimeInterval(pace * km),
+                                  distanceMeters: km * 1000, durationSeconds: pace * km,
+                                  activeEnergyKcal: km * 72,
+                                  averageHeartRate: 156 - 8 * form + 5 * wobble, averagePace: pace,
+                                  averageCadenceSpm: 164 + 8 * form + 2 * wobble))
+        }
+        let days = Array((0..<900).reversed())
+        return StatisticsStore(
+            runs: runs.sorted { $0.startDate < $1.startDate },
+            vo2Max: days.filter { $0 % 5 == 0 }.map {
+                VO2MaxSnapshot(date: morning($0), value: 49 - 7 * Double($0) / 900 + 0.4 * sin(Double($0)))
+            },
+            restingHeartRate: days.map {
+                RestingHeartRateSnapshot(date: morning($0), bpm: 50 + 7 * Double($0) / 900 + 1.5 * sin(Double($0) / 3))
+            },
+            hrv: days.map {
+                HRVSnapshot(date: morning($0), sdnnMs: 64 - 14 * Double($0) / 900 + 7 * sin(Double($0) / 2.3))
+            }
+        )
+    }
+}
 #endif

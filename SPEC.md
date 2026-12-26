@@ -68,6 +68,16 @@ Living spec. Split into **shipped today** (what exists in the codebase now) and 
 
 - **Heart-rate zones and easy runs** (`HeartRateZones`, `EasyRunCheck`, in `PaceOffShared`, unit-tested): five zones at 50/60/70/80/90% of max HR, the highest heart rate in Health over the last 90 days (read in each sync) or else 208 − 0.7 × age. Run detail shows a "Heart rate zones" card: the run's time in each zone as one bar and a row per zone with its bpm range and minutes. A run meant to be easy (the day's `RunLedger` row: an easy or long plan run, or readiness yellow or red) with more than 20% of its time above zone 2 gets "35% of this easy run was in zone 3 or above. Slow down to keep it easy." The week screen adds "Easy and hard": the week's time in zones 1–2 against zone 3 and above across its runs, with the same note per run
 
+### 6b. iPad: statistics and runs
+- iPad focuses on statistics (owner's request, 2026-12-26). Leaving the coaching out was a choice made while building it, open to change: no Today, Plan, pushes or background refresh there. The plan and the morning answer live on the device they were made on, so an iPad working its own day out could contradict the iPhone. `AppDevice.isStatisticsOnly` is the one switch; layouts follow the window's width, never the device
+- `PadRootView` — two tabs that can become a sidebar, Statistics and Runs, with menu bar commands (⌘1, ⌘2, ⌘R). The tab, the range and the list's order are kept per scene
+- `StatisticsView` — 30 days, 3 months, a year or everything Health holds: distance, time, runs and average pace against the same stretch before it, up to the same point; distance per day, week or month; this year against last year to the same day; pace, heart rate and cadence on runs; best efforts; VO₂ max, resting heart rate and HRV, which open their own screens. A finger or pointer on a chart reads one value. One to three columns by width and text size
+- `PadRunsView` — every run beside the open one, by month with its distance, or longest or fastest first; one column in a narrow window
+- `RunStatistics` (`PaceOffShared`, unit-tested) works the numbers out; `StatisticsStore` reads them. Average pace is time over distance. A comparison shows only once the runner has runs that old
+- `HealthKitService.fetchRunHistory` reads all years in one query, from the averages Health keeps on each workout
+- Onboarding on iPad is welcome, name, Health, done
+- The widget, the Control Center control and the Siri answers still install on iPad and say to open Pace Off (ROADMAP F-36)
+
 ### 7. Watch app
 - **The day** (`WatchDay`, in `PaceOffShared`, unit-tested): every fresh refresh on the iPhone sends the prescription, its steps, the readiness verdict and the runner's unit through WatchConnectivity's application context (`WatchDaySender` → `WatchDayReceiver`). The watch keeps it in its own App Group and never works a day out itself; a day from an earlier date isn't shown. Delete My Data and sign-out clear the watch too
 - `WatchTodayView`: the distance, the pace band, readiness as a symbol and a word, and Start always in reach; below, why the day changed and the run's steps. A rest day and a finished day keep a quieter "Run Anyway"; with nothing sent yet the runner can still run without a goal

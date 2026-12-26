@@ -49,7 +49,7 @@ struct PaceOffApp: App {
         // Health access they'd only fail, so they start once it's done.
         let defaults = AppGroup.sharedDefaults
         if defaults?.bool(forKey: AppGroup.Keys.onboardingComplete) == true {
-            BackgroundRefreshService.shared.startHealthObservers()
+            if !AppDevice.isStatisticsOnly { BackgroundRefreshService.shared.startHealthObservers() }
             if defaults?.bool(forKey: AppGroup.Keys.authComplete) == true, ProfileStore.shared.isSetUp {
                 _stage = State(initialValue: .main)
             }
@@ -72,6 +72,7 @@ struct PaceOffApp: App {
                     handleSignOut()
                 }
         }
+        .commands { PadCommands() }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if oldPhase == .background || newPhase == .background { returnsFromBackground = true }
             switch newPhase {
@@ -79,14 +80,15 @@ struct PaceOffApp: App {
                 // Returning to foreground — refresh the health cache so the
                 // UI catches up with any data Apple Watch synced while we
                 // were backgrounded.
-                if stage == .main, returnsFromBackground {
+                // The iPad's own screens refresh themselves.
+                if stage == .main, returnsFromBackground, !AppDevice.isStatisticsOnly {
                     returnsFromBackground = false
                     Task { await todayVM.refresh() }
                 }
             case .background:
                 // Queue another BG refresh so iOS has a fresh request to
                 // dispatch ~6 hours from now.
-                BackgroundRefreshService.shared.scheduleNext()
+                if !AppDevice.isStatisticsOnly { BackgroundRefreshService.shared.scheduleNext() }
             default:
                 break
             }
@@ -109,17 +111,28 @@ struct PaceOffApp: App {
                 .transition(.opacity)
 
         case .main:
-            RootView()
-                .task {
-                    // Show cached data immediately, then refresh in the
-                    // background. First launch falls straight through to
-                    // refresh() since hydrate is a no-op without a file.
-                    await todayVM.hydrateFromCache()
-                    await todayVM.refresh()
-                    await appleSignIn.refreshCredentialState()
-                }
-                .transition(.opacity)
+            if AppDevice.isStatisticsOnly {
+                PadRootView()
+                    .task { await appleSignIn.refreshCredentialState() }
+                    .transition(.opacity)
+            } else {
+                coachRoot
+            }
         }
+    }
+
+    /// The iPhone app: the day's target, the plan and the pushes.
+    private var coachRoot: some View {
+        RootView()
+            .task {
+                // Show cached data immediately, then refresh in the
+                // background. First launch falls straight through to
+                // refresh() since hydrate is a no-op without a file.
+                await todayVM.hydrateFromCache()
+                await todayVM.refresh()
+                await appleSignIn.refreshCredentialState()
+            }
+            .transition(.opacity)
     }
 
     // MARK: - Transitions
@@ -146,7 +159,7 @@ struct PaceOffApp: App {
     private func completeOnboarding() {
         onboardingComplete = true
         stage = .main
-        BackgroundRefreshService.shared.startHealthObservers()
+        if !AppDevice.isStatisticsOnly { BackgroundRefreshService.shared.startHealthObservers() }
     }
 
     private func handleSignOut() {

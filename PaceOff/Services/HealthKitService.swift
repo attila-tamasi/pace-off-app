@@ -289,6 +289,55 @@ public final class HealthKitService {
         }
     }
 
+    /// Every running workout Health holds, oldest first, for the iPad's
+    /// statistics. Averages come from the statistics Health keeps on the
+    /// workout itself: one query for years of runs, where `fetchRuns` asks
+    /// six more questions about each. Nil when the read failed, which isn't
+    /// the same as a runner without runs.
+    public func fetchRunHistory() async -> [RunRecord]? {
+        guard isHealthDataAvailable else { return nil }
+        return await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: .workoutType(),
+                predicate: HKQuery.predicateForWorkouts(with: .running),
+                limit: HKObjectQueryNoLimit,
+                sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: true)]
+            ) { _, samples, error in
+                let records = (samples as? [HKWorkout])?.map(Self.historyRecord)
+                continuation.resume(returning: error == nil ? records : nil)
+            }
+            store.execute(query)
+        }
+    }
+
+    nonisolated private static func historyRecord(_ workout: HKWorkout) -> RunRecord {
+        func average(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit) -> Double? {
+            workout.statistics(for: HKQuantityType(id))?.averageQuantity()?.doubleValue(for: unit)
+        }
+        func sum(_ id: HKQuantityTypeIdentifier, _ unit: HKUnit) -> Double? {
+            workout.statistics(for: HKQuantityType(id))?.sumQuantity()?.doubleValue(for: unit)
+        }
+        // The total an imported run carries, else its distance samples.
+        let distance = workout.totalDistance?.doubleValue(for: .meter())
+            ?? sum(.distanceWalkingRunning, .meter()) ?? 0
+        let minutes = workout.duration / 60
+        return RunRecord(
+            id: workout.uuid,
+            startDate: workout.startDate,
+            endDate: workout.endDate,
+            distanceMeters: distance,
+            durationSeconds: workout.duration,
+            activeEnergyKcal: sum(.activeEnergyBurned, .kilocalorie()),
+            averageHeartRate: average(.heartRate, HKUnit.count().unitDivided(by: .minute())),
+            averagePace: distance > 0 ? workout.duration / (distance / 1000) : nil,
+            averagePowerWatts: average(.runningPower, .watt()),
+            averageStrideLengthMeters: average(.runningStrideLength, .meter()),
+            averageVerticalOscillationCm: average(.runningVerticalOscillation, .meterUnit(with: .centi)),
+            averageGroundContactMs: average(.runningGroundContactTime, .secondUnit(with: .milli)),
+            averageCadenceSpm: minutes > 0 ? sum(.stepCount, .count()).map { $0 / minutes } : nil
+        )
+    }
+
     public func fetchVO2Max(daysBack: Int = 90, log: HealthReadLog? = nil) async -> [VO2MaxSnapshot] {
         guard let type = HKQuantityType.quantityType(forIdentifier: .vo2Max),
               let start = Calendar.current.date(byAdding: .day, value: -daysBack, to: Date())

@@ -59,7 +59,8 @@ public final class BestEffortService {
             log.best(effort.distance) == effort
                 && now.timeIntervalSince(effort.runStart) < Self.notifyWithinDays * 86_400
         }
-        if !firstFill, let body = BestEffortLog.notificationBody(Self.latestRunOnly(fresh)) {
+        // The iPhone sends it; the iPad saying it too would be a repeat.
+        if !firstFill, !AppDevice.isStatisticsOnly, let body = BestEffortLog.notificationBody(Self.latestRunOnly(fresh)) {
             NotificationScheduler.shared.notifyBestEffort(body)
         }
     }

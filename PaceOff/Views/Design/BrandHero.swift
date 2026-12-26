@@ -64,6 +64,7 @@ struct BrandHero<Footer: View>: View {
                 Spacer(minLength: 16)
 
                 footer()
+                    .frame(maxWidth: 480)
                     .opacity(footerOpacity)
                     .offset(y: footerOffset)
                     .padding(.horizontal, 24)

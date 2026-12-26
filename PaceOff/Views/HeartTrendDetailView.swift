@@ -32,6 +32,7 @@ struct HeartTrendDetailView: View {
             .padding(.horizontal, 16)
             .padding(.top, 8)
             .padding(.bottom, 40)
+            .readableColumn()
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(copy.title)
