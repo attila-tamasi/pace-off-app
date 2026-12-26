@@ -38,6 +38,7 @@ struct VO2MaxDetailView: View {
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 40)
+            .readableColumn()
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("VO₂ Max")
@@ -324,8 +325,10 @@ struct VO2MaxDetailView: View {
                 .font(.system(.body, design: .rounded))
             Text("It climbs when you run regularly and falls when you skip weeks. One reading up or down means little; weeks in one direction mean a lot.")
                 .font(.system(.body, design: .rounded))
-            Text("Pace Off reads the trend of your last 4 weeks, once there are at least 3 readings over 2 weeks. A falling trend adds 15% to today's target, a flat one 10%, a rising one nothing. Skipped days, recovery and readiness still apply on top.")
-                .font(.system(.body, design: .rounded))
+            if navigation != nil {
+                Text("Pace Off reads the trend of your last 4 weeks, once there are at least 3 readings over 2 weeks. A falling trend adds 15% to today's target, a flat one 10%, a rising one nothing. Skipped days, recovery and readiness still apply on top.")
+                    .font(.system(.body, design: .rounded))
+            }
         }
     }
 

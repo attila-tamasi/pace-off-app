@@ -49,7 +49,7 @@ struct PaceOffApp: App {
         // Health access they'd only fail, so they start once it's done.
         let defaults = AppGroup.sharedDefaults
         if defaults?.bool(forKey: AppGroup.Keys.onboardingComplete) == true {
-            BackgroundRefreshService.shared.startHealthObservers()
+            if !AppDevice.isStatisticsOnly { BackgroundRefreshService.shared.startHealthObservers() }
             if defaults?.bool(forKey: AppGroup.Keys.authComplete) == true, ProfileStore.shared.isSetUp {
                 _stage = State(initialValue: .main)
             }
@@ -58,7 +58,6 @@ struct PaceOffApp: App {
 
     var body: some Scene {
         WindowGroup {
-            if CommandLine.arguments.contains("-shots") { ShotsView() } else {
             content
                 .environment(health)
                 .environment(notifications)
@@ -72,8 +71,8 @@ struct PaceOffApp: App {
                 .onReceive(NotificationCenter.default.publisher(for: .paceOffSignOut)) { _ in
                     handleSignOut()
                 }
-            }
         }
+        .commands { PadCommands() }
         .onChange(of: scenePhase) { oldPhase, newPhase in
             if oldPhase == .background || newPhase == .background { returnsFromBackground = true }
             switch newPhase {
@@ -81,14 +80,15 @@ struct PaceOffApp: App {
                 // Returning to foreground — refresh the health cache so the
                 // UI catches up with any data Apple Watch synced while we
                 // were backgrounded.
-                if stage == .main, returnsFromBackground {
+                // The iPad's own screens refresh themselves.
+                if stage == .main, returnsFromBackground, !AppDevice.isStatisticsOnly {
                     returnsFromBackground = false
                     Task { await todayVM.refresh() }
                 }
             case .background:
                 // Queue another BG refresh so iOS has a fresh request to
                 // dispatch ~6 hours from now.
-                BackgroundRefreshService.shared.scheduleNext()
+                if !AppDevice.isStatisticsOnly { BackgroundRefreshService.shared.scheduleNext() }
             default:
                 break
             }
@@ -111,17 +111,28 @@ struct PaceOffApp: App {
                 .transition(.opacity)
 
         case .main:
-            RootView()
-                .task {
-                    // Show cached data immediately, then refresh in the
-                    // background. First launch falls straight through to
-                    // refresh() since hydrate is a no-op without a file.
-                    await todayVM.hydrateFromCache()
-                    await todayVM.refresh()
-                    await appleSignIn.refreshCredentialState()
-                }
-                .transition(.opacity)
+            if AppDevice.isStatisticsOnly {
+                PadRootView()
+                    .task { await appleSignIn.refreshCredentialState() }
+                    .transition(.opacity)
+            } else {
+                coachRoot
+            }
         }
+    }
+
+    /// The iPhone app: the day's target, the plan and the pushes.
+    private var coachRoot: some View {
+        RootView()
+            .task {
+                // Show cached data immediately, then refresh in the
+                // background. First launch falls straight through to
+                // refresh() since hydrate is a no-op without a file.
+                await todayVM.hydrateFromCache()
+                await todayVM.refresh()
+                await appleSignIn.refreshCredentialState()
+            }
+            .transition(.opacity)
     }
 
     // MARK: - Transitions
@@ -148,7 +159,7 @@ struct PaceOffApp: App {
     private func completeOnboarding() {
         onboardingComplete = true
         stage = .main
-        BackgroundRefreshService.shared.startHealthObservers()
+        if !AppDevice.isStatisticsOnly { BackgroundRefreshService.shared.startHealthObservers() }
     }
 
     private func handleSignOut() {
@@ -166,26 +177,4 @@ extension Notification.Name {
     /// Posted when the runner switches between kilometres and miles, so
     /// Today works the day out again in the new unit.
     static let paceOffUnitsChanged = Notification.Name("PaceOffUnitsChanged")
-}
-
-struct ShotsView: View {
-    private func has(_ a: String) -> Bool { CommandLine.arguments.contains(a) }
-    init() {
-        VO2MaxDetailView.previewData = has("-above") ? (VO2MaxSnapshot.samples, 44, .male, nil)
-            : has("-nosex") ? (VO2MaxSnapshot.samplesFalling, 44, nil, 28)
-            : (VO2MaxSnapshot.samplesFalling, 44, .male, 28)
-    }
-    var body: some View {
-        NavigationStack {
-            if has("-today") { TodayView() } else { VO2MaxDetailView() }
-        }
-        .defaultScrollAnchor(has("-bottom") ? .bottom : has("-mid") ? .center : .top)
-        .environment(TodayViewModel.preview(
-            target: .sampleRestart, voiceLine: VoiceCopy().todayCard(for: .longBreak(TrainingBreak(days: 28)!, todayKm: 3)),
-            vo2Max: 30.6, streak: 0, age: 44, readiness: .sampleGreen, daysOff: 28,
-            vo2Drop: VO2MaxDrop.find(in: VO2MaxSnapshot.samplesFalling)))
-        .environment(PreviewProfileStore.populated)
-        .environment(TrainingPlanStore.shared)
-        .environment(AppNavigation())
-    }
 }

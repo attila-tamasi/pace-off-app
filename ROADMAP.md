@@ -482,6 +482,15 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - History pages back through every year Health holds, fetching older years when they're scrolled to, not at launch.
   - Trends' cards take 3 months, 1 year or all.
   - A year row shows distance, runs and the longest run.
+- **Note (2026-12-26):** iPad has this already. `HealthKitService.fetchRunHistory` and `RunStatistics` do the reading and the ranges; the iPhone screens can use both.
+
+### F-36 · A statistics widget on iPad
+- **Status:** todo
+- **Size:** M   ·   **Merge:** auto
+- **Problem:** iPad shows statistics only, but the widget, the Control Center control and the Siri answers are still the iPhone's. On iPad they have no day to show and always say to open Pace Off.
+- **Done when:**
+  - On iPad the widget shows this week's distance and the year so far, from numbers the app caches.
+  - The control and the "Today's Run" and "Today's Readiness" phrases aren't offered on iPad, or say that the day is on the iPhone.
 
 ### F-33 · The same session on a treadmill
 - **Status:** todo
@@ -986,7 +995,8 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
-- [ ] VO₂ max and breaks (PR #85): the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
+- [ ] VO₂ max and breaks (PR #85): at the largest text sizes, Today's paired cards stacked one under the other; the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
+- [ ] PR #83: on an iPad with real Health data: Statistics (range picker, totals, bars, this year against last, trends; touch and hold a chart for one reading), Runs beside the open run and its sort menu, the avatar's Profile, onboarding (four steps, iPad copy), landscape, a narrow window, the sidebar, ⌘1 / ⌘2 / ⌘R, VoiceOver over the charts, Increase Contrast and Reduce Transparency. On iPhone: run detail's tiles now fit as many columns as the width allows
 - [ ] PR #82 (needs a real iPhone and Apple Watch): today's run reaches the watch after the iPhone app refreshes, and leaves it after Delete My Data; a short run with a pause: GPS route on the iPhone's run detail, pace, heart rate, the tap when a step changes, the summary; the dimmed (Always On) run screen; each complication on a face, a tinted one too, and the Smart Stack widget
 - [ ] PR #81: "Continue without an account" on the sign-in screen, and Profile without Sign Out after it; a cold launch opening straight on Today with no splash; Today's hero and the Plan hero in the deeper blue, with the solid tone pill and the white Open Health button; the darker orange, green, amber and teal text in light, dark and Increase Contrast; the widget's status symbols on the Lock Screen and in a tinted Home Screen; "Reworded by Apple Intelligence" under the voice line; Edit Profile's "Discard your changes?" on Cancel, and no swipe-to-dismiss with changes; onboarding's glass Back button
 - [ ] PR #79: nothing should look different in English: onboarding (every step's title, subtitle and buttons), Profile (PB label, prediction basis line, preference rows), Edit Profile's time wheels, the Plan tab (subtitle, hero, week rows, plan rows), plan detail and the picker's chips, plan settings, sign-in's error line, and the legal screens

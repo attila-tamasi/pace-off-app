@@ -102,12 +102,14 @@ struct OnboardingStepScaffold<Content: View>: View {
                 .padding(.top, 28)
                 .padding(.bottom, 32)
                 .frame(maxWidth: .infinity, alignment: .leading)
+                .readableColumn(maxWidth: 600)
             }
             .scrollDismissesKeyboard(.interactively)
 
             footer
                 .padding(.horizontal, 24)
                 .padding(.bottom, 24)
+                .readableColumn(maxWidth: 600)
         }
         .background(backdrop)
     }

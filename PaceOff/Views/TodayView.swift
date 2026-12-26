@@ -377,7 +377,7 @@ struct TodayView: View {
                 }
                 .buttonStyle(.plain)
             }
-            HStack(alignment: .top, spacing: 10) {
+            CardPair {
                 NavigationLink(value: TodayDestination.hrv) {
                     MetricCard(
                         title: "HRV",
@@ -418,7 +418,6 @@ struct TodayView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -579,7 +578,7 @@ struct TodayView: View {
             }
             .buttonStyle(.plain)
 
-            HStack(alignment: .top, spacing: 10) {
+            CardPair {
                 NavigationLink(value: TodayDestination.vo2Max) {
                     MetricCard(
                         title: "VO₂ max",
@@ -609,7 +608,6 @@ struct TodayView: View {
                     lastRunCard(showsChevron: false)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -748,7 +746,7 @@ private struct RouteMapPreview: View {
 
 /// The profile photo in a circle, or the runner's initials on the track's
 /// orange when there's no photo.
-private struct ProfileAvatar: View {
+struct ProfileAvatar: View {
     let photo: UIImage?
     let name: String?
 

@@ -242,6 +242,13 @@
 		2D3B59D88684B458EBADBD19 /* DistanceUnitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */; };
 		ECF5EF12FE316E58B2098E92 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 29E0075758C8D171914BAE14 /* Localizable.xcstrings */; };
 		20D6DDF734B5527AD54484FB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */; };
+		E24A4065FABD9AE08626E025 /* RunStatisticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59FEB459759F486284108460 /* RunStatisticsTests.swift */; };
+		D43514E82DAC8066330F8055 /* StatisticsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FC208454673DA88DC50C72 /* StatisticsStore.swift */; };
+		AE799555E65C6BCCE7BE1008 /* ReadableColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E78D9C65417BE174B20A12 /* ReadableColumn.swift */; };
+		0501D5BC4C0F1B2476E276BC /* PadRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69D28953CE7B50AC5B12A6A9 /* PadRootView.swift */; };
+		300FEB3293A3D9E190F1A218 /* StatisticsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A4AB2C112124D2DC070C53 /* StatisticsCard.swift */; };
+		B6545A54B22AD72F331E0085 /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43F58029F7A16A8CAFB493B8 /* StatisticsView.swift */; };
+		6A36B422477C198D2E1EE441 /* PadRunsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68162400B75FFB502012F12D /* PadRunsView.swift */; };
 		1988EC9D35E46B687A6D9601 /* PaceOffWatchWidget.appex in Embed Foundation Extensions */ = {isa = PBXBuildFile; fileRef = 85C069A485C852955C7E431F /* PaceOffWatchWidget.appex */; settings = {ATTRIBUTES = (RemoveHeadersOnCopy, ); }; };
 		0761F7A037319F387F9D8EA2 /* AppGroup.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1C4C9290B00C1660BE65BDB /* AppGroup.swift */; };
 		A14A79BAD463719DAE9AE205 /* BestEffortLog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1685EA8B9FF81FA34B89EAEF /* BestEffortLog.swift */; };
@@ -304,6 +311,11 @@
 		D4E352425A5CEF19F082E8FE /* ComplicationView.swift in Sources */ = {isa = PBXBuildFile; fileRef = CDEB5597DCA488EF15B44959 /* ComplicationView.swift */; };
 		E8884DFC14AAB458F4F0979A /* PaceOffWatchWidget.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2AEDE8AC79BB00AF0E5A3FB8 /* PaceOffWatchWidget.swift */; };
 		100F724B5C9A1CB75FB0A155 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = FDB35F9939326D06E75094BE /* Localizable.xcstrings */; };
+		1EC7DD956A7B2647E40A9F38 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		5913D84FDC63107CCAEE31D3 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		06E89347B5B605772543A972 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		90E4E4858F6FA81FC8817837 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		733A7A52109DFF8CA1FB8A2D /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
 		EBE14F0B2D80806FA53D2709 /* VO2MaxStanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */; };
 		92F8C9C4EE08CE28BF529AA9 /* VO2MaxStanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */; };
 		30B7981FE4EEC8324432CC17 /* VO2MaxStanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */; };
@@ -517,6 +529,13 @@
 		B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistanceUnitsTests.swift; sourceTree = "<group>"; };
 		29E0075758C8D171914BAE14 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		59FEB459759F486284108460 /* RunStatisticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStatisticsTests.swift; sourceTree = "<group>"; };
+		20FC208454673DA88DC50C72 /* StatisticsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsStore.swift; sourceTree = "<group>"; };
+		60E78D9C65417BE174B20A12 /* ReadableColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableColumn.swift; sourceTree = "<group>"; };
+		69D28953CE7B50AC5B12A6A9 /* PadRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadRootView.swift; sourceTree = "<group>"; };
+		C6A4AB2C112124D2DC070C53 /* StatisticsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsCard.swift; sourceTree = "<group>"; };
+		43F58029F7A16A8CAFB493B8 /* StatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsView.swift; sourceTree = "<group>"; };
+		68162400B75FFB502012F12D /* PadRunsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadRunsView.swift; sourceTree = "<group>"; };
 		0DB33C52988BF079309B9676 /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist.xml; path = Info.plist; sourceTree = "<group>"; };
 		68BB7522A571781C2E4D481A /* PaceOffWatchWidget.entitlements */ = {isa = PBXFileReference; lastKnownFileType = text.plist.entitlements; path = PaceOffWatchWidget.entitlements; sourceTree = "<group>"; };
 		85C069A485C852955C7E431F /* PaceOffWatchWidget.appex */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = "wrapper.app-extension"; path = PaceOffWatchWidget.appex; sourceTree = BUILT_PRODUCTS_DIR; };
@@ -534,6 +553,7 @@
 		CDEB5597DCA488EF15B44959 /* ComplicationView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ComplicationView.swift; sourceTree = "<group>"; };
 		2AEDE8AC79BB00AF0E5A3FB8 /* PaceOffWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaceOffWatchWidget.swift; sourceTree = "<group>"; };
 		FDB35F9939326D06E75094BE /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		493259F971820A35A20349A6 /* RunStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStatistics.swift; sourceTree = "<group>"; };
 		77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxStanding.swift; sourceTree = "<group>"; };
 		EF69C6030A2D7DCC8199A5E4 /* VO2MaxStandingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxStandingTests.swift; sourceTree = "<group>"; };
 		5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingBreak.swift; sourceTree = "<group>"; };
@@ -574,6 +594,7 @@
 			children = (
 				5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */,
 				77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */,
+				493259F971820A35A20349A6 /* RunStatistics.swift */,
 				02CA794CD437E03B292D9680 /* WatchDay.swift */,
 				E85207DCE854FB8D5E748A60 /* RunGuide.swift */,
 				5E09C8369B4681289B74DA33 /* DistanceUnits.swift */,
@@ -622,6 +643,7 @@
 			children = (
 				2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */,
 				EF69C6030A2D7DCC8199A5E4 /* VO2MaxStandingTests.swift */,
+				59FEB459759F486284108460 /* RunStatisticsTests.swift */,
 				4E9E10A08367A920A20D9223 /* RunGuideTests.swift */,
 				8995D4EEAE7C15F4D1668F43 /* WatchDayTests.swift */,
 				B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */,
@@ -679,6 +701,7 @@
 		20A1D8614B0C28D9D51ABD4D /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				20FC208454673DA88DC50C72 /* StatisticsStore.swift */,
 				76886E52260F618E9C1422CF /* WatchDaySender.swift */,
 				FCADC1E50B454347CF2CF453 /* BestEffortService.swift */,
 				2CB192416B06DF96163DA831 /* WatchWorkoutScheduler.swift */,
@@ -700,6 +723,17 @@
 				E7C60D0EC9FE2DA2A5B8AF25 /* LegalView.swift */,
 			);
 			path = Legal;
+			sourceTree = "<group>";
+		};
+		3C769F0A5CE98ABB53BC8AF8 /* Statistics */ = {
+			isa = PBXGroup;
+			children = (
+				68162400B75FFB502012F12D /* PadRunsView.swift */,
+				43F58029F7A16A8CAFB493B8 /* StatisticsView.swift */,
+				C6A4AB2C112124D2DC070C53 /* StatisticsCard.swift */,
+				69D28953CE7B50AC5B12A6A9 /* PadRootView.swift */,
+			);
+			path = Statistics;
 			sourceTree = "<group>";
 		};
 		2D6B2514002C34BF84F20DB6 /* Training */ = {
@@ -779,6 +813,7 @@
 				22CB6B947F1CF60F198071D6 /* Legal */,
 				D404DE211A8FCE6BA08377E7 /* Onboarding */,
 				0000C491576A1150FB11C967 /* Preview */,
+				3C769F0A5CE98ABB53BC8AF8 /* Statistics */,
 				2D6B2514002C34BF84F20DB6 /* Training */,
 				734B8C58687A0D8E56FF3F7E /* AuthGateView.swift */,
 				FA046C6B717C42A9364908A0 /* HistoryView.swift */,
@@ -811,6 +846,7 @@
 		ABA65778295BD1DDD6652D74 /* Design */ = {
 			isa = PBXGroup;
 			children = (
+				60E78D9C65417BE174B20A12 /* ReadableColumn.swift */,
 				E5F5E32A8E4587F3877449ED /* ScaledFont.swift */,
 				8D861FC48ACFAD0E74BEAC65 /* MetricCard.swift */,
 				8B03A0ABD34E26E1BB4FC13A /* TrackBend.swift */,
@@ -1071,6 +1107,8 @@
 				A063C3C2BC0F799F4E767DE1 /* TrainingBreak.swift in Sources */,
 				17F1067559EBD84C76E91DF9 /* VO2MaxStandingTests.swift in Sources */,
 				30B7981FE4EEC8324432CC17 /* VO2MaxStanding.swift in Sources */,
+				06E89347B5B605772543A972 /* RunStatistics.swift in Sources */,
+				E24A4065FABD9AE08626E025 /* RunStatisticsTests.swift in Sources */,
 				23F7D941E3CDA1FB91DF2764 /* RunGuideTests.swift in Sources */,
 				A6A97557CD7BEFC09FB700E2 /* WatchDayTests.swift in Sources */,
 				61F817E104AC0578FB7236AF /* WatchDay.swift in Sources */,
@@ -1154,6 +1192,7 @@
 			files = (
 				CC5BD82AD5721967EE3F9753 /* TrainingBreak.swift in Sources */,
 				92F8C9C4EE08CE28BF529AA9 /* VO2MaxStanding.swift in Sources */,
+				5913D84FDC63107CCAEE31D3 /* RunStatistics.swift in Sources */,
 				105C05962C6B53F06ED78745 /* WatchDay.swift in Sources */,
 				667D8584C0B12B617258DD65 /* RunGuide.swift in Sources */,
 				E1E4C32D3FA7FAA709F4E1E1 /* DistanceUnits.swift in Sources */,
@@ -1206,6 +1245,7 @@
 			files = (
 				717AAAA8D937AF29E9F1F3EB /* TrainingBreak.swift in Sources */,
 				2EA1729D457A82AB9E0830A2 /* VO2MaxStanding.swift in Sources */,
+				90E4E4858F6FA81FC8817837 /* RunStatistics.swift in Sources */,
 				F9024BB51931FE204B99C832 /* ComplicationView.swift in Sources */,
 				5E9CC7029E2679C8D3A4365D /* WatchTodayView.swift in Sources */,
 				903D2224D8EB43D5BB147082 /* SampleScreen.swift in Sources */,
@@ -1263,6 +1303,13 @@
 			files = (
 				FFFBE2E8453D31E0120FD305 /* TrainingBreak.swift in Sources */,
 				EBE14F0B2D80806FA53D2709 /* VO2MaxStanding.swift in Sources */,
+				1EC7DD956A7B2647E40A9F38 /* RunStatistics.swift in Sources */,
+				6A36B422477C198D2E1EE441 /* PadRunsView.swift in Sources */,
+				B6545A54B22AD72F331E0085 /* StatisticsView.swift in Sources */,
+				300FEB3293A3D9E190F1A218 /* StatisticsCard.swift in Sources */,
+				0501D5BC4C0F1B2476E276BC /* PadRootView.swift in Sources */,
+				AE799555E65C6BCCE7BE1008 /* ReadableColumn.swift in Sources */,
+				D43514E82DAC8066330F8055 /* StatisticsStore.swift in Sources */,
 				16998F520D26209D96B2C43F /* WatchDaySender.swift in Sources */,
 				5C31FF279B596662A1491988 /* WatchDay.swift in Sources */,
 				73D532ADBEF8CC405F2639A2 /* RunGuide.swift in Sources */,
@@ -1352,6 +1399,7 @@
 			files = (
 				84184ACCAE4F030E5E255681 /* TrainingBreak.swift in Sources */,
 				82A66EECC9E442FB6D2F71F8 /* VO2MaxStanding.swift in Sources */,
+				733A7A52109DFF8CA1FB8A2D /* RunStatistics.swift in Sources */,
 				E8884DFC14AAB458F4F0979A /* PaceOffWatchWidget.swift in Sources */,
 				D4E352425A5CEF19F082E8FE /* ComplicationView.swift in Sources */,
 				E1C9C099FF38605E5D205FD4 /* WatchDay.swift in Sources */,
