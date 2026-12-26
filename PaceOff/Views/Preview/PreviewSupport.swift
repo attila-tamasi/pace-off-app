@@ -103,9 +103,31 @@ extension RunTarget {
     }
 }
 
+extension RunTarget {
+    /// The short restart run after three weeks off.
+    static var sampleRestart: RunTarget {
+        RunTarget(
+            distanceMeters: 3_000,
+            tone: .restart,
+            daysSinceLastRun: 23,
+            vo2MaxSlope: nil,
+            baselineMeters: 3_000,
+            ceilingClamped: false,
+            fatigueGuardActive: false,
+            computedAt: Date()
+        )
+    }
+}
+
 // MARK: - Sample readiness
 
 extension DailyReadiness {
+    /// A green day, as after weeks of rest.
+    static var sampleGreen: DailyReadiness {
+        DailyReadiness(level: .green, sentence: "Recovery is on baseline. You're clear to push.",
+                       hrvMs: 63, hrvBaselineMs: 62, restingHR: 51, restingHRBaseline: 51, computedAt: Date())
+    }
+
     /// A yellow "ease off" day — HRV dipped below baseline overnight.
     static var sample: DailyReadiness {
         DailyReadiness(
@@ -147,6 +169,16 @@ extension VO2MaxSnapshot {
             return VO2MaxSnapshot(date: date, value: trend)
         }
         .reversed()
+    }
+}
+
+extension VO2MaxSnapshot {
+    /// A runner who peaked in early autumn, then ran less and less: 38
+    /// down to 30.6, the last reading four weeks old.
+    static var samplesFalling: [VO2MaxSnapshot] {
+        [(330, 34.0), (300, 34.8), (270, 35.6), (240, 36.1), (210, 36.8), (180, 37.4), (150, 37.9), (120, 38.2),
+         (110, 38.0), (95, 36.9), (80, 35.2), (66, 33.6), (52, 32.1), (40, 31.4), (34, 30.9), (28, 30.6)]
+            .map { VO2MaxSnapshot(date: Date(timeIntervalSinceNow: -Double($0.0) * 86_400), value: $0.1) }
     }
 }
 

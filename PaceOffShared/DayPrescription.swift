@@ -34,6 +34,9 @@ public struct DayPrescription: Sendable, Equatable {
         case cutForRed
         /// The runner said they're unwell (`CheckIn`): no run, no strength.
         case restForUnwell
+        /// Two weeks or more without a run (`TrainingBreak`): an easy run
+        /// of the restart distance, whatever the plan had.
+        case easedAfterBreak
     }
 
     public let kind: Kind
@@ -114,6 +117,8 @@ public struct DayPrescription: Sendable, Equatable {
             return String(localized: "Readiness is red, so today's run is cut to an easy one")
         case .restForUnwell:
             return String(localized: "You said you're unwell, so today is rest")
+        case .easedAfterBreak:
+            return String(localized: "Two weeks or more without a run, so today restarts short and easy")
         case nil:
             return nil
         }
@@ -158,6 +163,8 @@ public struct DayPrescription: Sendable, Equatable {
     ///     already capped.
     ///   - unwell: the runner said they're unwell this morning. A run or a
     ///     strength day becomes rest; the race is left to the runner.
+    ///   - daysOff: `TrainingBreak.daysOff`, today's runs left out so the
+    ///     day doesn't grow back once the restart run is done.
     ///   - units: the runner's unit. The daily target is a whole number of
     ///     it, rounded up but never above the target's cap.
     public static func make(planStatus: PlanDayStatus?,
@@ -167,10 +174,16 @@ public struct DayPrescription: Sendable, Equatable {
                             longestRunTodayMeters: Double = 0,
                             singleRunCapMeters: Double? = nil,
                             unwell: Bool = false,
+                            daysOff: Int? = nil,
                             units: UnitFormatter = .metric) -> DayPrescription? {
         var day: DayPrescription
         if let status = planStatus, let workout = status.workout {
             day = fromPlan(workout, strength: status.strength, readiness: readiness, easyPace: easyPace)
+            if day.kind == .run, let daysOff, daysOff >= TrainingBreak.easePlanFromDays, let target,
+               workout.kind.isQuality || workout.distanceMeters > target.distanceMeters {
+                day = eased(workout, to: min(workout.distanceMeters, target.distanceMeters),
+                            adjustment: .easedAfterBreak, strength: status.strength, easyPace: easyPace)
+            }
             if day.kind == .run, let cap = singleRunCapMeters, let distance = day.distanceMeters,
                distance > cap + 1e-6 {
                 // Rounded down to the tenth of a km the plan shows.

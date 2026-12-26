@@ -65,6 +65,12 @@ public struct HealthDataSnapshot: Codable, Sendable, Equatable {
     // requires authorization; surfacing the last-known value lets the UI
     // render through permission re-prompts.
     public var userAge: Int?
+    /// The sex set in Health, for the VO₂ max range. Nil when it's not set
+    /// or not shared.
+    public var userSex: ReferenceSex?
+    /// When the last run before today started, however long ago: `runs`
+    /// reaches back 90 days only.
+    public var lastRunBeforeToday: Date?
 
     public init(
         schemaVersion: Int = HealthDataSnapshot.currentSchema,

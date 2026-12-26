@@ -55,6 +55,7 @@ public final class HealthKitService {
             HKObjectType.quantityType(forIdentifier: .activeEnergyBurned)!,
             HKObjectType.quantityType(forIdentifier: .stepCount)!,
             HKObjectType.characteristicType(forIdentifier: .dateOfBirth)!,
+            HKObjectType.characteristicType(forIdentifier: .biologicalSex)!,
             HKObjectType.categoryType(forIdentifier: .sleepAnalysis)!,
             HKSeriesType.workoutRoute(),
         ]
@@ -144,6 +145,7 @@ public final class HealthKitService {
             async let strength = fetchStrengthWorkouts(log: log)
             async let sleep = fetchSleep(log: log)
             async let maxHR = fetchMaxHeartRate(log: log)
+            async let lastRun = fetchLastRunDate(before: Calendar.current.startOfDay(for: now), log: log)
 
             fresh.runs = await runs
             fresh.vo2Max = await vo2
@@ -156,6 +158,8 @@ public final class HealthKitService {
             fresh.sleep = await sleep
             fresh.maxHeartRate = await maxHR
             fresh.userAge = userAge()
+            fresh.userSex = userSex()
+            fresh.lastRunBeforeToday = await lastRun
         }
 
         // Loaded after the reads, so a save by a sync that ran meanwhile
@@ -287,6 +291,27 @@ public final class HealthKitService {
             }
             store.execute(query)
         }
+    }
+
+    /// When the last run before `date` started, however long ago.
+    public func fetchLastRunDate(before date: Date, log: HealthReadLog? = nil) async -> Date? {
+        let predicate = NSCompoundPredicate(andPredicateWithSubpredicates: [
+            HKQuery.predicateForWorkouts(with: .running),
+            HKQuery.predicateForSamples(withStart: nil, end: date, options: .strictEndDate),
+        ])
+        let (last, failure): (Date?, Error?) = await withCheckedContinuation { continuation in
+            let query = HKSampleQuery(
+                sampleType: .workoutType(),
+                predicate: predicate,
+                limit: 1,
+                sortDescriptors: [NSSortDescriptor(key: HKSampleSortIdentifierStartDate, ascending: false)]
+            ) { _, samples, error in
+                continuation.resume(returning: (samples?.first?.startDate, error))
+            }
+            store.execute(query)
+        }
+        log?.note(failure)
+        return last
     }
 
     public func fetchVO2Max(daysBack: Int = 90, log: HealthReadLog? = nil) async -> [VO2MaxSnapshot] {
@@ -782,6 +807,16 @@ public final class HealthKitService {
         }
         guard let birthDate = Calendar.current.date(from: components) else { return nil }
         return Calendar.current.dateComponents([.year], from: birthDate, to: referenceDate).year
+    }
+
+    /// The sex set in Health, for the VO₂ max range. Nil when it's not set,
+    /// set to Other, or not shared.
+    public func userSex() -> ReferenceSex? {
+        switch try? store.biologicalSex().biologicalSex {
+        case .female?: return .female
+        case .male?: return .male
+        default: return nil
+        }
     }
 
     // MARK: - Observers (background delivery)

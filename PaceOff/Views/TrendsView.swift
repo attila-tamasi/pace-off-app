@@ -20,21 +20,28 @@ struct TrendsView: View {
     var body: some View {
         ScrollView {
             VStack(spacing: 12) {
-                MetricCard(
-                    title: "VO₂ max",
-                    systemImage: "lungs.fill",
-                    tint: .accentColor,
-                    detail: String(localized: "Last 28 days"),
-                    value: recentVO2.last.map { $0.value.formatted(.number.precision(.fractionLength(1))) } ?? "—",
-                    unit: "ml/kg/min",
-                    layout: .compact
-                ) {
-                    if recentVO2.isEmpty {
-                        emptyChart(loaded ? "No VO₂ max readings in the last 28 days. Apple Watch records one on outdoor runs and walks." : "Loading…")
-                    } else {
-                        vo2MaxChart.frame(height: 150).padding(.top, 6)
+                NavigationLink {
+                    VO2MaxDetailView()
+                } label: {
+                    MetricCard(
+                        title: "VO₂ max",
+                        systemImage: "lungs.fill",
+                        tint: .accentColor,
+                        detail: String(localized: "Last 28 days"),
+                        showsChevron: true,
+                        value: recentVO2.last.map { $0.value.formatted(.number.precision(.fractionLength(1))) } ?? "--",
+                        unit: "ml/kg/min",
+                        note: vo2Position,
+                        layout: .compact
+                    ) {
+                        if recentVO2.isEmpty {
+                            emptyChart(loaded ? "No VO₂ max readings in the last 28 days. Apple Watch records one on outdoor runs and walks." : "Loading…")
+                        } else {
+                            vo2MaxChart.frame(height: 150).padding(.top, 6)
+                        }
                     }
                 }
+                .buttonStyle(.plain)
                 MetricCard(
                     title: "Weekly distance",
                     systemImage: "figure.run",
@@ -89,6 +96,14 @@ struct TrendsView: View {
     private var recentVO2: [VO2MaxSnapshot] {
         let cutoff = Calendar.current.date(byAdding: .day, value: -28, to: Date()) ?? Date()
         return vo2Max.filter { $0.date >= cutoff }.sorted { $0.date < $1.date }
+    }
+
+    /// "Below average", "Average" or "Above average" for the runner's age
+    /// and sex, nil when either is unknown.
+    private var vo2Position: String? {
+        let health = HealthKitService.shared
+        return VO2MaxStanding(value: recentVO2.last?.value, age: health.userAge(),
+                              sex: health.userSex() ?? .saved(in: AppGroup.sharedDefaults))?.position.displayName
     }
 
     private var vo2MaxChart: some View {

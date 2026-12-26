@@ -245,6 +245,16 @@
 		2D3B59D88684B458EBADBD19 /* DistanceUnitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */; };
 		ECF5EF12FE316E58B2098E92 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 29E0075758C8D171914BAE14 /* Localizable.xcstrings */; };
 		20D6DDF734B5527AD54484FB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */; };
+		EBE14F0B2D80806FA53D2709 /* VO2MaxStanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */; };
+		92F8C9C4EE08CE28BF529AA9 /* VO2MaxStanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */; };
+		30B7981FE4EEC8324432CC17 /* VO2MaxStanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */; };
+		2EA1729D457A82AB9E0830A2 /* VO2MaxStanding.swift in Sources */ = {isa = PBXBuildFile; fileRef = 77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */; };
+		FFFBE2E8453D31E0120FD305 /* TrainingBreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */; };
+		CC5BD82AD5721967EE3F9753 /* TrainingBreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */; };
+		A063C3C2BC0F799F4E767DE1 /* TrainingBreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */; };
+		717AAAA8D937AF29E9F1F3EB /* TrainingBreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */; };
+		17F1067559EBD84C76E91DF9 /* VO2MaxStandingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = EF69C6030A2D7DCC8199A5E4 /* VO2MaxStandingTests.swift */; };
+		10757F0ED21BBEBFC2D3F867 /* TrainingBreakTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -431,6 +441,10 @@
 		B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistanceUnitsTests.swift; sourceTree = "<group>"; };
 		29E0075758C8D171914BAE14 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxStanding.swift; sourceTree = "<group>"; };
+		5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingBreak.swift; sourceTree = "<group>"; };
+		EF69C6030A2D7DCC8199A5E4 /* VO2MaxStandingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxStandingTests.swift; sourceTree = "<group>"; };
+		2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingBreakTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -465,6 +479,8 @@
 		109C6A0E735388A83524485D /* PaceOffShared */ = {
 			isa = PBXGroup;
 			children = (
+				5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */,
+				77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */,
 				5E09C8369B4681289B74DA33 /* DistanceUnits.swift */,
 				550D882E09E08F7B9233731C /* SiriAnswer.swift */,
 				77E5D9D281AF2B79EA41ED0A /* HeartRateZones.swift */,
@@ -509,6 +525,8 @@
 		1B7540353C08CE299EFD814C /* PaceOffTests */ = {
 			isa = PBXGroup;
 			children = (
+				2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */,
+				EF69C6030A2D7DCC8199A5E4 /* VO2MaxStandingTests.swift */,
 				B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */,
 				8EE91FF7DAF3132E88129A9E /* SiriAnswerTests.swift */,
 				DC6ED6BC961B01E7C70DE776 /* HeartRateZonesTests.swift */,
@@ -901,6 +919,10 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				10757F0ED21BBEBFC2D3F867 /* TrainingBreakTests.swift in Sources */,
+				17F1067559EBD84C76E91DF9 /* VO2MaxStandingTests.swift in Sources */,
+				A063C3C2BC0F799F4E767DE1 /* TrainingBreak.swift in Sources */,
+				30B7981FE4EEC8324432CC17 /* VO2MaxStanding.swift in Sources */,
 				2D3B59D88684B458EBADBD19 /* DistanceUnitsTests.swift in Sources */,
 				8B96481DC3AB6589246F8B21 /* DistanceUnits.swift in Sources */,
 				3CC44CD6B8B64AD9B2362343 /* SiriAnswerTests.swift in Sources */,
@@ -978,6 +1000,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CC5BD82AD5721967EE3F9753 /* TrainingBreak.swift in Sources */,
+				92F8C9C4EE08CE28BF529AA9 /* VO2MaxStanding.swift in Sources */,
 				E1E4C32D3FA7FAA709F4E1E1 /* DistanceUnits.swift in Sources */,
 				F14FC6B1B01E96FDCDA173CF /* TodayControl.swift in Sources */,
 				83BFE813FC324F3FEBBBD34B /* OpenTodayIntent.swift in Sources */,
@@ -1026,6 +1050,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				717AAAA8D937AF29E9F1F3EB /* TrainingBreak.swift in Sources */,
+				2EA1729D457A82AB9E0830A2 /* VO2MaxStanding.swift in Sources */,
 				F0E91A44E77ACE49B79E4A29 /* DistanceUnits.swift in Sources */,
 				549B8EE0F996138F50E30379 /* SiriAnswer.swift in Sources */,
 				C07D7AD62A8FC30A358EAD65 /* HeartRateZones.swift in Sources */,
@@ -1075,6 +1101,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				FFFBE2E8453D31E0120FD305 /* TrainingBreak.swift in Sources */,
+				EBE14F0B2D80806FA53D2709 /* VO2MaxStanding.swift in Sources */,
 				7B851C7F751F385ED0F90881 /* DistanceUnits.swift in Sources */,
 				8EC08095621421275C0D870C /* OpenTodayIntent.swift in Sources */,
 				3B3CE14447D9331B0A95EB42 /* PaceOffIntents.swift in Sources */,

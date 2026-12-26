@@ -24,6 +24,21 @@ public struct DailyPush: Equatable, Sendable {
         /// Tomorrow's morning slot, replaced by the real morning push as
         /// soon as tomorrow's first refresh runs.
         case nextMorning
+        // Days after the last run, scheduled ahead for a runner who has
+        // stopped opening the app (`TrainingBreak.awayBody`).
+        case awayWeek, awayTwoWeeks, awayThreeWeeks, awayMonth, awayTwoMonths
+
+        /// Days after the last run an away nudge goes out.
+        var awayDays: Int? {
+            switch self {
+            case .awayWeek: 7
+            case .awayTwoWeeks: 14
+            case .awayThreeWeeks: 21
+            case .awayMonth: 30
+            case .awayTwoMonths: 60
+            default: nil
+            }
+        }
     }
 
     public let slot: Slot
@@ -67,6 +82,7 @@ public struct DailyPushPlanner: Sendable {
             case .morning, .nextMorning: return (morningHour, 0)
             case .afternoon:             return (afternoonHour, Self.afternoonMinute)
             case .evening:               return (eveningHour, 0)
+            default:                     return (morningHour, 0)
             }
         }
 
@@ -89,6 +105,9 @@ public struct DailyPushPlanner: Sendable {
         /// The day's one prescription. On a plan run day the pushes name
         /// its run, as readiness changed it, and nothing else.
         public let prescription: DayPrescription?
+        /// Calendar days since the last run, 0 with one today. Nil sends
+        /// no word about a break.
+        public let daysSinceLastRun: Int?
         public let schedule: Schedule
         /// The runner's unit for the distances and paces the pushes name.
         public let units: UnitFormatter
@@ -99,6 +118,7 @@ public struct DailyPushPlanner: Sendable {
                     plan: TrainingPlan?,
                     planStatus: PlanDayStatus?,
                     prescription: DayPrescription? = nil,
+                    daysSinceLastRun: Int? = nil,
                     schedule: Schedule = .standard,
                     units: UnitFormatter = .metric) {
             self.now = now
@@ -107,6 +127,7 @@ public struct DailyPushPlanner: Sendable {
             self.plan = plan
             self.planStatus = planStatus
             self.prescription = prescription
+            self.daysSinceLastRun = daysSinceLastRun
             self.schedule = schedule
             self.units = units
         }
@@ -148,11 +169,16 @@ public struct DailyPushPlanner: Sendable {
 
         // A session already logged in Health drops out of the pushes.
         let strength = unwell ? nil : inputs.planStatus?.pendingStrength
+        let trainingBreak = TrainingBreak(days: inputs.daysSinceLastRun)
         var body = inputs.body
         if let planRun, let run = planRun.runWorkout {
             // The prescription alone, so a push never names two distances.
             body = "\(Self.planLine(run, then: strength, units: inputs.units))."
-            if let note = planRun.adjustmentNote { body += " \(note)." }
+            if let trainingBreak {
+                body = "\(trainingBreak.headline). \(body)"
+            } else if let note = planRun.adjustmentNote {
+                body += " \(note)."
+            }
             if let note = planRun.capNote(in: inputs.units) { body += " \(note)." }
         } else if let planWorkout {
             body = "\(Self.planLine(planWorkout, then: strength, units: inputs.units)). \(body)"
@@ -173,7 +199,8 @@ public struct DailyPushPlanner: Sendable {
                 pushes.append(DailyPush(
                     slot: .morning,
                     fireDate: time(of: .morning, in: inputs.schedule, on: inputs.now),
-                    body: strength.map(Self.strengthDayBody) ?? Self.restDayBody
+                    body: strength.map(Self.strengthDayBody)
+                        ?? (trainingBreak == nil ? Self.restDayBody : inputs.body)
                 ))
             }
         } else if let planWorkout, planWorkout.kind == .race {
@@ -225,10 +252,28 @@ public struct DailyPushPlanner: Sendable {
             pushes.append(DailyPush(
                 slot: .nextMorning,
                 fireDate: time(of: .nextMorning, in: inputs.schedule, on: tomorrow),
-                body: nextMorningBody(plan: inputs.plan, tomorrow: tomorrow, units: inputs.units)
+                body: nextMorningBody(plan: inputs.plan, tomorrow: tomorrow,
+                                      trainingBreak: TrainingBreak(days: inputs.daysSinceLastRun.map { $0 + 1 }),
+                                      units: inputs.units)
             ))
+            if !unwell {
+                pushes += awayPushes(for: inputs, after: tomorrow)
+            }
         }
         return pushes
+    }
+
+    /// The nudges a week, two, three, a month and two months after the last
+    /// run, those later than `tomorrow`.
+    private func awayPushes(for inputs: Inputs, after tomorrow: Date) -> [DailyPush] {
+        guard let gap = inputs.daysSinceLastRun, gap < TrainingBreak.unknownDays else { return [] }
+        return DailyPush.Slot.allCases.compactMap { slot in
+            guard let days = slot.awayDays, days - gap > 1,
+                  let day = calendar.date(byAdding: .day, value: days - gap, to: inputs.now)
+            else { return nil }
+            return DailyPush(slot: slot, fireDate: time(of: slot, in: inputs.schedule, on: day),
+                             body: TrainingBreak.awayBody(days: days))
+        }
     }
 
     static let restDayBody = "Rest day on your plan. Recovery is training too."
@@ -262,13 +307,20 @@ public struct DailyPushPlanner: Sendable {
 
     /// Tomorrow's plan workout when there is one, else a nudge to open the
     /// app. Today's target never carries over.
-    private func nextMorningBody(plan: TrainingPlan?, tomorrow: Date, units: UnitFormatter) -> String {
+    private func nextMorningBody(plan: TrainingPlan?, tomorrow: Date, trainingBreak: TrainingBreak?,
+                                 units: UnitFormatter) -> String {
+        let newDay = trainingBreak.map {
+            String(localized: "\($0.headline). One easy run ends it. Open Pace Off for today's.")
+        } ?? Self.newDayBody
         // Midday, so the plan's own calendar lands on the same day.
         let midday = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: tomorrow) ?? tomorrow
-        guard let day = plan?.todayDay(today: midday) else { return Self.newDayBody }
+        guard let day = plan?.todayDay(today: midday) else { return newDay }
         let workout = day.workout
         if workout.kind == .rest { return day.strength.map(Self.strengthDayBody) ?? Self.restDayBody }
         if workout.kind == .race { return Self.raceDayBody(workout, units: units) }
+        // Today's refresh will cut the plan's run after a long break, so
+        // this push doesn't name its distance.
+        if let trainingBreak, trainingBreak.days >= TrainingBreak.easePlanFromDays { return newDay }
         return "\(Self.planLine(workout, then: day.strength, units: units)). Open Pace Off for your target."
     }
 
