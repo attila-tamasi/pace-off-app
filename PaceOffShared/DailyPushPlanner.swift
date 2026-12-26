@@ -115,6 +115,14 @@ public struct DailyPushPlanner: Sendable {
             }
         }
 
+        /// Where the search for the day's window starts at `now`: the morning
+        /// push, or now once that's gone. Before it the runner's day hasn't
+        /// begun.
+        public func windowStart(now: Date, calendar: Calendar = .current) -> Date {
+            let morning = calendar.date(bySettingHour: morningHour, minute: 0, second: 0, of: now) ?? now
+            return max(now, morning)
+        }
+
         public static let standard = Schedule(
             morningHour: defaultMorningHour,
             afternoonHour: defaultAfternoonHour,

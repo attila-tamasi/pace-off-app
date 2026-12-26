@@ -130,7 +130,8 @@ public final class TodayViewModel {
         if let previewWindow { return previewWindow }
         #endif
         guard let prescription, !prescription.isDone else { return nil }
-        return RunForWeather(prescription)?.window(in: RunWeatherService.shared.forecast, from: Date())
+        let start = DailyPushPlanner.Schedule.stored(in: AppGroup.sharedDefaults).windowStart(now: Date())
+        return RunForWeather(prescription)?.window(in: RunWeatherService.shared.forecast, from: start)
     }
 
     #if DEBUG

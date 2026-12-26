@@ -115,6 +115,12 @@ final class RunForecastTests: XCTestCase {
         XCTAssertEqual(day.flatMap { RunForWeather($0) }, RunForWeather(minutes: 10, hasPace: false))
     }
 
+    func test_theWindowIsLookedFor_fromTheMorningPush_orFromNowAfterIt() {
+        let schedule = DailyPushPlanner.Schedule.standard
+        XCTAssertEqual(schedule.windowStart(now: date(day: 7, hour: 5), calendar: cal), date(day: 7, hour: 8))
+        XCTAssertEqual(schedule.windowStart(now: date(day: 7, hour: 11), calendar: cal), date(day: 7, hour: 11))
+    }
+
     // MARK: - When to ask Apple Weather
 
     func test_noPlace_orAnOldOne_fetchesNothing() {
