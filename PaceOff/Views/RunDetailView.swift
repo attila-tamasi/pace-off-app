@@ -629,11 +629,12 @@ struct RunDetailView: View {
     }
 
     /// The bars that carry their pace: all of them while there's room, else
-    /// the fastest and the slowest. The table below has every one.
+    /// the slowest alone, whose label clears its neighbours. The table below
+    /// has every one.
     private var labelledSplits: Set<Int> {
         guard splits.count > 8 || typeSize.isAccessibilitySize else { return Set(splits.map(\.index)) }
-        let ends = [splits.min { $0.secondsPerKm < $1.secondsPerKm }, splits.max { $0.secondsPerKm < $1.secondsPerKm }]
-        return Set(ends.compactMap { $0?.index })
+        let slowest = splits.max { $0.secondsPerKm < $1.secondsPerKm }
+        return Set([slowest?.index].compactMap { $0 })
     }
 
     /// One row per km (or mile): its pace, its average heart rate (when recorded,
