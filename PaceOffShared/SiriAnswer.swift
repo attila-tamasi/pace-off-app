@@ -29,7 +29,7 @@ public enum SiriAnswer {
         return "Today's run: \(run)."
     }
 
-    /// "Ease off: HRV below your baseline — easy day."
+    /// "Ease off: HRV is below your baseline, so make it an easy day."
     public static func readiness(_ cache: WidgetCache, now: Date = Date(), calendar: Calendar = .current) -> String {
         let today = cache.asOf(now, calendar: calendar)
         guard today.target != nil else { return openApp }

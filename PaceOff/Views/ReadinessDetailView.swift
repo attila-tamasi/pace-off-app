@@ -95,7 +95,7 @@ struct ReadinessDetailView: View {
                 tint: .pink,
                 detail: level.map { label($0) },
                 showsChevron: true,
-                value: value.map { "\(Int($0.rounded()))" } ?? "—",
+                value: value.map { "\(Int($0.rounded()))" } ?? "--",
                 unit: unit,
                 note: note
             ) {
@@ -137,7 +137,7 @@ struct ReadinessDetailView: View {
             tint: BrandPalette.tealText,
             detail: level.map { label($0) },
             showsChevron: false,
-            value: hours.map { ReadinessEngine.sleepText(hours: $0) } ?? "—",
+            value: hours.map { ReadinessEngine.sleepText(hours: $0) } ?? "--",
             unit: String(localized: "asleep"),
             note: note
         ) {
@@ -172,7 +172,7 @@ struct ReadinessDetailView: View {
             tint: BrandPalette.trackText,
             detail: level.map { label($0) },
             showsChevron: false,
-            value: feeling?.displayName ?? "—",
+            value: feeling?.displayName ?? "--",
             note: note
         ) {
             if let level {

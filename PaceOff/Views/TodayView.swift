@@ -157,7 +157,7 @@ struct TodayView: View {
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(heroDistance ?? (isPlanRestDay ? String(localized: "Rest") : "—"))
+                Text(heroDistance ?? (isPlanRestDay ? String(localized: "Rest") : "--"))
                     .scaledFont(size: 76, weight: .heavy, design: .rounded)
                     .foregroundStyle(.white)
                     .contentTransition(.numericText())
@@ -318,7 +318,7 @@ struct TodayView: View {
                         systemImage: "heart.fill",
                         tint: .pink,
                         showsChevron: true,
-                        value: todayVM.yesterdayHRV.map { "\(Int($0.rounded()))" } ?? "—",
+                        value: todayVM.yesterdayHRV.map { "\(Int($0.rounded()))" } ?? "--",
                         unit: "ms",
                         note: todayVM.yesterdayValuesDayName?.localizedCapitalized,
                         layout: .compact
@@ -337,7 +337,7 @@ struct TodayView: View {
                         systemImage: "heart.fill",
                         tint: .pink,
                         showsChevron: true,
-                        value: todayVM.latestRestingHeartRate.map { "\(Int($0.rounded()))" } ?? "—",
+                        value: todayVM.latestRestingHeartRate.map { "\(Int($0.rounded()))" } ?? "--",
                         unit: "bpm",
                         note: todayVM.yesterdayAvgHeartRate.flatMap { avg in
                             todayVM.yesterdayValuesDayName.map { String(localized: "Avg \($0) \(Int(avg.rounded())) bpm") }
@@ -520,7 +520,7 @@ struct TodayView: View {
                         systemImage: "lungs.fill",
                         tint: .accentColor,
                         showsChevron: true,
-                        value: todayVM.currentVO2Max.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "—",
+                        value: todayVM.currentVO2Max.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "--",
                         layout: .compact
                     ) {
                         if todayVM.vo2Trend.count > 1 {
@@ -569,7 +569,7 @@ struct TodayView: View {
     /// How long ago the most recent run before today was: "Yesterday",
     /// "3 days ago".
     private var lastRunValue: String {
-        guard let run = todayVM.yesterday else { return "—" }
+        guard let run = todayVM.yesterday else { return "--" }
         let cal = Calendar.current
         let days = cal.dateComponents(
             [.day],

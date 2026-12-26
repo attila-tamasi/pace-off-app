@@ -596,7 +596,7 @@ struct RunDetailView: View {
                 splitRow(
                     km: "\(split.index)",
                     pace: units.paceNumber(secondsPerKm: split.secondsPerKm),
-                    hr: showsHR ? (split.averageHeartRate.map { "\(Int($0.rounded()))" } ?? "—") : nil,
+                    hr: showsHR ? (split.averageHeartRate.map { "\(Int($0.rounded()))" } ?? "--") : nil,
                     hrColor: hrColor(for: split.averageHeartRate),
                     time: formatElapsed(split.cumulativeSeconds),
                     isHeader: false

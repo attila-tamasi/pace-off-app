@@ -25,7 +25,7 @@ struct TrendsView: View {
                     systemImage: "lungs.fill",
                     tint: .accentColor,
                     detail: String(localized: "Last 28 days"),
-                    value: recentVO2.last.map { $0.value.formatted(.number.precision(.fractionLength(1))) } ?? "—",
+                    value: recentVO2.last.map { $0.value.formatted(.number.precision(.fractionLength(1))) } ?? "--",
                     unit: "ml/kg/min",
                     layout: .compact
                 ) {
@@ -143,10 +143,10 @@ struct TrendsView: View {
             .sorted { $0.startDate < $1.startDate }
     }
 
-    /// Mean pace over the window as "5:32", or "—" without paced runs.
+    /// Mean pace over the window as "5:32", or "--" without paced runs.
     private var averagePaceLabel: String {
         let paces = recentPacedRuns.compactMap(\.averagePace)
-        guard !paces.isEmpty else { return "—" }
+        guard !paces.isEmpty else { return "--" }
         return units.paceNumber(secondsPerKm: paces.reduce(0, +) / Double(paces.count))
     }
 

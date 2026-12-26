@@ -316,6 +316,7 @@
 		06E89347B5B605772543A972 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
 		90E4E4858F6FA81FC8817837 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
 		733A7A52109DFF8CA1FB8A2D /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		4FB6590B1F9280D7F5897DBA /* CopyStyleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093405EBFB9E97CA692D6377 /* CopyStyleTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -542,6 +543,7 @@
 		2AEDE8AC79BB00AF0E5A3FB8 /* PaceOffWatchWidget.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PaceOffWatchWidget.swift; sourceTree = "<group>"; };
 		FDB35F9939326D06E75094BE /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		493259F971820A35A20349A6 /* RunStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStatistics.swift; sourceTree = "<group>"; };
+		093405EBFB9E97CA692D6377 /* CopyStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyStyleTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -623,6 +625,7 @@
 		1B7540353C08CE299EFD814C /* PaceOffTests */ = {
 			isa = PBXGroup;
 			children = (
+				093405EBFB9E97CA692D6377 /* CopyStyleTests.swift */,
 				59FEB459759F486284108460 /* RunStatisticsTests.swift */,
 				4E9E10A08367A920A20D9223 /* RunGuideTests.swift */,
 				8995D4EEAE7C15F4D1668F43 /* WatchDayTests.swift */,
@@ -1083,6 +1086,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4FB6590B1F9280D7F5897DBA /* CopyStyleTests.swift in Sources */,
 				06E89347B5B605772543A972 /* RunStatistics.swift in Sources */,
 				E24A4065FABD9AE08626E025 /* RunStatisticsTests.swift in Sources */,
 				23F7D941E3CDA1FB91DF2764 /* RunGuideTests.swift in Sources */,

@@ -472,7 +472,7 @@ public final class HealthKitService {
     /// Most-recent resting heart rate before or on `referenceDate`. Apple
     /// Watch updates RHR daily but not always on the same calendar day, so
     /// we walk back up to 7 days to find the freshest reading rather than
-    /// querying a single day and showing "—" when it's a day stale.
+    /// querying a single day and showing "--" when it's a day stale.
     public func fetchLatestRestingHeartRate(asOf referenceDate: Date, log: HealthReadLog? = nil) async -> Double? {
         guard let type = HKQuantityType.quantityType(forIdentifier: .restingHeartRate),
               let start = Calendar.current.date(byAdding: .day, value: -7, to: referenceDate)
