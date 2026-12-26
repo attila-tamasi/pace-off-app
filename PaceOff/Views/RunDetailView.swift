@@ -65,6 +65,7 @@ struct RunDetailView: View {
                         if hasDynamics { dynamicsSection }
                     }
                     .padding(20)
+                    .readableColumn(maxWidth: 900)
                 }
             }
             .scrollIndicators(.hidden)
@@ -238,9 +239,12 @@ struct RunDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
+    /// Two tiles across on iPhone, as many more as fit in a wider window.
+    private static var tileColumns: [GridItem] { [GridItem(.adaptive(minimum: 130), spacing: 12)] }
+
     /// One tile per figure Health recorded for this run, in a fixed order.
     private var summaryGrid: some View {
-        LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+        LazyVGrid(columns: Self.tileColumns, spacing: 12) {
             ForEach(summaryItems) { item in
                 metric(item.label, value: item.value, icon: item.icon)
             }
@@ -665,7 +669,7 @@ struct RunDetailView: View {
                 .font(.system(.caption, design: .rounded, weight: .semibold))
                 .kerning(1.2)
                 .foregroundStyle(.secondary)
-            LazyVGrid(columns: [GridItem(.flexible()), GridItem(.flexible())], spacing: 12) {
+            LazyVGrid(columns: Self.tileColumns, spacing: 12) {
                 if let p = run.averagePowerWatts {
                     metric("POWER", value: "\(Int(p)) W", icon: "bolt.fill")
                 }

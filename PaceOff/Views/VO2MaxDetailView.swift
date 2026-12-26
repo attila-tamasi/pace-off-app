@@ -31,6 +31,7 @@ struct VO2MaxDetailView: View {
             .padding(.horizontal, 20)
             .padding(.top, 8)
             .padding(.bottom, 40)
+            .readableColumn()
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle("VO₂ Max")
