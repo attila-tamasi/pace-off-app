@@ -91,20 +91,13 @@ struct StatisticsView: View {
 
     /// As many equal columns as fit at `minimum` points each, up to `limit`.
     /// Large accessibility text needs about twice the room.
-    private func columns(minimum: CGFloat, limit: Int) -> [GridItem] {
+    private func columns(minimum: CGFloat, limit: Int) -> Int {
         let needed = typeSize.isAccessibilitySize ? minimum * 1.8 : minimum
         let available = width - 2 * Self.margin + Self.spacing
-        let count = min(limit, max(1, Int(available / (needed + Self.spacing))))
-        return Array(repeating: GridItem(.flexible(), spacing: Self.spacing, alignment: .top), count: count)
+        return min(limit, max(1, Int(available / (needed + Self.spacing))))
     }
 
-    private var chartColumns: [GridItem] { columns(minimum: 330, limit: 3) }
-
-    /// Four totals sit in one row or two; three and one would look broken.
-    private var totalColumns: [GridItem] {
-        let fitting = columns(minimum: 150, limit: 4)
-        return fitting.count == 3 ? Array(fitting.prefix(2)) : fitting
-    }
+    private var chartColumns: Int { columns(minimum: 330, limit: 3) }
 
     // MARK: - Range
 
@@ -144,7 +137,7 @@ struct StatisticsView: View {
 
     private func totals(_ statistics: RunStatistics) -> some View {
         let now = statistics.totals, before = statistics.previous
-        return LazyVGrid(columns: totalColumns, spacing: Self.spacing) {
+        return CardGrid(columns: columns(minimum: 150, limit: 4), spacing: Self.spacing) {
             StatisticsCard(title: "Distance", systemImage: "point.topleft.down.to.point.bottomright.curvepath",
                            tint: BrandPalette.track, value: units.numberOneDecimal(now.meters), unit: units.unit.symbol,
                            detail: change(from: before?.meters, to: now.meters))
@@ -190,7 +183,7 @@ struct StatisticsView: View {
     // MARK: - Distance
 
     private func distanceCards(_ report: StatisticsReport) -> some View {
-        LazyVGrid(columns: columns(minimum: 330, limit: 2), spacing: Self.spacing) {
+        CardGrid(columns: columns(minimum: 330, limit: 2), spacing: Self.spacing) {
             distanceCard(report.runs)
             yearsCard(report.runs.years, today: report.today)
         }
@@ -209,6 +202,9 @@ struct StatisticsView: View {
         let detail = selected.map { bucket in
             "\(StatisticsDates.bucket(bucket.start, in: range)) · \(Self.runCount(bucket.runCount))"
         } ?? String(localized: "On average. Longest run \(units.distanceOneDecimal(statistics.totals.longestMeters))")
+        let first = statistics.buckets.first?.start ?? statistics.start
+        let last = statistics.buckets.last?.start ?? first
+        let end = Calendar.current.date(byAdding: range.bucket, value: 1, to: last) ?? last
         return StatisticsCard(title: title, systemImage: "chart.bar.fill", tint: BrandPalette.track,
                               value: units.numberOneDecimal(shown), unit: units.unit.symbol, detail: detail) {
             Chart(statistics.buckets) { bucket in
@@ -220,7 +216,7 @@ struct StatisticsView: View {
                     .accessibilityLabel(StatisticsDates.bucket(bucket.start, in: range))
                     .accessibilityValue("\(units.distanceOneDecimal(bucket.meters)), \(Self.runCount(bucket.runCount))")
             }
-            .chartXAxis { StatisticsDates.axis(range) }
+            .chartXAxis { StatisticsDates.axis(range, in: first...max(first, end)) }
             .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) }
             .chartXSelection(value: $selectedDate)
             .frame(height: 230)
@@ -247,6 +243,8 @@ struct StatisticsView: View {
         } else {
             detail = String(localized: "Since 1 January")
         }
+        let first = years.thisYear.first?.date ?? today
+        let end = max(first, years.thisYear.last?.date ?? first, years.lastYear.last?.date ?? first)
         return StatisticsCard(title: "This year", systemImage: "calendar", tint: BrandPalette.track,
                               value: units.numberOneDecimal(years.metersThisYear), unit: units.unit.symbol,
                               detail: detail) {
@@ -266,7 +264,7 @@ struct StatisticsView: View {
             }
             .chartForegroundStyleScale(domain: [thisYear, lastYear], range: [BrandPalette.track, Color.secondary])
             .chartLegend(years.lastYear.isEmpty ? .hidden : .visible)
-            .chartXAxis { StatisticsDates.axis(.year) }
+            .chartXAxis { StatisticsDates.axis(.year, in: first...end) }
             .chartYAxis { AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) }
             .frame(height: 230)
             .padding(.top, 6)
@@ -281,21 +279,25 @@ struct StatisticsView: View {
         let each = statistics.range.bucket == .month
             ? String(localized: "Average of each month's runs")
             : String(localized: "Average of each run")
-        return LazyVGrid(columns: chartColumns, spacing: Self.spacing) {
+        // In seconds per the runner's unit, so the axis is round in it.
+        let pace = statistics.pace.map {
+            StatisticsPoint(date: $0.date, value: units.secondsPerUnit(secondsPerKm: $0.value))
+        }
+        return CardGrid(columns: chartColumns, spacing: Self.spacing) {
             TrendCard(title: "Pace", systemImage: "speedometer", tint: .teal,
-                      points: statistics.pace, span: span(report), range: statistics.range,
+                      points: pace, span: span(report), range: statistics.range,
                       value: statistics.totals.secondsPerKm.map(units.paceNumber(secondsPerKm:)) ?? "—",
                       unit: "/\(units.unit.symbol)", detail: each,
-                      emptyText: "No runs with a pace in this range.", reversed: true,
-                      format: units.paceNumber(secondsPerKm:))
+                      emptyText: "No runs with a pace in this range.", step: statistics.range.runStep,
+                      ticks: RunStatistics.paceTicks(pace.map(\.value)), format: Self.clock)
             TrendCard(title: "Heart rate on runs", systemImage: "heart.fill", tint: .pink,
                       points: statistics.heartRate, span: span(report), range: statistics.range,
                       value: Self.mean(statistics.heartRate), unit: "bpm", detail: each,
-                      emptyText: "No runs with heart rate in this range.", format: Self.whole)
+                      emptyText: "No runs with heart rate in this range.", step: statistics.range.runStep, format: Self.whole)
             TrendCard(title: "Cadence", systemImage: "metronome", tint: .indigo,
                       points: statistics.cadence, span: span(report), range: statistics.range,
                       value: Self.mean(statistics.cadence), unit: "spm", detail: each,
-                      emptyText: "No runs with steps in this range.", format: Self.whole)
+                      emptyText: "No runs with steps in this range.", step: statistics.range.runStep, format: Self.whole)
             if !bestEfforts.log.bests.isEmpty { bestEffortsCard }
         }
     }
@@ -330,22 +332,25 @@ struct StatisticsView: View {
     private func fitnessCards(_ report: StatisticsReport) -> some View {
         let range = report.runs.range
         let latest = String(localized: "Latest")
-        return LazyVGrid(columns: chartColumns, spacing: Self.spacing) {
+        return CardGrid(columns: chartColumns, spacing: Self.spacing) {
             TrendCard(title: "VO₂ max", systemImage: "lungs.fill", tint: .accentColor,
                       points: report.vo2Max, span: span(report), range: range,
                       value: report.vo2Max.last.map { Self.oneDecimal($0.value) } ?? "—",
                       unit: "ml/kg/min", detail: latest,
                       emptyText: "No VO₂ max in this range. Apple Watch records one on outdoor runs and walks.",
+                      step: range.readingStep,
                       destination: .vo2Max, format: Self.oneDecimal)
             TrendCard(title: "Resting heart rate", systemImage: "heart.fill", tint: .pink,
                       points: report.restingHeartRate, span: span(report), range: range,
                       value: report.restingHeartRate.last.map { Self.whole($0.value) } ?? "—",
                       unit: "bpm", detail: latest, emptyText: "No resting heart rate in this range.",
+                      step: range.readingStep,
                       destination: .restingHeartRate, format: Self.whole)
             TrendCard(title: "Heart rate variability", systemImage: "waveform.path.ecg", tint: .pink,
                       points: report.hrv, span: span(report), range: range,
                       value: report.hrv.last.map { Self.whole($0.value) } ?? "—",
                       unit: "ms", detail: latest, emptyText: "No HRV in this range.",
+                      step: range.readingStep,
                       destination: .hrv, format: Self.whole)
         }
     }
@@ -355,6 +360,13 @@ struct StatisticsView: View {
     /// Every trend shares the range's own dates, so they line up.
     private func span(_ report: StatisticsReport) -> ClosedRange<Date> {
         min(report.runs.start, report.today)...report.today
+    }
+
+    /// "5:32", cut to the second as every pace in the app is; the sliver
+    /// keeps 480 from reading 7:59 after a unit conversion.
+    private static func clock(_ seconds: Double) -> String {
+        let whole = Int(seconds + 0.001)
+        return String(format: "%d:%02d", whole / 60, whole % 60)
     }
 
     private static func whole(_ value: Double) -> String { Int(value.rounded()).formatted() }
@@ -385,7 +397,11 @@ struct NoRunsView: View {
                 if let url = URL(string: "x-apple-health://") { openURL(url) }
             }
             .buttonStyle(.glassProminent)
+            .controlSize(.large)
         }
+        .frame(maxWidth: 480)
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .background(Color(.systemGroupedBackground))
     }
 }
 

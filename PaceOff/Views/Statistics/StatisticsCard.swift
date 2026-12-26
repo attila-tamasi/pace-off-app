@@ -110,8 +110,11 @@ struct TrendCard: View {
     let detail: String
     /// What stands in the chart's place without readings.
     let emptyText: LocalizedStringKey
-    /// Lower is better (pace): the axis is turned over, so better is up.
-    var reversed = false
+    /// What one point averages, so a selected one is named for it.
+    let step: Calendar.Component
+    /// The axis's marks where round decimals wouldn't read as round (pace).
+    /// Lower is better there, so the axis is turned over and better is up.
+    var ticks: [Double] = []
     var destination: StatisticsDestination? = nil
     /// A reading in words, on the axis and for the selected point.
     let format: (Double) -> String
@@ -144,7 +147,7 @@ struct TrendCard: View {
     }
 
     private func selectionText(_ point: StatisticsPoint) -> String {
-        "\(StatisticsDates.point(point.date, in: range)): \(format(point.value)) \(unit)"
+        "\(StatisticsDates.point(point.date, by: step)): \(format(point.value)) \(unit)"
     }
 
     private var chart: some View {
@@ -154,7 +157,7 @@ struct TrendCard: View {
                     .foregroundStyle(tint)
                     .lineStyle(StrokeStyle(lineWidth: 2, lineCap: .round, lineJoin: .round))
                     .interpolationMethod(.monotone)
-                    .accessibilityLabel(StatisticsDates.point(point.date, in: range))
+                    .accessibilityLabel(StatisticsDates.point(point.date, by: step))
                     .accessibilityValue("\(format(point.value)) \(unit)")
                 if points.count <= Self.maxDots {
                     PointMark(x: .value("Date", point.date), y: .value("Value", point.value))
@@ -175,16 +178,8 @@ struct TrendCard: View {
             }
         }
         .chartXScale(domain: span)
-        .chartYScale(domain: .automatic(includesZero: false, reversed: reversed))
-        .chartXAxis { StatisticsDates.axis(range) }
-        .chartYAxis {
-            AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { mark in
-                AxisGridLine()
-                AxisValueLabel {
-                    if let number = mark.as(Double.self) { Text(format(number)) }
-                }
-            }
-        }
+        .modifier(TrendAxis(ticks: ticks, format: format))
+        .chartXAxis { StatisticsDates.axis(range, in: span) }
         .chartXSelection(value: $selectedDate)
         .frame(height: Self.chartHeight)
         .padding(.top, 6)
@@ -192,14 +187,68 @@ struct TrendCard: View {
     }
 }
 
+/// A trend's values axis: the given marks, best (lowest) on top, or the
+/// chart's own choice.
+private struct TrendAxis: ViewModifier {
+    let ticks: [Double]
+    let format: (Double) -> String
+
+    func body(content: Content) -> some View {
+        if let low = ticks.first, let high = ticks.last {
+            content
+                .chartYScale(domain: [high, low])
+                .chartYAxis { AxisMarks(position: .trailing, values: ticks) { mark($0) } }
+        } else {
+            content
+                .chartYScale(domain: .automatic(includesZero: false))
+                .chartYAxis {
+                    AxisMarks(position: .trailing, values: .automatic(desiredCount: 4)) { mark($0) }
+                }
+        }
+    }
+
+    @AxisMarkBuilder
+    private func mark(_ value: AxisValue) -> some AxisMark {
+        AxisGridLine()
+        AxisValueLabel {
+            if let number = value.as(Double.self) { Text(format(number)) }
+        }
+    }
+}
+
+/// Cards in equal columns. A last row that isn't full stretches over the
+/// width, so an odd card leaves no hole, and one card is never left alone
+/// under three: four sit two by two.
+struct CardGrid<Content: View>: View {
+    let columns: Int
+    let spacing: CGFloat
+    @ViewBuilder var content: Content
+
+    var body: some View {
+        Group(subviews: content) { cards in
+            let perRow = columns > 2 && cards.count % columns == 1 ? columns - 1 : max(columns, 1)
+            VStack(spacing: spacing) {
+                ForEach(Array(stride(from: 0, to: cards.count, by: perRow)), id: \.self) { first in
+                    HStack(alignment: .top, spacing: spacing) {
+                        ForEach(cards[first..<min(first + perRow, cards.count)]) { $0 }
+                    }
+                    // Cards of one row are as tall as its tallest.
+                    .fixedSize(horizontal: false, vertical: true)
+                }
+            }
+        }
+    }
+}
+
 /// Dates as the statistics name them, by how far back the range goes.
 enum StatisticsDates {
 
-    /// A point of a trend: a day, or the month it averages.
-    static func point(_ date: Date, in range: StatisticsRange) -> String {
-        switch range {
-        case .month, .threeMonths, .year: return date.formatted(.dateTime.day().month(.abbreviated).year())
-        case .all:                        return date.formatted(.dateTime.month(.wide).year())
+    /// A point of a trend: a day, or the week or month it averages.
+    static func point(_ date: Date, by step: Calendar.Component) -> String {
+        switch step {
+        case .month:      return date.formatted(.dateTime.month(.wide).year())
+        case .weekOfYear: return String(localized: "Week of \(date.formatted(.dateTime.day().month(.wide)))")
+        default:          return date.formatted(.dateTime.day().month(.abbreviated).year())
         }
     }
 
@@ -212,16 +261,21 @@ enum StatisticsDates {
         }
     }
 
-    static func axis(_ range: StatisticsRange) -> some AxisContent {
+    /// The dates under a chart. One too close to the end to fit keeps its
+    /// grid line and drops its label, which would be cut off.
+    static func axis(_ range: StatisticsRange, in span: ClosedRange<Date>) -> some AxisContent {
+        let length = span.upperBound.timeIntervalSince(span.lowerBound)
         let format: Date.FormatStyle
         switch range {
         case .month, .threeMonths: format = .dateTime.day().month(.abbreviated)
         case .year:                format = .dateTime.month(.abbreviated)
         case .all:                 format = .dateTime.month(.abbreviated).year()
         }
-        return AxisMarks(values: .automatic(desiredCount: 5)) { _ in
+        return AxisMarks(values: .automatic(desiredCount: 5)) { mark in
             AxisGridLine()
-            AxisValueLabel(format: format)
+            if let date = mark.as(Date.self), span.upperBound.timeIntervalSince(date) >= length * 0.12 {
+                AxisValueLabel(format: format)
+            }
         }
     }
 }

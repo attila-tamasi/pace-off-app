@@ -25,6 +25,19 @@ public enum StatisticsRange: String, CaseIterable, Identifiable, Codable, Sendab
         }
     }
 
+    /// What one point of a run trend averages: a single run's day up to
+    /// three months, a month past that.
+    public var runStep: Calendar.Component { bucket == .month ? .month : .day }
+
+    /// What one point of a Health reading's trend averages.
+    public var readingStep: Calendar.Component {
+        switch self {
+        case .month, .threeMonths: return .day
+        case .year:                return .weekOfYear
+        case .all:                 return .month
+        }
+    }
+
     /// The first moment of the range: the last 30 days, 13 whole weeks or
     /// 12 whole months, the current one included; for `all`, the month of
     /// the first run.
@@ -162,7 +175,7 @@ public struct RunStatistics: Equatable, Sendable {
         }
         self.buckets = buckets
 
-        let groups: [(date: Date, runs: [RunRecord])] = range.bucket == .month
+        let groups: [(date: Date, runs: [RunRecord])] = range.runStep == .month
             ? byBucket.map { (date: $0.key, runs: $0.value) }.sorted { $0.date < $1.date }
             : inRange.map { (date: $0.startDate, runs: [$0]) }
         pace = groups.compactMap { group in
@@ -193,14 +206,8 @@ public struct RunStatistics: Equatable, Sendable {
     /// outside the range are left out, and no point is dated before it.
     public static func means(_ samples: [(date: Date, value: Double)], range: StatisticsRange, start: Date,
                              today: Date = Date(), calendar: Calendar = .current) -> [StatisticsPoint] {
-        let component: Calendar.Component
-        switch range {
-        case .month, .threeMonths: component = .day
-        case .year:                component = .weekOfYear
-        case .all:                 component = .month
-        }
         let grouped = Dictionary(grouping: samples.filter { $0.date >= start && $0.date <= today }) {
-            calendar.dateInterval(of: component, for: $0.date)?.start ?? $0.date
+            calendar.dateInterval(of: range.readingStep, for: $0.date)?.start ?? $0.date
         }
         return grouped
             .map { group, readings in
@@ -208,6 +215,22 @@ public struct RunStatistics: Equatable, Sendable {
                                 value: readings.map(\.value).reduce(0, +) / Double(readings.count))
             }
             .sorted { $0.date < $1.date }
+    }
+
+    // MARK: - Pace axis
+
+    /// Round paces around every value, for an axis: whole steps of 5 seconds
+    /// to an hour, five marks at most and two at least, lowest first. Empty
+    /// without values.
+    public static func paceTicks(_ seconds: [Double]) -> [Double] {
+        guard let low = seconds.min(), let high = seconds.max(), low.isFinite, high.isFinite else { return [] }
+        let steps: [Double] = [5, 10, 15, 30, 60, 120, 300, 600, 1_200, 3_600]
+        for step in steps {
+            let first = (low / step).rounded(.down)
+            let last = max((high / step).rounded(.up), first + 1)
+            if last - first <= 4 { return stride(from: first, through: last, by: 1).map { $0 * step } }
+        }
+        return [low, high]
     }
 
     // MARK: - Helpers

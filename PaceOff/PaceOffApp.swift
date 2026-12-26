@@ -178,8 +178,9 @@ struct ShotHost: View {
     var body: some View {
         let width = value("-width").flatMap(Double.init)
         PadRootView(store: value("-empty") == nil ? .preview : StatisticsStore(runs: [], vo2Max: [], restingHeartRate: [], hrv: []))
-            .environment(\.horizontalSizeClass, width == nil ? .regular : .compact)
-            .frame(maxWidth: width.map { CGFloat($0) } ?? .infinity)
+            .environment(\.horizontalSizeClass, (width ?? 1366) > 700 && UIDevice.current.userInterfaceIdiom == .pad ? .regular : .compact)
+            .frame(width: width.map { CGFloat($0) }, height: width == 1366 ? 1024 : nil)
+            .scaleEffect(width == 1366 ? 1024 / 1366 : 1)
             .defaultScrollAnchor(value("-bottom") == nil ? nil : .bottom)
             .task {
                 guard value("-landscape") != nil,

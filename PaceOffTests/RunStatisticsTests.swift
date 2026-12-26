@@ -160,6 +160,21 @@ final class RunStatisticsTests: XCTestCase {
         XCTAssertTrue(years.lastYear.isEmpty)
     }
 
+    // MARK: - Pace axis
+
+    func test_paceTicks_areRoundAndHoldEveryValue() {
+        XCTAssertEqual(RunStatistics.paceTicks([512, 569]), [510, 525, 540, 555, 570])
+        XCTAssertEqual(RunStatistics.paceTicks([330, 451]), [300, 360, 420, 480])
+    }
+
+    func test_paceTicks_oneValueOnAStep_stillSpansARange() {
+        XCTAssertEqual(RunStatistics.paceTicks([300]), [300, 305])
+    }
+
+    func test_paceTicks_noValues_none() {
+        XCTAssertEqual(RunStatistics.paceTicks([]), [])
+    }
+
     // MARK: - The runs list
 
     func test_listOrders() {

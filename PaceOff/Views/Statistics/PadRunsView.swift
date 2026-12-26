@@ -77,6 +77,8 @@ struct PadRunsView: View {
         .refreshable { await store.refresh() }
     }
 
+    /// Its own colours: a selected sidebar row tints the text, and the small
+    /// line turns too pale to read on the selection.
     private func row(_ run: RunRecord) -> some View {
         VStack(alignment: .leading, spacing: 3) {
             Text(units.distanceTwoDecimals(run.distanceMeters))
@@ -85,8 +87,9 @@ struct PadRunsView: View {
                 .font(.subheadline)
             Text(details(run))
                 .font(.footnote)
-                .foregroundStyle(.secondary)
+                .foregroundStyle(run.id == selection ? Color(.label) : Color(.secondaryLabel))
         }
+        .foregroundStyle(Color(.label))
         .accessibilityElement(children: .combine)
     }
 

@@ -29,7 +29,8 @@ jobs:
           shot warm
           shot stats
           shot stats-bottom -bottom 1
-          shot landscape -landscape 1
+          shot landscape -width 1366
+          shot landscape-bottom -width 1366 -bottom 1
           shot runs -runs
           shot narrow -width 390
           shot narrow-runs -width 390 -runs
@@ -40,4 +41,10 @@ jobs:
           xcrun simctl ui $ID appearance light
           xcrun simctl ui $ID content_size accessibility-extra-large
           shot large
-          xcrun simctl launch $ID com.paceoff.app || true
+          xcrun simctl shutdown $ID
+          ID=$(xcrun simctl list devices available | grep -E 'iPhone 17' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcrun simctl install $ID build/Build/Products/Debug-iphonesimulator/PaceOff.app
+          shot compact
+          shot compact-bottom -bottom 1
+          shot compact-runs -runs
