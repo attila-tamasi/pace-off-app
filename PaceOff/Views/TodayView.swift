@@ -420,7 +420,7 @@ struct TodayView: View {
         case .cutForRed?: line += String(localized: ", cut to an easy run")
         case .easedAfterBreak?: line += String(localized: ", restarting easy")
         case .restForUnwell?: line += String(localized: ", rest today: you're unwell")
-        case .minimumByChoice?: return line + String(localized: ", 10 easy minutes today")
+        case .minimumByChoice?: return line + String(localized: ", just 10 minutes today")
         case nil: break
         }
         if todayVM.prescription?.cappedAtMeters != nil {
