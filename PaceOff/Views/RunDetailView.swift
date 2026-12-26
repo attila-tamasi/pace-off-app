@@ -336,7 +336,7 @@ struct RunDetailView: View {
             .frame(height: 180)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     // MARK: - Heart-rate zones
@@ -357,7 +357,7 @@ struct RunDetailView: View {
                         }
                     }
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.bar, style: .continuous))
             }
             .frame(height: 14)
             .accessibilityHidden(true)
@@ -384,7 +384,7 @@ struct RunDetailView: View {
             if let easyNote {
                 Label(easyNote, systemImage: "tortoise.fill")
                     .font(.system(.footnote, design: .rounded, weight: .medium))
-                    .foregroundStyle(BrandPalette.track)
+                    .foregroundStyle(BrandPalette.trackText)
                     .fixedSize(horizontal: false, vertical: true)
             }
             Text("Zones from a max heart rate of \(Int(zones.maxHR.rounded())) bpm.")
@@ -392,7 +392,7 @@ struct RunDetailView: View {
                 .foregroundStyle(.secondary)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     static func zoneColor(_ zone: Int) -> Color {
@@ -456,7 +456,7 @@ struct RunDetailView: View {
             .frame(height: 150)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     // MARK: - Pace-decay chart
@@ -490,7 +490,7 @@ struct RunDetailView: View {
                     if bests.best(effort.distance) == effort {
                         Text("Best")
                             .font(.system(.caption, design: .rounded, weight: .bold))
-                            .foregroundStyle(BrandPalette.track)
+                            .foregroundStyle(BrandPalette.trackText)
                     }
                     Text(BestEffortLog.formatTime(effort.seconds))
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
@@ -500,7 +500,7 @@ struct RunDetailView: View {
             }
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private var splitsLoading: some View {
@@ -516,7 +516,7 @@ struct RunDetailView: View {
             .padding(.vertical, 24)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private var splitsCard: some View {
@@ -542,7 +542,7 @@ struct RunDetailView: View {
                         y: .value("sec/km", split.secondsPerKm)
                     )
                     .foregroundStyle(BrandPalette.trackFill)
-                    .cornerRadius(4)
+                    .cornerRadius(CornerRadius.bar)
                     .annotation(position: .top, alignment: .center) {
                         Text(units.paceNumber(secondsPerKm: split.secondsPerKm))
                             .font(.system(.caption2, design: .rounded, weight: .semibold))
@@ -578,7 +578,7 @@ struct RunDetailView: View {
             splitsTable(showsHR: hasHR)
         }
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     /// One row per km (or mile): its pace, its average heart rate (when recorded,
@@ -636,7 +636,7 @@ struct RunDetailView: View {
         let hrValues = splits.compactMap(\.averageHeartRate).sorted()
         guard !hrValues.isEmpty else { return .primary }
         let median = hrValues[hrValues.count / 2]
-        return bpm > median + 5 ? .red : .primary
+        return bpm > median + 5 ? BrandPalette.stopText : .primary
     }
 
     /// "PACE PER KM", "PACE PER MILE".
@@ -701,7 +701,7 @@ struct RunDetailView: View {
         }
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 16, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.control, style: .continuous))
     }
 }
 

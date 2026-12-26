@@ -131,6 +131,6 @@ struct BrandBackdrop: View {
             .frame(width: 150, height: 150)
     }
     .frame(height: 200)
-    .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
     .padding()
 }

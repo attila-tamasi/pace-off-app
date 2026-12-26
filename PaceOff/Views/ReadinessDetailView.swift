@@ -134,7 +134,7 @@ struct ReadinessDetailView: View {
         return MetricCard(
             title: "Sleep",
             systemImage: "bed.double.fill",
-            tint: .teal,
+            tint: BrandPalette.tealText,
             detail: level.map { label($0) },
             showsChevron: false,
             value: hours.map { ReadinessEngine.sleepText(hours: $0) } ?? "—",
@@ -169,7 +169,7 @@ struct ReadinessDetailView: View {
         return MetricCard(
             title: "How you feel",
             systemImage: "hand.raised.fill",
-            tint: BrandPalette.track,
+            tint: BrandPalette.trackText,
             detail: level.map { label($0) },
             showsChevron: false,
             value: feeling?.displayName ?? "—",
@@ -224,7 +224,7 @@ struct ReadinessDetailView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private func ruleRow(_ level: ReadinessLevel, _ title: LocalizedStringKey, _ text: LocalizedStringKey) -> some View {

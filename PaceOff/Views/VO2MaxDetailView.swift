@@ -83,7 +83,7 @@ struct VO2MaxDetailView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private var chart: some View {
@@ -161,7 +161,7 @@ struct VO2MaxDetailView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private func ageContextCard(band: AgeBand) -> some View {
@@ -186,7 +186,7 @@ struct VO2MaxDetailView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 24, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     // MARK: - Derived data
@@ -202,11 +202,11 @@ struct VO2MaxDetailView: View {
         guard !isLoading, !snapshots.isEmpty else { return nil }
         switch trend {
         case .declining(let slope):
-            return (String(localized: "Falling \(abs(slope).formatted(.number.precision(.fractionLength(2)))) a week over 4 weeks"), "arrow.down.right", .orange)
+            return (String(localized: "Falling \(abs(slope).formatted(.number.precision(.fractionLength(2)))) a week over 4 weeks"), "arrow.down.right", BrandPalette.cautionText)
         case .plateau:
             return (String(localized: "Flat over the last 4 weeks"), "arrow.right", .secondary)
         case .improving(let slope):
-            return (String(localized: "Rising \(slope.formatted(.number.precision(.fractionLength(2)))) a week over 4 weeks"), "arrow.up.right", .green)
+            return (String(localized: "Rising \(slope.formatted(.number.precision(.fractionLength(2)))) a week over 4 weeks"), "arrow.up.right", BrandPalette.goodText)
         case nil:
             return (String(localized: "No clear trend yet: too few readings, or too scattered"), "ellipsis", .secondary)
         }

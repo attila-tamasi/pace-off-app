@@ -1,6 +1,6 @@
 // AuthGateView.swift
-// Hard auth gate. Sign in with Apple is the only way forward — there is no
-// skip path. Legal links are pinned at the bottom; the rest of the screen is
+// First screen of a fresh install: sign in with Apple, or go on without an
+// account. Legal links are pinned at the bottom; the rest of the screen is
 // the brand hero, on the same backdrop as the splash.
 
 import SwiftUI
@@ -8,7 +8,8 @@ import AuthenticationServices
 
 struct AuthGateView: View {
 
-    let onAuthenticated: () -> Void
+    /// Moves on to onboarding, signed in or not.
+    let onContinue: () -> Void
 
     @Environment(AppleSignInService.self) private var appleSignIn
 
@@ -42,6 +43,15 @@ struct AuthGateView: View {
                 .shadow(color: .black.opacity(0.18), radius: 12, x: 0, y: 6)
                 .accessibilityHint("Continue with your Apple ID")
 
+                Button(action: onContinue) {
+                    Text("Continue without an account")
+                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.white)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
+                }
+                .buttonStyle(.plain)
+
                 LegalLinksFooter(style: .overlay)
                     .padding(.top, 4)
             }
@@ -53,7 +63,7 @@ struct AuthGateView: View {
             let ok = appleSignIn.handleAuthorization(result)
             if ok {
                 withAnimation(.easeInOut) { errorMessage = nil }
-                onAuthenticated()
+                onContinue()
             } else if case .failure(let error) = result,
                       (error as? ASAuthorizationError)?.code != .canceled {
                 withAnimation(.easeInOut) {
@@ -65,6 +75,6 @@ struct AuthGateView: View {
 }
 
 #Preview {
-    AuthGateView(onAuthenticated: {})
+    AuthGateView(onContinue: {})
         .environment(AppleSignInService.shared)
 }

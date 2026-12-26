@@ -121,9 +121,10 @@ struct OnboardingStepScaffold<Content: View>: View {
                     Image(systemName: "chevron.left")
                         .font(.system(.callout, weight: .semibold))
                         .foregroundStyle(.primary)
-                        .padding(8)
-                        .background(.regularMaterial, in: Circle())
+                        .frame(minWidth: 28, minHeight: 28)
                 }
+                .buttonStyle(.glass)
+                .buttonBorderShape(.circle)
                 .accessibilityLabel("Back")
                 .transition(.opacity.combined(with: .scale))
             }
@@ -220,7 +221,7 @@ struct OnboardingStepScaffold<Content: View>: View {
     ) {
         TextField("Your name", text: .constant(""))
             .padding(16)
-            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 14))
+            .background(.regularMaterial, in: RoundedRectangle(cornerRadius: CornerRadius.control))
     }
 }
 #endif

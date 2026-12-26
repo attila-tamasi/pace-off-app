@@ -43,6 +43,9 @@ struct HistoryView: View {
             self.runs = cached.runs.sorted { $0.startDate > $1.startDate }
         }
         let fetched = await HealthKitService.shared.fetchRuns(daysBack: 365)
+        // An empty read over cached runs is more likely a locked or failed
+        // read than data gone: keep what's on screen.
+        guard !fetched.isEmpty || runs.isEmpty else { return }
         self.runs = fetched.sorted { $0.startDate > $1.startDate }
     }
 

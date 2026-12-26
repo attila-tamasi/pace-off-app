@@ -117,7 +117,7 @@ struct TrainingPlanPickerView: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
                 .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 2)
         }
@@ -189,7 +189,7 @@ struct TrainingPlanPickerView: View {
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                     .fill(Color(.secondarySystemGroupedBackground))
                     .shadow(color: .black.opacity(0.06), radius: 8, x: 0, y: 2)
             }

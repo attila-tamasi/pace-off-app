@@ -119,7 +119,7 @@ struct WeekDetailView: View {
                     Rectangle().fill(Color.blue).frame(width: max(2, (geo.size.width - 2) * easyShare))
                     Rectangle().fill(Color.orange)
                 }
-                .clipShape(RoundedRectangle(cornerRadius: 5, style: .continuous))
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.bar, style: .continuous))
             }
             .frame(height: 12)
             .accessibilityHidden(true)
@@ -130,13 +130,13 @@ struct WeekDetailView: View {
             ForEach(notes, id: \.self) { note in
                 Label(note, systemImage: "tortoise.fill")
                     .font(.system(.footnote, design: .rounded, weight: .medium))
-                    .foregroundStyle(BrandPalette.track)
+                    .foregroundStyle(BrandPalette.trackText)
                     .fixedSize(horizontal: false, vertical: true)
             }
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     // MARK: - Chart
@@ -151,7 +151,7 @@ struct WeekDetailView: View {
                     y: .value(units.unit.symbol, units.value(day.distanceKm * 1000))
                 )
                 .foregroundStyle(BrandPalette.trackFill)
-                .cornerRadius(5)
+                .cornerRadius(CornerRadius.bar)
                 if let workout = day.plan?.workout, workout.kind != .rest {
                     RuleMark(
                         xStart: .value("Start", day.date.addingTimeInterval(3 * 3600)),
@@ -173,7 +173,7 @@ struct WeekDetailView: View {
         }
         .frame(height: 200)
         .padding(16)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
         .accessibilityLabel("Distance per day for the last seven days")
     }
 
@@ -206,7 +206,7 @@ struct WeekDetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private func stat(value: String, label: LocalizedStringKey) -> some View {
@@ -231,7 +231,7 @@ struct WeekDetailView: View {
                 if day.distanceKm > 0 {
                     Text(units.distanceOneDecimal(day.distanceKm * 1000))
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .foregroundStyle(BrandPalette.track)
+                        .foregroundStyle(BrandPalette.trackText)
                 }
                 if let mark = day.planMark {
                     markIcon(mark)
@@ -263,7 +263,7 @@ struct WeekDetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     /// "Today", "Yesterday", or "Wednesday, 4 Nov".
@@ -303,7 +303,7 @@ struct WeekDetailView: View {
     private func runRow(_ run: RunRecord) -> some View {
         HStack(spacing: 10) {
             Image(systemName: "figure.run")
-                .foregroundStyle(BrandPalette.track)
+                .foregroundStyle(BrandPalette.trackText)
             VStack(alignment: .leading, spacing: 2) {
                 Text(units.distanceTwoDecimals(run.distanceMeters))
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
@@ -318,8 +318,8 @@ struct WeekDetailView: View {
                 .accessibilityHidden(true)
         }
         .padding(10)
-        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 12, style: .continuous))
-        .contentShape(RoundedRectangle(cornerRadius: 12, style: .continuous))
+        .background(Color(.tertiarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.inset, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: CornerRadius.inset, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 }

@@ -218,11 +218,11 @@ private struct WelcomeStep: View {
             Divider().padding(.leading, 44)
             highlightRow(icon: "lock.shield.fill",
                          title: "Stays on your device",
-                         detail: "No accounts, no analytics, no cloud. Data never leaves your phone.")
+                         detail: "No account needed, no analytics, no cloud. Data never leaves your phone.")
         }
         .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 24, style: .continuous)
+            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
                 .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 4)
         )
@@ -231,7 +231,7 @@ private struct WelcomeStep: View {
     private func highlightRow(icon: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
         HStack(alignment: .top, spacing: 14) {
             ZStack {
-                RoundedRectangle(cornerRadius: 9, style: .continuous)
+                RoundedRectangle(cornerRadius: CornerRadius.inset, style: .continuous)
                     .fill(Color.accentColor.opacity(0.16))
                 Image(systemName: icon)
                     .scaledFont(size: 15, weight: .semibold)
@@ -282,7 +282,7 @@ private struct NameStep: View {
                     .padding(.horizontal, 16)
                     .padding(.vertical, 14)
                     .background(
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
+                        RoundedRectangle(cornerRadius: CornerRadius.control, style: .continuous)
                             .fill(Color(.secondarySystemGroupedBackground))
                             .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
                     )
@@ -324,7 +324,7 @@ private struct BirthdayStep: View {
                 BirthdayPicker(birthday: $draft.birthday)
                     .padding(16)
                     .background(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                             .fill(Color(.secondarySystemGroupedBackground))
                             .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
                     )
@@ -378,7 +378,7 @@ private struct RaceDayStep: View {
                 GoalDatePicker(goalDate: $draft.goalDate)
                     .padding(16)
                     .background(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                             .fill(Color(.secondarySystemGroupedBackground))
                             .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
                     )
@@ -410,7 +410,7 @@ private struct PersonalBestStep: View {
                 PersonalBestEditor(goal: draft.goal, personalBest: $draft.personalBest)
                     .padding(16)
                     .background(
-                        RoundedRectangle(cornerRadius: 20, style: .continuous)
+                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                             .fill(Color(.secondarySystemGroupedBackground))
                             .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
                     )
@@ -459,7 +459,7 @@ private struct HealthPermissionStep: View {
         }
         .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
                 .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
         )
@@ -596,7 +596,7 @@ private struct DoneStep: View {
         }
         .padding(18)
         .background(
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
                 .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
         )

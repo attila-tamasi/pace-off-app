@@ -68,11 +68,11 @@ struct LegalView: View {
         Label("Placeholder copy. Replace with counsel-reviewed text before App Store submission.",
               systemImage: "exclamationmark.triangle.fill")
             .font(.system(.caption, design: .rounded, weight: .medium))
-            .foregroundStyle(.orange)
+            .foregroundStyle(BrandPalette.cautionText)
             .padding(12)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background(Color.orange.opacity(0.12),
-                        in: RoundedRectangle(cornerRadius: 12, style: .continuous))
+                        in: RoundedRectangle(cornerRadius: CornerRadius.control, style: .continuous))
     }
 
     @ViewBuilder
@@ -95,7 +95,7 @@ struct LegalView: View {
             section("3. Your responsibility",
                     "Running carries inherent risk of injury. You are responsible for assessing your own fitness, consulting a physician where appropriate, and stopping any activity that causes pain or distress. The App's suggestions are informational only.")
             section("4. Accounts",
-                    "Sign in with Apple is used to bind the App to your Apple ID locally on this device. Pace Off does not run a server; there is no account to log into elsewhere, and nothing about you is transmitted to us.")
+                    "Pace Off works without an account. If you choose to sign in with Apple, the App links to your Apple ID locally on this device. Pace Off does not run a server; there is no account to log into elsewhere, and nothing about you is transmitted to us.")
             section("5. License",
                     "You are granted a personal, non-exclusive, non-transferable license to use Pace Off as distributed via the App Store. See the EULA for full license terms.")
             section("6. No warranty",
