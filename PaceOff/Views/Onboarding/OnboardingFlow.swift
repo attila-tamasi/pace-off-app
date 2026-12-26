@@ -435,7 +435,9 @@ private struct BirthdayStep: View {
                     .datePickerStyle(.wheel)
                     .labelsHidden()
                     .frame(maxWidth: .infinity)
-                    .padding(16)
+                    // The wheel is 320 pt wide: an iPhone SE has no room
+                    // for side padding.
+                    .padding(.vertical, 16)
                     .background(
                         RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                             .fill(Color(.secondarySystemGroupedBackground))

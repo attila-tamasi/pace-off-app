@@ -31,6 +31,8 @@ struct MetricCard<Accessory: View>: View {
     var layout: MetricCardLayout = .wide
     @ViewBuilder var chart: () -> Accessory
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     var body: some View {
         VStack(alignment: .leading, spacing: 8) {
             header
@@ -59,19 +61,34 @@ struct MetricCard<Accessory: View>: View {
         .accessibilityElement(children: .combine)
     }
 
+    /// One line, or the detail under the title at the accessibility sizes.
     private var header: some View {
+        VStack(alignment: .leading, spacing: 4) {
+            headerLine
+            if stacksHeader { detailText }
+        }
+    }
+
+    private var stacksHeader: Bool { typeSize.isAccessibilitySize }
+
+    @ViewBuilder
+    private var detailText: some View {
+        if let detail {
+            Text(detail)
+                .font(.footnote)
+                .foregroundStyle(.secondary)
+                .lineLimit(stacksHeader ? nil : 1)
+        }
+    }
+
+    private var headerLine: some View {
         HStack(spacing: 6) {
             Label(title, systemImage: systemImage)
                 .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(tint)
-                .lineLimit(1)
+                .lineLimit(stacksHeader ? nil : 1)
             Spacer(minLength: 4)
-            if let detail {
-                Text(detail)
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                    .lineLimit(1)
-            }
+            if !stacksHeader { detailText }
             if showsChevron {
                 Image(systemName: "chevron.right")
                     .font(.system(.footnote, weight: .semibold))

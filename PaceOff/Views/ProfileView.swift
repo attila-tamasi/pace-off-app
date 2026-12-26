@@ -127,6 +127,7 @@ struct ProfileView: View {
             VStack(spacing: 2) {
                 Text(displayName)
                     .font(.system(.title, design: .rounded, weight: .bold))
+                    .multilineTextAlignment(.center)
                 if let subtitle = identitySubtitle {
                     Text(subtitle)
                         .font(.system(.subheadline, design: .rounded))
@@ -231,7 +232,7 @@ struct ProfileView: View {
             // Header
             row {
                 cardLabel("GOAL", systemImage: "target")
-                Spacer()
+                rowSpacer
                 if let countdown = GoalPrediction.countdown(to: profileStore.profile?.goalDate) {
                     Text(countdown == "today" ? "RACE TODAY" : "RACE IN \(countdown.uppercased())")
                         .font(.system(.caption2, design: .rounded, weight: .bold))
@@ -263,7 +264,7 @@ struct ProfileView: View {
                     } else {
                         cardLabel("PB", systemImage: "trophy.fill")
                     }
-                    Spacer()
+                    rowSpacer
                     Text(pb.distance == nil
                          ? "\(pb.formattedTime) · set its distance in Edit"
                          : "\(pb.formattedTime) · \(String(pb.year))")
@@ -273,7 +274,7 @@ struct ProfileView: View {
             } else {
                 row {
                     cardLabel("PB", systemImage: "trophy.fill")
-                    Spacer()
+                    rowSpacer
                     Text("Not logged")
                         .font(.system(.subheadline, design: .rounded))
                         .foregroundStyle(.secondary)
@@ -297,12 +298,18 @@ struct ProfileView: View {
         return layout { content() }
     }
 
+    /// Pushes a `row`'s value to the trailing edge; nothing once stacked.
+    @ViewBuilder
+    private var rowSpacer: some View {
+        if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+    }
+
     @ViewBuilder
     private func predictionInline(_ p: GoalPrediction) -> some View {
         VStack(alignment: .leading, spacing: 10) {
             row {
                 cardLabel("PROJECTED", systemImage: "wand.and.stars")
-                Spacer()
+                rowSpacer
                 Text("Confidence: \(p.confidence.displayName)")
                     .font(.system(.caption2, design: .rounded, weight: .semibold))
                     .foregroundStyle(.secondary)
@@ -581,7 +588,7 @@ struct ProfileView: View {
                 Text(title)
                     .font(.system(.body, design: .rounded, weight: .medium))
                     .foregroundStyle(.primary)
-                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                rowSpacer
                 if let value {
                     Text(value)
                         .font(.system(.subheadline, design: .rounded))
@@ -620,7 +627,7 @@ struct ProfileView: View {
                 row {
                     Text(effort.distance.displayName)
                         .font(.system(.body, design: .rounded))
-                    Spacer()
+                    rowSpacer
                     Text(effort.runStart.formatted(.dateTime.day().month(.abbreviated).year()))
                         .font(.system(.footnote, design: .rounded))
                         .foregroundStyle(.secondary)

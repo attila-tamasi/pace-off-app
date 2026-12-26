@@ -36,6 +36,7 @@ private struct ActivePlanView: View {
 
     @Environment(TrainingPlanStore.self) private var planStore
     @Environment(TodayViewModel.self) private var todayVM
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var settingsPresented = false
     @State private var changingWeek = false
@@ -267,11 +268,17 @@ private struct ActivePlanView: View {
         let isToday = marksToday && day.weekday == today
         let isRest = day.workout.kind == .rest && day.strength == nil
 
-        return HStack(spacing: 12) {
+        let stacks = typeSize.isAccessibilitySize
+        let layout = stacks
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+
+        return layout {
             Text(day.weekday.shortName)
                 .font(.system(.footnote, design: .rounded, weight: .bold))
                 .foregroundStyle(isToday ? Color.white : Color.secondary)
-                .frame(width: 40, height: 28)
+                .padding(.horizontal, stacks && isToday ? 12 : 0)
+                .frame(width: stacks ? nil : 40, height: stacks ? nil : 28)
                 .background {
                     if isToday {
                         Capsule().fill(BrandPalette.blue)
@@ -295,7 +302,7 @@ private struct ActivePlanView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if day.workout.kind.isKeySession {
                 Circle()

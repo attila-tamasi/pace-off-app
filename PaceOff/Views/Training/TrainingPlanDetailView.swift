@@ -18,6 +18,7 @@ struct TrainingPlanDetailView: View {
     @Environment(TrainingPlanStore.self) private var planStore
     @Environment(TodayViewModel.self) private var todayVM: TodayViewModel?
     @Environment(\.dismiss) private var dismiss
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var confirming = false
 
@@ -217,11 +218,15 @@ struct TrainingPlanDetailView: View {
     }
 
     private func dayRow(_ day: TrainingDay) -> some View {
-        HStack(alignment: .top, spacing: 12) {
+        let stacks = typeSize.isAccessibilitySize
+        let layout = stacks
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 12))
+        return layout {
             Text(day.weekday.shortName)
                 .font(.system(.caption, design: .rounded, weight: .semibold))
                 .foregroundStyle(.secondary)
-                .frame(width: 36, alignment: .leading)
+                .frame(width: stacks ? nil : 36, alignment: .leading)
 
             VStack(alignment: .leading, spacing: 2) {
                 // A strength-only day leads with its session, not "Rest".
@@ -263,8 +268,8 @@ struct TrainingPlanDetailView: View {
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
-            Spacer(minLength: 0)
         }
+        .frame(maxWidth: .infinity, alignment: .leading)
         .padding(.vertical, 4)
     }
 
@@ -281,6 +286,8 @@ struct TrainingPlanDetailView: View {
         } label: {
             Label("Select this plan", systemImage: "checkmark.circle.fill")
                 .font(.system(.title3, design: .rounded, weight: .semibold))
+                .lineLimit(1)
+                .minimumScaleFactor(0.5)
                 .frame(maxWidth: .infinity)
         }
         .buttonStyle(.glassProminent)

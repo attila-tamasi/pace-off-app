@@ -37,7 +37,7 @@ struct TrendsView: View {
                         if recentVO2.isEmpty {
                             emptyChart(loaded ? "No VO₂ max readings in the last 28 days. Apple Watch records one on outdoor runs and walks." : "Loading…")
                         } else {
-                            vo2MaxChart.frame(height: 150).padding(.top, 6)
+                            chart(vo2MaxChart)
                         }
                     }
                 }
@@ -54,7 +54,7 @@ struct TrendsView: View {
                     if weeklyDistances.isEmpty {
                         emptyChart(loaded ? "No runs in the last 12 weeks. Runs saved to Apple Health show up here." : "Loading…")
                     } else {
-                        weeklyDistanceChart.frame(height: 150).padding(.top, 6)
+                        chart(weeklyDistanceChart)
                     }
                 }
                 MetricCard(
@@ -69,7 +69,7 @@ struct TrendsView: View {
                     if recentPacedRuns.isEmpty {
                         emptyChart(loaded ? "No runs with a pace in the last 28 days." : "Loading…")
                     } else {
-                        paceChart.frame(height: 150).padding(.top, 6)
+                        chart(paceChart)
                     }
                 }
             }
@@ -79,6 +79,15 @@ struct TrendsView: View {
         .navigationTitle("Trends")
         .task { await load() }
         .refreshable { await load() }
+    }
+
+    /// The axis labels stop growing where they'd run into each other; the
+    /// card's own figure above grows on.
+    private func chart(_ content: some View) -> some View {
+        content
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(height: 150)
+            .padding(.top, 6)
     }
 
     /// What a card shows in place of its chart when there's nothing to draw.
