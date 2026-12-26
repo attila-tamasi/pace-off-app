@@ -62,6 +62,9 @@ struct TodayView: View {
         .onReceive(NotificationCenter.default.publisher(for: .paceOffUnitsChanged)) { _ in
             Task { await todayVM.refresh() }
         }
+        .onChange(of: RunWeatherService.shared.forecast) {
+            Task { await todayVM.forecastChanged() }
+        }
         .navigationTitle("Today")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -223,6 +226,10 @@ struct TodayView: View {
                         .font(.system(.headline, design: .rounded))
                     Text("\(window.reason).")
                         .font(.system(.subheadline, design: .rounded))
+                    if let day = todayVM.prescription, let heat = day.heat, let run = day.runWorkout {
+                        Text("\(heat.note()): \(run.formattedPaceRange(in: units)).")
+                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    }
                     if window.goByEffort, todayVM.prescription?.paceMaxSecPerKm != nil {
                         Text(RunWindow.effortNote)
                             .font(.system(.subheadline, design: .rounded, weight: .semibold))

@@ -189,6 +189,22 @@ public final class RunWeatherService {
     }
 }
 
+// MARK: - The day by the forecast
+
+extension DayPrescription {
+    /// The hours to run it in, from the morning push on, or from `now` after
+    /// it. Nil without a fresh forecast.
+    @MainActor func window(in forecast: RunForecast?, now: Date) -> RunWindow? {
+        let start = DailyPushPlanner.Schedule.stored(in: AppGroup.sharedDefaults).windowStart(now: now)
+        return RunForWeather(self)?.window(in: forecast, from: start)
+    }
+
+    /// The day with its paces eased for the heat in that window.
+    @MainActor func eased(for forecast: RunForecast?, now: Date) -> DayPrescription {
+        eased(forFeelsLikeC: window(in: forecast, now: now)?.feelsLikeC)
+    }
+}
+
 // MARK: - Location
 
 /// One reading of the phone's approximate location at a time.

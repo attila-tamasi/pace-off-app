@@ -100,7 +100,9 @@ public final class BackgroundRefreshService {
         let work = Task { @MainActor in
             let success = await refreshHealthData()
             if Task.isCancelled { return false }
-            await RunWeatherService.shared.refresh(inForeground: false)
+            let newForecast = await RunWeatherService.shared.refresh(inForeground: false)
+            // The heat may change today's paces: work the day out with it.
+            if newForecast, success, !Task.isCancelled { return await refreshHealthData() }
             return success
         }
 
@@ -277,7 +279,7 @@ public final class BackgroundRefreshService {
             minimumChosen: MinimumDay.isChosen(in: AppGroup.sharedDefaults, now: now),
             longestRunTodaySeconds: DayPrescription.longestRunSeconds(on: now, in: runs),
             units: .runner
-        )
+        )?.eased(for: RunWeatherService.shared.forecast, now: now)
 
         let state = VoiceState(target: target, yesterday: yesterday, currentStreak: streak,
                                planStatus: planStatus, prescription: prescription)

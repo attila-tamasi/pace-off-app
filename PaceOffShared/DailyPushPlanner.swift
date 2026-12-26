@@ -61,15 +61,26 @@ public struct DailyPush: Codable, Equatable, Sendable {
 
     /// The text that goes out: a morning push with a run leads with when to
     /// run, by the forecast ("Dry and 12 °C 08:00–09:00; rain from 16:00."),
-    /// and names Apple Weather, as its terms ask. Without a forecast still
+    /// slows the pace band in `body` for the heat then, and names Apple
+    /// Weather, as its terms ask. Without a forecast still
     /// fresh when the push fires, it's `body` as it stands. Kept apart from
     /// `body`, so a newer forecast can rewrite a push already scheduled.
     public func text(forecast: RunForecast?, calendar: Calendar = .current,
-                     format: WeatherFormat = .runner) -> String {
+                     format: WeatherFormat = .runner, units: UnitFormatter = .runner) -> String {
         guard let run, let window = run.window(in: forecast, from: fireDate, calendar: calendar, format: format)
         else { return body }
-        var weather = "\(window.reason)."
-        if window.goByEffort, run.hasPace { weather += " \(RunWindow.effortNote)" }
+        let weather = "\(window.reason)."
+        var body = body
+        if let fast = run.paceMinSecPerKm, let slow = run.paceMaxSecPerKm {
+            if let heat = HeatEasing(feelsLikeC: window.feelsLikeC) {
+                body = body.replacingOccurrences(
+                    of: units.paceBand(minSecondsPerKm: fast, maxSecondsPerKm: slow),
+                    with: units.paceBand(minSecondsPerKm: heat.eased(fast), maxSecondsPerKm: heat.eased(slow)))
+                body += " \(heat.note(format))."
+            }
+            if window.goByEffort { body += " \(RunWindow.effortNote)" }
+        }
+        if window.isDark { body += " \(RunWindow.darkNote)" }
         return "\(weather) \(body) (\(RunWindow.attribution))"
     }
 }
@@ -212,17 +223,28 @@ public struct DailyPushPlanner: Sendable {
         let strength = unwell || minimum ? nil : inputs.planStatus?.pendingStrength
         let trainingBreak = TrainingBreak(days: inputs.daysSinceLastRun)
         var body = inputs.body
+        // The morning's, before the heat: `DailyPush.text` slows its band by
+        // the forecast it goes out with.
+        var morningBody: String?
         if minimum {
             // The voice line says it all: no plan workout, no word of a break.
         } else if let planRun, let run = planRun.runWorkout {
             // The prescription alone, so a push never names two distances.
-            body = "\(Self.planLine(run, then: strength, units: inputs.units))."
-            if let trainingBreak {
-                body = "\(trainingBreak.headline). \(body)"
-            } else if let note = planRun.adjustmentNote {
-                body += " \(note)."
+            func line(_ run: Workout) -> String {
+                var body = "\(Self.planLine(run, then: strength, units: inputs.units))."
+                if let trainingBreak {
+                    body = "\(trainingBreak.headline). \(body)"
+                } else if let note = planRun.adjustmentNote {
+                    body += " \(note)."
+                }
+                if let note = planRun.capNote(in: inputs.units) { body += " \(note)." }
+                return body
             }
-            if let note = planRun.capNote(in: inputs.units) { body += " \(note)." }
+            body = line(run)
+            if let heat = planRun.heat {
+                body += " \(heat.note())."
+                morningBody = planRun.withoutHeat.runWorkout.map(line)
+            }
         } else if let planWorkout {
             body = "\(Self.planLine(planWorkout, then: strength, units: inputs.units)). \(body)"
         }
@@ -273,7 +295,7 @@ public struct DailyPushPlanner: Sendable {
             pushes.append(DailyPush(
                 slot: .morning,
                 fireDate: time(of: .morning, in: inputs.schedule, on: inputs.now),
-                body: body,
+                body: morningBody ?? body,
                 run: inputs.prescription.flatMap { RunForWeather($0) }
             ))
             pushes.append(DailyPush(
