@@ -146,7 +146,6 @@ struct RunDetailView: View {
     }
 
     private func loadRouteAndSplits() async {
-        if ShotHost.mode != nil { return }
         isLoadingRoute = true
         isLoadingSplits = true
         heartRate = nil
@@ -826,21 +825,3 @@ extension RunDetailView {
     PaceDecayPreviewHost(run: .sample, splits: sampleSplits)
 }
 #endif
-
-extension RunDetailView {
-    /// TEMPORARY: a half marathon with its splits and zones.
-    static var shot: some View {
-        var view = RunDetailView(run: .sample)
-        var total = 0.0
-        view._splits = State(initialValue: (1...21).map { i in
-            let pace = 330 + Double(i % 5) * 7 + Double(i)
-            total += pace
-            return KilometerSplit(index: i, secondsPerKm: pace, averageHeartRate: 148 + Double(i), cumulativeSeconds: total)
-        })
-        view._note = State(initialValue: .sample)
-        view._zoneTime = State(initialValue: (zones: HeartRateZones(maxHR: 188), seconds: [240, 1_500, 700, 250, 32]))
-        view._isLoadingSplits = State(initialValue: false)
-        view._isLoadingRoute = State(initialValue: false)
-        return view
-    }
-}

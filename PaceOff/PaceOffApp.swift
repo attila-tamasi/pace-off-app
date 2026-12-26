@@ -59,7 +59,7 @@ struct PaceOffApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group { if ShotHost.mode != nil { ShotHost() } else { content } }
+            content
                 .environment(health)
                 .environment(notifications)
                 .environment(todayVM)
@@ -188,67 +188,4 @@ extension Notification.Name {
     static let paceOffNoteChanged = Notification.Name("PaceOffNoteChanged")
     /// Posted when the runner chose the ten-minute minimum on a push.
     static let paceOffMinimumChosen = Notification.Name("PaceOffMinimumChosen")
-}
-
-// TEMPORARY: screenshots on CI for a design review, never merged.
-struct ShotHost: View {
-    static var mode: String? { UserDefaults.standard.string(forKey: "shots") }
-    static var step: OnboardingStep { OnboardingStep(rawValue: UserDefaults.standard.integer(forKey: "step")) ?? .welcome }
-    @State private var ready = false
-    private var bottom: Bool { UserDefaults.standard.bool(forKey: "bottom") }
-    private static var plan: TrainingPlan {
-        TrainingPlanGenerator().generate(TrainingPlanInputs(goal: .halfMarathon, tier: .medium, vo2Max: 49.2, crossTraining: .kettlebell))
-    }
-
-    var body: some View {
-        Group {
-            if ready { screen } else { Color.clear }
-        }
-        .defaultScrollAnchor(UnitPoint(x: 0.5, y: bottom ? 1 : UserDefaults.standard.double(forKey: "at")))
-        .environment(AppNavigation())
-        .environment(PreviewProfileStore.populated)
-        .task {
-            AppGroup.sharedDefaults?.set(true, forKey: AppGroup.Keys.onboardingComplete)
-            await HealthDataCache.shared.save(HealthDataSnapshot(runs: RunRecord.samples, vo2Max: VO2MaxSnapshot.samples))
-            if ["planactive", "plansettings"].contains(Self.mode) { _ = TrainingPlanStore.shared.setActive(Self.plan) }
-            else if Self.mode == "planended" {
-                _ = TrainingPlanStore.shared.setActive(TrainingPlanGenerator().generate(TrainingPlanInputs(
-                    goal: .tenK, tier: .medium, vo2Max: 49.2, today: Date().addingTimeInterval(-26 * 7 * 86_400))))
-            } else { TrainingPlanStore.shared.clear() }
-            ready = true
-        }
-    }
-
-    @ViewBuilder private var screen: some View {
-        switch Self.mode {
-        case "auth": AuthGateView(onContinue: {})
-        case "onb": OnboardingFlow(onComplete: {})
-        case "edit": ProfileEditView(profile: .sample, photo: nil)
-        case "plansettings": TrainingPlanSettingsView()
-        default: NavigationStack { pushed }
-        }
-    }
-
-    @ViewBuilder private var pushed: some View {
-        switch Self.mode {
-        case "today": TodayView().environment(TodayViewModel.preview())
-        case "ran": TodayView().environment(TodayViewModel.preview(todayRun: .sample, streak: 5, todayNote: .sample))
-        case "first": TodayView().environment(TodayViewModel.preview(target: nil, voiceLine: "", yesterday: nil, vo2Max: nil, streak: 0, hrv: nil, avgHR: nil, restingHR: nil, readiness: nil, trends: false, needsFirstRun: true))
-        case "history": HistoryView()
-        case "trends": TrendsView()
-        case "week": WeekDetailView().environment(TodayViewModel.preview())
-        case "readiness": ReadinessDetailView().environment(TodayViewModel.preview())
-        case "vo2": VO2MaxDetailView()
-        case "run": RunDetailView.shot
-        case "picker": TrainingPlanPickerView()
-        case "plandetail": TrainingPlanDetailView(plan: Self.plan)
-        case "planactive", "planended": PlanTabView().environment(TodayViewModel.preview())
-        default:
-            if bottom {
-                GeometryReader { geo in
-                    ProfileView().frame(height: 4200).frame(height: geo.size.height, alignment: .bottom).clipped()
-                }
-            } else { ProfileView() }
-        }
-    }
 }
