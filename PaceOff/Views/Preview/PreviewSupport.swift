@@ -182,6 +182,18 @@ extension VO2MaxSnapshot {
     }
 }
 
+extension RunRecord {
+    /// 5 km runs over the last 90 days, one every `days`, the newest
+    /// `from` days ago.
+    static func samplesEvery(_ days: Int, from: Int) -> [RunRecord] {
+        stride(from: from, to: 90, by: days).map {
+            let start = Date(timeIntervalSinceNow: -Double($0) * 86_400)
+            return RunRecord(startDate: start, endDate: start.addingTimeInterval(1_800),
+                             distanceMeters: 5_000, durationSeconds: 1_800)
+        }
+    }
+}
+
 // MARK: - Preview ProfileStore
 
 @MainActor
