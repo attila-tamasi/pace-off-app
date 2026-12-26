@@ -212,7 +212,7 @@ struct StatisticsView: View {
                         y: .value("Distance", units.value(bucket.meters)))
                     .foregroundStyle(BrandPalette.trackFill)
                     .opacity(selected == nil || selected == bucket ? 1 : 0.35)
-                    .cornerRadius(4)
+                    .cornerRadius(CornerRadius.bar)
                     .accessibilityLabel(StatisticsDates.bucket(bucket.start, in: range))
                     .accessibilityValue("\(units.distanceOneDecimal(bucket.meters)), \(Self.runCount(bucket.runCount))")
             }

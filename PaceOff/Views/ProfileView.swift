@@ -48,8 +48,10 @@ struct ProfileView: View {
                 goalAndPredictionCard
                 if !bestEfforts.log.bests.isEmpty { bestEffortsCard }
                 preferencesList
-                signOutButton
-                    .padding(.top, 4)
+                if profileStore.profile?.appleUserID != nil {
+                    signOutButton
+                        .padding(.top, 4)
+                }
                 deleteDataButton
             }
             .padding(20)
@@ -117,14 +119,14 @@ struct ProfileView: View {
         .padding(.horizontal, 18)
         .frame(maxWidth: .infinity)
         .background {
-            RoundedRectangle(cornerRadius: 26, style: .continuous)
+            RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous)
                 .fill(LinearGradient(
                     colors: [Color.accentColor.opacity(0.12), Color(.systemBackground)],
                     startPoint: .top,
                     endPoint: .bottom
                 ))
                 .overlay(
-                    RoundedRectangle(cornerRadius: 26, style: .continuous)
+                    RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous)
                         .strokeBorder(Color.accentColor.opacity(0.18), lineWidth: 1)
                 )
                 .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 4)
@@ -296,14 +298,14 @@ struct ProfileView: View {
                         systemImage: (p.gapToPersonalBestSeconds ?? 0) < 0
                             ? "arrow.down.right"
                             : "arrow.up.right",
-                        color: (p.gapToPersonalBestSeconds ?? 0) < 0 ? .green : .orange
+                        color: (p.gapToPersonalBestSeconds ?? 0) < 0 ? BrandPalette.goodText : BrandPalette.cautionText
                     )
                 }
                 if let vo2 = p.formattedVO2Adjustment {
-                    annotation(text: vo2, systemImage: "waveform.path.ecg", color: .orange)
+                    annotation(text: vo2, systemImage: "waveform.path.ecg", color: BrandPalette.cautionText)
                 }
                 if let training = p.formattedTrainingImprovement {
-                    annotation(text: training, systemImage: "figure.run", color: .green)
+                    annotation(text: training, systemImage: "figure.run", color: BrandPalette.goodText)
                 }
                 if let ageGraded = p.formattedAgeGradedEquivalent {
                     annotation(text: String(localized: "Age-graded equivalent \(ageGraded)"),
@@ -393,7 +395,7 @@ struct ProfileView: View {
                 aboutRow
             }
             .background(
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                     .fill(Color(.secondarySystemGroupedBackground))
                     .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
             )
@@ -450,6 +452,10 @@ struct ProfileView: View {
                 }
                 .disabled(!pushesEnabled)
                 Text("Evening only fires if you've skipped at least one day this week.")
+                    .font(.system(.caption, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                Text("Where Apple Intelligence is available, it may reword a push on this iPhone. The numbers stay Pace Off's own.")
                     .font(.system(.caption, design: .rounded))
                     .foregroundStyle(.secondary)
                     .frame(maxWidth: .infinity, alignment: .leading)
@@ -559,7 +565,7 @@ struct ProfileView: View {
                                  value: String?, showsChevron: Bool = false) -> some View {
         HStack(spacing: 14) {
             ZStack {
-                RoundedRectangle(cornerRadius: 7, style: .continuous)
+                RoundedRectangle(cornerRadius: CornerRadius.inset, style: .continuous)
                     .fill(color.opacity(0.18))
                 Image(systemName: icon)
                     .scaledFont(size: 14, weight: .semibold)
@@ -623,7 +629,7 @@ struct ProfileView: View {
             .padding(18)
             .frame(maxWidth: .infinity, alignment: .leading)
             .background {
-                RoundedRectangle(cornerRadius: 22, style: .continuous)
+                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                     .fill(Color(.secondarySystemGroupedBackground))
                     .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
             }

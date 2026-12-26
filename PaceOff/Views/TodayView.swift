@@ -7,9 +7,9 @@
 //   • "Recovery" and "Running" sections of Health-style metric cards with
 //     mini charts
 //
-// Liquid Glass stays on the navigation layer (toolbar, tab bar, the tone
-// pill on the hero), as in Health; the data cards are solid grouped
-// surfaces so the numbers stay crisp.
+// Liquid Glass stays on the navigation layer (toolbar, tab bar), as in
+// Health; the hero and the data cards are solid surfaces so the numbers
+// stay crisp.
 
 import SwiftUI
 import MapKit
@@ -110,7 +110,7 @@ struct TodayView: View {
                     .foregroundStyle(.tertiary)
                 Text(countdown)
                     .fontWeight(.semibold)
-                    .foregroundStyle(BrandPalette.track)
+                    .foregroundStyle(BrandPalette.trackText)
             }
         }
         .font(.system(.subheadline, weight: .medium))
@@ -141,7 +141,7 @@ struct TodayView: View {
                     if let goal = profileStore.profile?.goal {
                         Text("Toward \(goal.displayName)")
                             .font(.system(.caption2, design: .rounded, weight: .medium))
-                            .foregroundStyle(.white.opacity(0.7))
+                            .foregroundStyle(.white.opacity(0.9))
                     }
                 }
                 Spacer(minLength: 8)
@@ -152,7 +152,7 @@ struct TodayView: View {
                         .foregroundStyle(.white)
                         .padding(.horizontal, 10)
                         .padding(.vertical, 5)
-                        .glassEffect(.regular.tint(.white.opacity(0.12)), in: Capsule())
+                        .background(.black.opacity(0.18), in: Capsule())
                 }
             }
 
@@ -176,6 +176,12 @@ struct TodayView: View {
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
                 .padding(.trailing, 96)
+            if todayVM.voiceLineIsReworded {
+                Label("Reworded by Apple Intelligence", systemImage: "sparkles")
+                    .font(.system(.caption2, design: .rounded))
+                    .foregroundStyle(.white.opacity(0.9))
+                    .padding(.trailing, 96)
+            }
 
             if let planLine {
                 planLineRow(planLine)
@@ -225,9 +231,10 @@ struct TodayView: View {
             } label: {
                 Label("Open Health", systemImage: "heart.text.square")
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.white)
+                    .foregroundStyle(BrandPalette.deepBlue)
             }
-            .buttonStyle(.glass)
+            .buttonStyle(.borderedProminent)
+            .tint(.white)
             .padding(.top, 2)
 
             if let planLine {
@@ -357,7 +364,7 @@ struct TodayView: View {
         if let feeling = todayVM.feeling, !changingFeeling {
             HStack(spacing: 8) {
                 Image(systemName: "hand.raised.fill")
-                    .foregroundStyle(BrandPalette.track)
+                    .foregroundStyle(BrandPalette.trackText)
                     .accessibilityHidden(true)
                 Text("You feel \(feeling.displayName.lowercased()) today")
                     .font(.system(.subheadline, design: .rounded, weight: .medium))
@@ -368,13 +375,13 @@ struct TodayView: View {
             }
             .padding(.horizontal, 16)
             .padding(.vertical, 12)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
         } else {
             VStack(alignment: .leading, spacing: 12) {
                 HStack {
                     Label("How do you feel?", systemImage: "hand.raised.fill")
                         .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                        .foregroundStyle(BrandPalette.track)
+                        .foregroundStyle(BrandPalette.trackText)
                     Spacer()
                     if todayVM.feeling != nil {
                         Button("Clear") {
@@ -391,12 +398,18 @@ struct TodayView: View {
                             changingFeeling = false
                             Task { await todayVM.answer(option) }
                         } label: {
-                            Text(option.displayName)
-                                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                                .frame(maxWidth: .infinity)
+                            HStack(spacing: 4) {
+                                if todayVM.feeling == option {
+                                    Image(systemName: "checkmark")
+                                        .accessibilityHidden(true)
+                                }
+                                Text(option.displayName)
+                            }
+                            .font(.system(.subheadline, design: .rounded, weight: .medium))
+                            .frame(maxWidth: .infinity)
                         }
                         .buttonStyle(.bordered)
-                        .tint(todayVM.feeling == option ? BrandPalette.track : .secondary)
+                        .tint(todayVM.feeling == option ? BrandPalette.trackText : .secondary)
                         .accessibilityAddTraits(todayVM.feeling == option ? .isSelected : [])
                     }
                 }
@@ -406,7 +419,7 @@ struct TodayView: View {
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
         }
     }
 
@@ -451,12 +464,12 @@ struct TodayView: View {
     }
 
     /// Text tint for the card header. Yellow text is unreadable on a light
-    /// card, so the yellow day reads in orange; the dot stays yellow.
+    /// card, so the yellow day reads in amber; the dot stays yellow.
     private func readinessTint(_ level: ReadinessLevel) -> Color {
         switch level {
-        case .green: return .green
-        case .yellow: return .orange
-        case .red: return .red
+        case .green: return BrandPalette.goodText
+        case .yellow: return BrandPalette.cautionText
+        case .red: return BrandPalette.stopText
         }
     }
 
@@ -488,7 +501,7 @@ struct TodayView: View {
                 MetricCard(
                     title: "Last 7 days",
                     systemImage: "figure.run",
-                    tint: BrandPalette.track,
+                    tint: BrandPalette.trackText,
                     detail: streakLabel,
                     showsChevron: true,
                     value: units.numberOneDecimal(todayVM.weekTotalKm * 1000),
@@ -587,12 +600,12 @@ struct TodayView: View {
         let label: String
         let color: Color
         if hit {
-            label = String(localized: "Target hit"); color = .green
+            label = String(localized: "Target hit"); color = BrandPalette.goodText
         } else if askedKm == 0 {
             label = String(localized: "Logged"); color = .accentColor
         } else {
             label = String(localized: "Short by \(units.distanceOneDecimal((askedKm - actualKm) * 1000))")
-            color = .orange
+            color = BrandPalette.cautionText
         }
 
         var stats = "\(run.formattedDuration) · \(run.formattedPace(in: units))"
@@ -604,7 +617,7 @@ struct TodayView: View {
             MetricCard(
                 title: "Today's run",
                 systemImage: "figure.run",
-                tint: BrandPalette.track,
+                tint: BrandPalette.trackText,
                 detail: run.startDate.formatted(date: .omitted, time: .shortened),
                 showsChevron: true,
                 value: units.numberTwoDecimals(run.distanceMeters),
@@ -623,7 +636,7 @@ struct TodayView: View {
             if !todayVM.todayRouteCoordinates.isEmpty {
                 RouteMapPreview(coordinates: todayVM.todayRouteCoordinates)
                     .frame(height: 150)
-                    .clipShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+                    .clipShape(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
             }
         }
     }
@@ -683,7 +696,7 @@ struct ProfileAvatar: View {
                     .font(.system(.footnote, design: .rounded, weight: .bold))
                     .foregroundStyle(.white)
                     .frame(maxWidth: .infinity, maxHeight: .infinity)
-                    .background(BrandPalette.trackFill)
+                    .background(BrandPalette.trackDeep)
             } else {
                 Image(systemName: "person.crop.circle.fill")
                     .resizable()
@@ -724,7 +737,7 @@ private extension View {
                         .frame(width: trackSize, height: trackSize)
                 }
             }
-            .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+            .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
             .shadow(color: BrandPalette.deepBlue.opacity(0.25), radius: 16, x: 0, y: 8)
     }
 }

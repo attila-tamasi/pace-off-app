@@ -85,9 +85,9 @@ struct HeartTrendDetailView: View {
             let unit = copy.unit
             let color: Color
             switch level {
-            case .green: color = .green
-            case .yellow: color = .orange
-            case .red: color = .red
+            case .green: color = BrandPalette.goodText
+            case .yellow: color = BrandPalette.cautionText
+            case .red: color = BrandPalette.stopText
             }
             if percent == 0 {
                 return (String(localized: "On your \(window)-day baseline of \(base) \(unit)"), "equal", color)
@@ -149,7 +149,7 @@ struct HeartTrendDetailView: View {
         }
         .padding(16)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private func chart(_ trend: HeartTrend) -> some View {
@@ -274,7 +274,7 @@ struct HeartTrendDetailView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     private func thresholdRow(color: Color, label: LocalizedStringKey, text: String) -> some View {
@@ -314,7 +314,7 @@ struct HeartTrendDetailView: View {
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)
-        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
     // MARK: - Copy

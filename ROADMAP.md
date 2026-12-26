@@ -552,7 +552,7 @@ D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 - **Recommendation (2026-11-12):** hide it. Once F-12b has run on a real watch, leave our watch app out of the release and keep the target building. A watch app of our own comes back only with D-10.
 
 ### D-02 · Is Sign in with Apple optional?
-- **Status:** decision
+- **Status:** in progress (PR #81): optional, by the owner's go-ahead of 2026-12-26
 - **Problem:** CLAUDE.md and SPEC say it's optional, but the code has no way past it, and the next screen says "No accounts".
 - **Options:** add a "Continue without an account" path, or make the docs say it's required.
 - **Recommendation (2026-11-12):** optional. App Review expects an app without significant account-based features to work without a login, and nothing in Pace Off uses the account.
@@ -999,6 +999,7 @@ All done.
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
 - [ ] PR #83: on an iPad with real Health data: Statistics (range picker, totals, bars, this year against last, trends; touch and hold a chart for one reading), Runs beside the open run and its sort menu, the avatar's Profile, onboarding (four steps, iPad copy), landscape, a narrow window, the sidebar, ⌘1 / ⌘2 / ⌘R, VoiceOver over the charts, Increase Contrast and Reduce Transparency. On iPhone: run detail's tiles now fit as many columns as the width allows
+- [ ] PR #81: "Continue without an account" on the sign-in screen, and Profile without Sign Out after it; a cold launch opening straight on Today with no splash; Today's hero and the Plan hero in the deeper blue, with the solid tone pill and the white Open Health button; the darker orange, green, amber and teal text in light, dark and Increase Contrast; the widget's status symbols on the Lock Screen and in a tinted Home Screen; "Reworded by Apple Intelligence" under the voice line; Edit Profile's "Discard your changes?" on Cancel, and no swipe-to-dismiss with changes; onboarding's glass Back button
 - [ ] PR #79: nothing should look different in English: onboarding (every step's title, subtitle and buttons), Profile (PB label, prediction basis line, preference rows), Edit Profile's time wheels, the Plan tab (subtitle, hero, week rows, plan rows), plan detail and the picker's chips, plan settings, sign-in's error line, and the legal screens
 - [ ] PR #78: nothing should look different in English: Today (race countdown, plan line, streak, "Last run", today's run badge), run detail (summary tiles, zones, splits header, dynamics decimals), the week, readiness and the HRV / resting HR / VO₂ max screens' baseline and trend lines; History's month headers
 - [ ] PR #76: in Miles, a threshold or interval day's notes on the Plan tab and in plan detail ("WU 1.9 mi · 5 × 1600 m @ T …"), run detail's "PACE PER MILE" chart, table and headline ("s/mi"), and "Mile" under Best efforts

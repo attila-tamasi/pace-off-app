@@ -19,8 +19,6 @@ struct StatisticsCard<Content: View>: View {
     var destination: StatisticsDestination? = nil
     @ViewBuilder var content: () -> Content
 
-    private static var cornerRadius: CGFloat { 20 }
-
     var body: some View {
         VStack(alignment: .leading, spacing: 6) {
             if let destination {
@@ -66,7 +64,7 @@ struct StatisticsCard<Content: View>: View {
         .padding(16)
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(Color(.secondarySystemGroupedBackground),
-                    in: RoundedRectangle(cornerRadius: Self.cornerRadius, style: .continuous))
+                    in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
         .accessibilityElement(children: .contain)
     }
 

@@ -36,6 +36,8 @@ struct LegalLinksFooter: View {
             Text(doc.shortLabel)
                 .foregroundStyle(textColor)
                 .underline(false)
+                .padding(.vertical, 8)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
         .accessibilityLabel("Open \(doc.title)")
