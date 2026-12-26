@@ -49,6 +49,10 @@ public enum AppGroup {
         /// than the 90-day window gets a restart target, not the first-run
         /// card a new runner gets.
         public static let hasSeenRun = "paceoff.hasSeenRun"
+        /// On the watch: the day the iPhone last sent (`WatchDay`, JSON) and
+        /// the last run recorded there (`RunRecord`, JSON).
+        public static let watchDay = "paceoff.watch.day"
+        public static let watchLastRun = "paceoff.watch.lastRun"
     }
 
     /// Filename of the profile photo JPEG, stored in the App Group container

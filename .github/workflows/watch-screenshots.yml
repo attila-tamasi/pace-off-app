@@ -1,0 +1,81 @@
+# Watch screenshots — builds the watch app for the simulator and photographs
+# every sample screen (`SampleScreen`) on the smallest and the largest watch
+# on the image, plus the largest text size, so a pull request that changes
+# the watch app can be looked at without a Mac. The pictures are the run's
+# "watch-screenshots" artifact. Nothing here gates a merge; CI does.
+
+name: Watch screenshots
+
+on:
+  pull_request:
+    paths:
+      - "PaceOffWatch Watch App/**"
+      - PaceOffWatchWidget/**
+      - .github/workflows/watch-screenshots.yml
+  workflow_dispatch:
+
+concurrency:
+  group: watch-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Watch screenshots
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode on the image
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      - name: Build the watch app
+        run: |
+          set -o pipefail
+          xcodebuild build \
+            -project PaceOff.xcodeproj \
+            -scheme "PaceOff Watch App" \
+            -destination 'generic/platform=watchOS Simulator' \
+            -derivedDataPath build/watch \
+            CODE_SIGNING_ALLOWED=NO \
+            | tail -n 200
+
+      - name: Photograph the sample screens
+        run: |
+          APP=$(find build/watch/Build/Products -maxdepth 2 -name 'PaceOff Watch App.app' | head -1)
+          SCREENS=$(sed -n '/enum Name/,/}/p' "PaceOffWatch Watch App/Views/SampleScreen.swift" | sed -n 's/.*case //p' | tr -d ' ' | tr ',' ' ')
+          RUNTIME=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[] | select(.platform == "watchOS")] | last | .identifier')
+          mkdir -p shots
+          # Every device type this runtime supports, smallest and largest screen.
+          xcrun simctl list runtimes available -j \
+            | jq -r --arg r "$RUNTIME" '.runtimes[] | select(.identifier == $r) | .supportedDeviceTypes[].name' | sort -u | tee shots/devices.txt
+          SMALL=$(grep -E '40mm|41mm' shots/devices.txt | head -1)
+          LARGE=$(grep -E 'Ultra|46mm' shots/devices.txt | tail -1)
+          for DEVICE in "$SMALL" "$LARGE"; do
+            ID=$(xcrun simctl create "Shots $DEVICE" "$DEVICE" "$RUNTIME")
+            xcrun simctl bootstatus "$ID" -b
+            xcrun simctl install "$ID" "$APP"
+            NAME=$(echo "$DEVICE" | tr -c 'A-Za-z0-9\n' '-')
+            for SIZE in default largest; do
+              for SCREEN in $SCREENS; do
+                xcrun simctl launch --terminate-running-process "$ID" com.paceoff.app.watchkitapp -sampleScreen "$SCREEN" -sampleTextSize "$SIZE"
+                sleep 3
+                xcrun simctl io "$ID" screenshot "shots/$NAME-$SIZE-$SCREEN.png"
+              done
+            done
+            xcrun simctl shutdown "$ID"
+          done
+
+      - name: Upload the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: watch-screenshots
+          path: shots
+          if-no-files-found: warn
