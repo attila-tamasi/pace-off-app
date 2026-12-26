@@ -134,14 +134,14 @@ struct PaceOffWidgetView: View {
     /// active.
     private var planLine: String? { today.planLine }
 
-    /// The day's distance ("8", "10.8"), "Rest" on a plan rest day, "—"
+    /// The day's distance ("8", "10.8"), "Rest" on a plan rest day, "--"
     /// with nothing for today.
     private var distanceShort: String {
         if let distance = today.distanceText(in: units) { return distance }
-        return today.target == nil ? "—" : "Rest"
+        return today.target == nil ? "--" : "Rest"
     }
 
-    /// "8 km", "5 mi", "Rest" or "—".
+    /// "8 km", "5 mi", "Rest" or "--".
     private var distanceLabel: String {
         today.distanceText(in: units).map { "\($0) \(units.unit.symbol)" } ?? distanceShort
     }

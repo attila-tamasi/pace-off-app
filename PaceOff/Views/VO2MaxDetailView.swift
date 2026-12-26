@@ -152,7 +152,7 @@ struct VO2MaxDetailView: View {
             Text("VO₂ max is the maximum amount of oxygen your body can use per minute during all-out exercise, measured in millilitres per kilogram per minute (ml/kg·min). It's the single best lab proxy for cardiorespiratory fitness.")
                 .font(.system(.body, design: .rounded))
 
-            Text("The number tends to climb when you run consistently — especially mixing easy distance with the occasional hard effort — and tends to drift down when you skip weeks. Day-to-day jitter is normal; what matters is the slope over weeks.")
+            Text("The number tends to climb when you run consistently, especially when you mix easy distance with the occasional hard effort, and tends to drift down when you skip weeks. Day-to-day jitter is normal; what matters is the slope over weeks.")
                 .font(.system(.body, design: .rounded))
 
             Text("Pace Off reads the trend of your last 4 weeks, once there are at least 3 readings over 2 weeks. Readings wobble by a few tenths, so only a change beyond that counts, and readings scattered too widely don't count at all. On its own, a falling trend adds 15% to today's target, since fitness is slipping; a flat one adds 10%; a rising one adds nothing, since the work is landing. Skipped days, recovery and readiness still apply on top.")
@@ -180,7 +180,7 @@ struct VO2MaxDetailView: View {
                     .foregroundStyle(.secondary)
             }
 
-            Text("These bands are general fitness references — not medical guidance.")
+            Text("These bands are general fitness references, not medical guidance.")
                 .font(.system(.footnote, design: .rounded))
                 .foregroundStyle(.tertiary)
         }
@@ -192,7 +192,7 @@ struct VO2MaxDetailView: View {
     // MARK: - Derived data
 
     private var latestValueText: String {
-        guard let v = snapshots.last?.value else { return "—" }
+        guard let v = snapshots.last?.value else { return "--" }
         return v.formatted(.number.precision(.fractionLength(1)))
     }
 

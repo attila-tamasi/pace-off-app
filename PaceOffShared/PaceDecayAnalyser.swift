@@ -148,11 +148,11 @@ public struct PaceDecayAnalyser: Sendable {
         let seconds = Int(units.secondsPerUnit(secondsPerKm: abs(delta)).rounded())
         let per = "s/\(units.unit.symbol)"
         if delta > 12 {
-            return "Slowed \(seconds) \(per) in the final third — likely fatigue or effort dip."
+            return "Slowed \(seconds) \(per) in the final third, likely fatigue or an effort dip."
         } else if delta < -8 {
-            return "Sped up \(seconds) \(per) toward the end — strong finish."
+            return "Sped up \(seconds) \(per) toward the end. Strong finish."
         }
-        return "Pace held steady across the run — well-judged effort."
+        return "Pace held steady across the run. Well-judged effort."
     }
 
     /// Arithmetic mean of the HR samples falling within `[start, end]`.

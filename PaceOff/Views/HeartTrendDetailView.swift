@@ -48,7 +48,7 @@ struct HeartTrendDetailView: View {
                 .kerning(1.2)
                 .foregroundStyle(.secondary)
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(trend.latest.map { "\(Int($0.value.rounded()))" } ?? "—")
+                Text(trend.latest.map { "\(Int($0.value.rounded()))" } ?? "--")
                     .scaledFont(size: 64, weight: .bold, design: .rounded)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)

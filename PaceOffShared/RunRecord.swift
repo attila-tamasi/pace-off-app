@@ -65,7 +65,7 @@ public struct RunRecord: Codable, Sendable, Identifiable, Equatable {
 
     /// Pace formatted as mm:ss per km, e.g. "5:24/km"
     public var formattedPace: String {
-        guard let pace = averagePace, pace > 0 else { return "—" }
+        guard let pace = averagePace, pace > 0 else { return "--" }
         let mins = Int(pace) / 60
         let secs = Int(pace) % 60
         return String(format: "%d:%02d/km", mins, secs)
@@ -73,7 +73,7 @@ public struct RunRecord: Codable, Sendable, Identifiable, Equatable {
 
     /// `formattedPace` in the runner's unit: "8:41/mi".
     public func formattedPace(in units: UnitFormatter) -> String {
-        guard let pace = averagePace, pace > 0 else { return "—" }
+        guard let pace = averagePace, pace > 0 else { return "--" }
         return units.pace(secondsPerKm: pace)
     }
 

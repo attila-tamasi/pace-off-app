@@ -245,6 +245,7 @@
 		2D3B59D88684B458EBADBD19 /* DistanceUnitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */; };
 		ECF5EF12FE316E58B2098E92 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 29E0075758C8D171914BAE14 /* Localizable.xcstrings */; };
 		20D6DDF734B5527AD54484FB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */; };
+		4FB6590B1F9280D7F5897DBA /* CopyStyleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093405EBFB9E97CA692D6377 /* CopyStyleTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -431,6 +432,7 @@
 		B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistanceUnitsTests.swift; sourceTree = "<group>"; };
 		29E0075758C8D171914BAE14 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		093405EBFB9E97CA692D6377 /* CopyStyleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CopyStyleTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -509,6 +511,7 @@
 		1B7540353C08CE299EFD814C /* PaceOffTests */ = {
 			isa = PBXGroup;
 			children = (
+				093405EBFB9E97CA692D6377 /* CopyStyleTests.swift */,
 				B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */,
 				8EE91FF7DAF3132E88129A9E /* SiriAnswerTests.swift */,
 				DC6ED6BC961B01E7C70DE776 /* HeartRateZonesTests.swift */,
@@ -901,6 +904,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				4FB6590B1F9280D7F5897DBA /* CopyStyleTests.swift in Sources */,
 				2D3B59D88684B458EBADBD19 /* DistanceUnitsTests.swift in Sources */,
 				8B96481DC3AB6589246F8B21 /* DistanceUnits.swift in Sources */,
 				3CC44CD6B8B64AD9B2362343 /* SiriAnswerTests.swift in Sources */,

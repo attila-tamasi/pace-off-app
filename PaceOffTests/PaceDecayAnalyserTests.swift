@@ -182,13 +182,13 @@ final class PaceDecayAnalyserTests: XCTestCase {
         let mi = UnitFormatter(unit: .miles, locale: Locale(identifier: "en_US_POSIX"))
         let slowing = splits([300, 300, 310, 330, 330, 330])
         XCTAssertEqual(PaceDecayAnalyser.headline(slowing, units: km),
-                       "Slowed 30 s/km in the final third — likely fatigue or effort dip.")
+                       "Slowed 30 s/km in the final third, likely fatigue or an effort dip.")
         XCTAssertEqual(PaceDecayAnalyser.headline(slowing, units: mi),
-                       "Slowed 48 s/mi in the final third — likely fatigue or effort dip.")
+                       "Slowed 48 s/mi in the final third, likely fatigue or an effort dip.")
         XCTAssertEqual(PaceDecayAnalyser.headline(splits([330, 330, 320, 300]), units: km),
-                       "Sped up 30 s/km toward the end — strong finish.")
+                       "Sped up 30 s/km toward the end. Strong finish.")
         XCTAssertEqual(PaceDecayAnalyser.headline(splits([300, 305, 300, 305]), units: km),
-                       "Pace held steady across the run — well-judged effort.")
+                       "Pace held steady across the run. Well-judged effort.")
         XCTAssertNil(PaceDecayAnalyser.headline(splits([300, 400, 500]), units: km))
     }
 

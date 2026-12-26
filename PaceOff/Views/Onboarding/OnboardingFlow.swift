@@ -210,7 +210,7 @@ private struct WelcomeStep: View {
         VStack(alignment: .leading, spacing: 14) {
             highlightRow(icon: "target",
                          title: "Personalised training",
-                         detail: "Pick your race distance — plans are built around your VO₂ max and PB.")
+                         detail: "Pick your race distance. Plans are built around your VO₂ max and PB.")
             Divider().padding(.leading, 44)
             highlightRow(icon: "moon.zzz.fill",
                          title: "Green / Yellow / Red readiness",

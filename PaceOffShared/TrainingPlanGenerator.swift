@@ -642,7 +642,7 @@ public struct TrainingPlanGenerator: Sendable {
                 distance: peaks.longKm * 1000 * fraction,
                 vdot: vdot,
                 kind: .long,
-                notes: "Conversational pace — building endurance, not chasing speed."
+                notes: "Conversational pace: building endurance, not chasing speed."
             )
 
         case .marathonPace:

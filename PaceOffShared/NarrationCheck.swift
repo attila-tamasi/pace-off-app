@@ -2,8 +2,9 @@
 // Decides whether a language model's rewording of a line may be shown in
 // its place. The model may change the words, never the advice: a rewrite
 // is accepted only when it carries exactly the numbers of the original
-// (each as often, in any order) and stays within a length cap. Anything
-// else falls back to the original line.
+// (each as often, in any order), stays within a length cap and has no dash
+// between its clauses, as the app's own copy has none. Anything else falls
+// back to the original line.
 
 import Foundation
 
@@ -16,9 +17,15 @@ public enum NarrationCheck {
     public static func accepts(_ candidate: String, for original: String,
                                maxLength: Int = defaultMaxLength) -> Bool {
         let text = candidate.trimmingCharacters(in: .whitespacesAndNewlines)
-        guard !text.isEmpty, text.count <= maxLength else { return false }
+        guard !text.isEmpty, text.count <= maxLength, !hasClauseDash(text) else { return false }
         return numbers(in: text) == numbers(in: original)
             && numberWords(in: text) == numberWords(in: original)
+    }
+
+    /// An em dash anywhere, or an en dash with spaces around it. An en dash
+    /// inside a range ("5:25–5:45") is fine.
+    static func hasClauseDash(_ text: String) -> Bool {
+        text.contains("\u{2014}") || text.contains(" \u{2013} ")
     }
 
     /// Every number written in digits, as written, sorted: "8.0 km ·

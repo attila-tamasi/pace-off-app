@@ -74,6 +74,12 @@ final class NarrationCheckTests: XCTestCase {
         XCTAssertFalse(NarrationCheck.accepts("Run 6 km, nice and easy.", for: original, maxLength: 15))
     }
 
+    func testDashBetweenClausesIsRejected() {
+        XCTAssertFalse(NarrationCheck.accepts("Run 6 km \u{2014} easy.", for: "Run 6 km, easy."))
+        XCTAssertFalse(NarrationCheck.accepts("Run 6 km \u{2013} easy.", for: "Run 6 km, easy."))
+        XCTAssertTrue(NarrationCheck.accepts("8.0 km at 5:25\u{2013}5:45.", for: "8.0 km · 5:25\u{2013}5:45"))
+    }
+
     func testEmptyRewriteIsRejected() {
         XCTAssertFalse(NarrationCheck.accepts("   ", for: "Rest today."))
     }
