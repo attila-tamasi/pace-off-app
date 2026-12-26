@@ -286,6 +286,13 @@ public final class BackgroundRefreshService {
                               prescription: prescription, readiness: readiness, units: .runner)
         if day.save(to: AppGroup.sharedDefaults) {
             WidgetCenter.shared.reloadAllTimelines()
+            if let prescription {
+                WatchDaySender.shared.send(WatchDay(
+                    prescription: prescription, plan: activePlan,
+                    strengthDone: planStatus?.isStrengthCompleted ?? false,
+                    voiceLine: voiceLine, readiness: readiness, units: .runner,
+                    now: now))
+            }
         }
         await RunLedger.shared.record(prescription: prescription, readiness: readiness?.level,
                                       feeling: readiness?.feeling, runs: runs)

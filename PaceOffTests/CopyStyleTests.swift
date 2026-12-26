@@ -5,7 +5,8 @@ import XCTest
 final class CopyStyleTests: XCTestCase {
 
     private static let emDash: Character = "\u{2014}"
-    private static let folders = ["PaceOff", "PaceOffShared", "PaceOffWidget"]
+    private static let folders = ["PaceOff", "PaceOffShared", "PaceOffWidget",
+                                  "PaceOffWatch Watch App", "PaceOffWatchWidget"]
 
     func testNoEmDashInCopy() throws {
         let root = URL(fileURLWithPath: #filePath).deletingLastPathComponent().deletingLastPathComponent()

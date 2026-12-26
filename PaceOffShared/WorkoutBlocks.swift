@@ -12,9 +12,9 @@
 
 import Foundation
 
-public struct WorkoutStep: Equatable, Sendable {
+public struct WorkoutStep: Codable, Equatable, Sendable {
 
-    public enum Purpose: String, Sendable {
+    public enum Purpose: String, Codable, Sendable {
         case warmUp
         case work
         case recovery
@@ -37,7 +37,7 @@ public struct WorkoutStep: Equatable, Sendable {
     }
 }
 
-public struct WorkoutBlock: Equatable, Sendable {
+public struct WorkoutBlock: Codable, Equatable, Sendable {
     /// How many times the steps run, in order.
     public let iterations: Int
     public let steps: [WorkoutStep]
@@ -52,7 +52,7 @@ public struct WorkoutBlock: Equatable, Sendable {
     }
 }
 
-public struct WorkoutBlocks: Equatable, Sendable {
+public struct WorkoutBlocks: Codable, Equatable, Sendable {
 
     public let kind: WorkoutKind
     public let warmUp: WorkoutStep?
@@ -69,6 +69,13 @@ public struct WorkoutBlocks: Equatable, Sendable {
     /// The whole workout.
     public var distanceMeters: Double {
         (warmUp?.distanceMeters ?? 0) + blocks.reduce(0) { $0 + $1.distanceMeters } + (coolDown?.distanceMeters ?? 0)
+    }
+
+    /// Every step in the order it's run, repeats written out.
+    public var flattened: [WorkoutStep] {
+        [warmUp].compactMap { $0 }
+            + blocks.flatMap { block in (0..<block.iterations).flatMap { _ in block.steps } }
+            + [coolDown].compactMap { $0 }
     }
 
     /// The steps of `workout`, or nil for a rest day and the race, which

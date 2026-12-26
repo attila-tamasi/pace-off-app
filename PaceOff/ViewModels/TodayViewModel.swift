@@ -178,6 +178,13 @@ public final class TodayViewModel {
                                   prescription: prescription, readiness: readiness, units: .runner)
             if day.save(to: AppGroup.sharedDefaults) {
                 WidgetCenter.shared.reloadAllTimelines()
+                if let prescription {
+                    WatchDaySender.shared.send(WatchDay(
+                        prescription: prescription, plan: plan,
+                        strengthDone: planStatus?.isStrengthCompleted ?? false,
+                        voiceLine: self.voiceLine, readiness: readiness, units: .runner,
+                        now: target.computedAt))
+                }
             }
             await RunLedger.shared.record(prescription: prescription, readiness: readiness?.level,
                                           feeling: readiness?.feeling, runs: snapshot.runs)

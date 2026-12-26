@@ -21,15 +21,16 @@ Companion docs: `ROADMAP.md` (the prioritised backlog: what to build next), `LOO
 - No third-party Swift packages in V1 unless explicitly agreed
 
 ## Targets & layout
-Four targets defined in `project.yml`:
+Five targets defined in `project.yml`:
 - `PaceOff` — iPhone app (sources: `PaceOff/`)
 - `PaceOff Watch App` — watchOS companion (sources: `PaceOffWatch Watch App/` — note the folder name differs from the target name)
 - `PaceOffWidget` — Lock Screen / Home Screen widget (draws the day the app caches through `WidgetCache` in App Group `UserDefaults`; a day cached on an earlier date shows as "Open Pace Off") and the Control Center control (`TodayControl`, running `OpenTodayIntent`, which both targets build). Siri and Shortcuts (`PaceOff/PaceOffIntents.swift`) answer from the same cached day through `SiriAnswer`, with no HealthKit
-- `PaceOffTests` — XCTest suite (`PushTargetEngineTests`, `TrainingPlanGeneratorTests`, `TrainingPlanReconcilerTests`, `GoalPredictionServiceTests`, `HealthDataCacheTests`, `ReadinessEngineTests`, `DailyPushPlannerTests`, `VoiceCopyTests`, `WidgetCacheTests`, `HeartTrendTests`, `WorkoutProfileTests`, `WeekReviewTests`, `RunWindowPlannerTests`, `NarrationCheckTests`, `DayPrescriptionTests`, `SingleRunCapTests`, `WorkoutBlocksTests`, `WatchSchedulePlannerTests`, `BestEffortsTests`, `BestEffortLogTests`, `PaceSourceTests`, `SleepReadinessTests`, `RunLedgerTests`, `CheckInTests`, `HeartRateZonesTests`, `SiriAnswerTests`, `DistanceUnitsTests`, `CopyStyleTests`, and others); unit tests are cheap and expected
+- `PaceOffWatchWidget` — watch face complications and Smart Stack widget, drawn from the `WatchDay` the watch app keeps in the watch's App Group
+- `PaceOffTests` — XCTest suite (`PushTargetEngineTests`, `TrainingPlanGeneratorTests`, `TrainingPlanReconcilerTests`, `GoalPredictionServiceTests`, `HealthDataCacheTests`, `ReadinessEngineTests`, `DailyPushPlannerTests`, `VoiceCopyTests`, `WidgetCacheTests`, `HeartTrendTests`, `WorkoutProfileTests`, `WeekReviewTests`, `RunWindowPlannerTests`, `NarrationCheckTests`, `DayPrescriptionTests`, `SingleRunCapTests`, `WorkoutBlocksTests`, `WatchSchedulePlannerTests`, `BestEffortsTests`, `BestEffortLogTests`, `PaceSourceTests`, `SleepReadinessTests`, `RunLedgerTests`, `CheckInTests`, `HeartRateZonesTests`, `SiriAnswerTests`, `DistanceUnitsTests`, `WatchDayTests`, `RunGuideTests`, `CopyStyleTests`, and others); unit tests are cheap and expected
 
 `PaceOffShared/` is **not a target** — it's a source folder compiled directly into every target above. Keep it free of UIKit, and free of HealthKit where avoidable, so it stays testable.
 
-All targets read/write shared state through the `group.com.paceoff.app` App Group. Keys and the container URL live in `PaceOffShared/AppGroup.swift`. JSON files in the container: `training-plan.json` (active plan), `health-cache.json` (Health snapshot), `run-ledger.json` (`RunLedger`: each day's prescription as shown and the day each run belongs to), `profile-photo.jpg`. All of them are in `AppGroup.containerFiles`, which Delete My Data and sign-out erase.
+All targets read/write shared state through the `group.com.paceoff.app` App Group. It doesn't sync between iPhone and watch: what the watch shows is sent by `WatchDaySender`. Keys and the container URL live in `PaceOffShared/AppGroup.swift`. JSON files in the container: `training-plan.json` (active plan), `health-cache.json` (Health snapshot), `run-ledger.json` (`RunLedger`: each day's prescription as shown and the day each run belongs to), `profile-photo.jpg`. All of them are in `AppGroup.containerFiles`, which Delete My Data and sign-out erase.
 
 The app icon is one opaque 1024×1024 PNG, the same file in the iOS, widget and watch `AppIcon.appiconset`s. iOS derives the dark and tinted appearances. Don't build an icon from SF Symbols: their licence rules them out of app icons.
 
@@ -60,7 +61,7 @@ The app icon is one opaque 1024×1024 PNG, the same file in the iOS, widget and 
 - `RunLedger` (also `PaceOffShared`, an actor like `HealthDataCache`) is Pace Off's memory of past days: a fresh sync (foreground or background) writes today's prescription as shown and files each new run under its day, by its Health workout UUID (`RunRecord.id`, the same on every read); a later refresh the same day replaces today's row, past days are never rewritten, rows over two years old are dropped. On the device only
 - `HealthDataCache` (also `PaceOffShared`) is an **actor** that snapshots Health reads to `health-cache.json` so views render instantly on cold launch while a fresh sync runs. `HealthSyncDecision` (same file) decides whether a read may replace the snapshot: a locked or failed read never does, and an empty one only once the cache is over 3 days old
 - HealthKit access is confined to `HealthKitService` (`@MainActor`) on iOS and `WorkoutSessionManager` on watchOS. Nothing else imports `HealthKit`.
-- Watch app: `WorkoutSessionManager` drives `HKWorkoutSession` + `HKLiveWorkoutBuilder` with live running dynamics
+- Watch app: the iPhone sends each refresh's `WatchDay` (`PaceOffShared`) through WatchConnectivity (`WatchDaySender` → `WatchDayReceiver`); `WorkoutSessionManager` drives `HKWorkoutSession` + `HKLiveWorkoutBuilder` and the GPS route; `RunGuide` (`PaceOffShared`) says which step the runner is on and whether the pace fits. The watch never computes a prescription. `SampleScreen` holds every screen with sample data, and `watch-screenshots.yml` photographs them on a PR
 - Preview support in `Views/Preview/PreviewSupport.swift`: sample data + `PreviewProfileStore`, gated behind `#if DEBUG`
 - A language model phrases, it never decides. Every number and verdict a runner sees comes from a pure function; the on-device model may only reword that text, in the foreground, and the canned or template text is the fallback and the product on phones and in languages the model doesn't cover (`ARCHITECTURE.md`, "Rules for every model feature")
 
@@ -99,8 +100,8 @@ Anything that would require **CloudKit, a server, a paywall, Android, or a chat 
 - A direct request from the owner always wins over the roadmap.
 
 ## Current priorities (2026-11)
-- The goal: the number-one coach for runners with an iPhone and an Apple Watch. Pace Off owns the start of the day (what to run, and why) and the end (how it went, and what changes); Apple's Workout app records the run. `ARCHITECTURE.md` has the reasons.
+- The goal: the number-one coach for runners with an iPhone and an Apple Watch. Pace Off owns the start of the day (what to run, and why) and the end (how it went, and what changes); the run is recorded by our watch app or Apple's Workout app. `ARCHITECTURE.md` has the reasons.
 - Work the roadmap top-down: Step 0 fixes (wrong advice, unsafe load) before Step 1 (one coach: on the wrist, adapting, explaining itself), before Step 2 (breadth), before Step 3 (race day).
 - **iPhone-first**: onboarding, home, run detail, training plan, profile.
-- **The plan reaches the wrist through WorkoutKit** and Apple's own Workout app (F-12), not through our watch app. The watchOS app stays deprioritized: the `PaceOff Watch App` target still builds and ships, but don't spend cycles polishing it, adding features, or reworking the workout session code unless the user explicitly asks. Bugfixes to keep it building are fine.
-- Widget stays in scope but only as a "renders the cached target" surface — the WatchConnectivity-dependent in-progress-run state is on hold with the Watch work.
+- **The plan reaches the wrist two ways**: our own watch app (kept and rewritten by the owner's decision of 2026-12-26), and WorkoutKit into Apple's Workout app (F-12). Keep both saying the same prescription.
+- Widget stays in scope but only as a "renders the cached target" surface.
