@@ -336,7 +336,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - **F-10b · Forecast in the morning push**, **done (PR #89)** (M, `auto`; it adds the WeatherKit entitlement and a location privacy string, so its PR says so): the Profile switch and location request, WeatherKit in `BackgroundRefreshService` and the foreground refresh, the forecast cached in the App Group, and `DailyPushPlanner`'s morning body leading with the window. Done when the morning push names the window whenever a fresh forecast exists, and reads exactly as today without location or forecast.
 
 ### F-22 · Heat changes the pace, not only the hour
-- **Status:** done (PR #NN); its line in the reasoning comes with F-19b
+- **Status:** done (PR #90); its line in the reasoning comes with F-19b
 - **Size:** M   ·   **Merge:** auto
 - **Problem:** F-10's only word on heat is "go by effort, not pace" above 25 °C. Runna shipped Adapt for Heat in July 2026: pace targets change with the feels-like temperature, the session's length and its type. Running performance is best at 7.5–15 °C WBGT (about 10–17.5 °C in the air) and falls 0.3–0.4% for each degree outside it, more for slower runners, so a 25 °C threshold comes late.
 - **Defaults (the owner can change them here):**
@@ -1005,7 +1005,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
-- [ ] PR #NN: on a warm day with weather advice on and a plan run: "Paces eased …" on Today's "When to run" card, the same band in the push, the widget, our watch app and Apple's Workout app
+- [ ] PR #90: on a warm day with weather advice on and a plan run: "Paces eased …" on Today's "When to run" card, the same band in the push, the widget, our watch app and Apple's Workout app
 - [ ] PR #89 (needs a real iPhone with WeatherKit on for the App ID): Profile → Weather-aware advice: iOS's location prompt, then Today's "When to run" card within seconds; the next morning's push leading with the window; the "Location is off" line after refusing; off removes the card
 - [ ] PR #86: the afternoon push's "Just 10 minutes" button (touch and hold the push): it opens Today with the day already changed; after choosing, the Lock Screen widget, Siri, our watch app and Apple's Workout app all say 10 minutes, and Undo brings the day back
 - [ ] VO₂ max and breaks (PR #85): at the largest text sizes, Today's paired cards stacked one under the other; the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
@@ -1058,7 +1058,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
-- 2026-12-26 · F-22: heat in the run's window slows the pace band everywhere it's shown, and a window after dark suggests a Check In (PR #NN)
+- 2026-12-26 · F-22: heat in the run's window slows the pace band everywhere it's shown, and a window after dark suggests a Check In (PR #90)
 - 2026-12-26 · F-10b: the morning push says when to run, by Apple Weather's forecast, behind a Profile switch; Today shows the same (PR #89)
 - 2026-12-26 · D-01: the Apple Watch app rewritten: the day reaches the watch, Today, run and summary screens, route recording, complications (PR #82)
 - 2026-11-17 · F-08a3: the day's words from `PaceOffShared` reach the String Catalog: voice lines, readiness sentences, adjustment and cap notes, check-in answers, tone names and the run-window reason (PR #80)
