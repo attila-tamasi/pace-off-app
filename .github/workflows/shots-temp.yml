@@ -1,0 +1,42 @@
+name: Temporary shots
+on: { pull_request: {} }
+permissions: { contents: read }
+jobs:
+  phone:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - run: |
+          set -o pipefail
+          xcodebuild build -project PaceOff.xcodeproj -scheme PaceOff -destination 'generic/platform=iOS Simulator' -derivedDataPath b CODE_SIGNING_ALLOWED=NO | grep -E 'error:|BUILD' 
+      - name: shots
+        run: |
+          APP=$(find b/Build/Products -maxdepth 2 -name 'PaceOff.app' | head -1)
+          ID=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -v SE | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl bootstatus $ID -b; xcrun simctl install $ID "$APP"
+          for S in today todaydark todaybig away plan plandark planbig done detail picker; do
+            xcrun simctl launch --terminate-running-process $ID com.paceoff.app -shot $S; sleep 6
+            xcrun simctl io $ID screenshot s.png; sips -s format jpeg -s formatOptions 60 -Z 1300 s.png --out s.jpg >/dev/null
+            echo "@@BEGIN $S"; base64 -i s.jpg | fold -w 4000; echo "@@END"
+          done
+  watch:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - run: |
+          set -o pipefail
+          xcodebuild build -project PaceOff.xcodeproj -scheme "PaceOff Watch App" -destination 'generic/platform=watchOS Simulator' -derivedDataPath b CODE_SIGNING_ALLOWED=NO | grep -E 'error:|BUILD'
+      - name: shots
+        run: |
+          APP=$(find b/Build/Products -maxdepth 2 -name 'PaceOff Watch App.app' | head -1)
+          ID=$(xcrun simctl list devices available | grep -E 'Apple Watch' | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl bootstatus $ID -b; xcrun simctl install $ID "$APP"
+          for S in runwalk walking; do
+            xcrun simctl launch --terminate-running-process $ID com.paceoff.app.watchkitapp -sampleScreen $S; sleep 6
+            xcrun simctl io $ID screenshot s.png; sips -s format jpeg s.png --out s.jpg >/dev/null
+            echo "@@BEGIN w-$S"; base64 -i s.jpg | fold -w 4000; echo "@@END"
+          done

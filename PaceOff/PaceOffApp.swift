@@ -59,7 +59,7 @@ struct PaceOffApp: App {
 
     var body: some Scene {
         WindowGroup {
-            content
+            Group { if let shot = UserDefaults.standard.string(forKey: "shot") { ShotScreen(name: shot) } else { content } }
                 .environment(health)
                 .environment(notifications)
                 .environment(todayVM)
@@ -183,4 +183,51 @@ extension Notification.Name {
     static let paceOffUnitsChanged = Notification.Name("PaceOffUnitsChanged")
     /// Posted when the runner chose the ten-minute minimum on a push.
     static let paceOffMinimumChosen = Notification.Name("PaceOffMinimumChosen")
+}
+
+// TEMPORARY: screenshots on the PR.
+struct ShotScreen: View {
+    let name: String
+    @State private var vm: TodayViewModel
+    @State private var store: TrainingPlanStore
+    init(name: String) {
+        self.name = name
+        let cal = Calendar.current
+        let today = cal.startOfDay(for: Date())
+        func run(_ ago: Int, _ min: Double) -> RunRecord {
+            let d = cal.date(byAdding: .day, value: -ago, to: today)!.addingTimeInterval(3600)
+            return RunRecord(startDate: d, endDate: d.addingTimeInterval(min * 60), distanceMeters: min * 120, durationSeconds: min * 60)
+        }
+        let store = TrainingPlanStore.shared
+        let start = cal.date(byAdding: .day, value: -4, to: today)!
+        var plan = RunWalkPlanner.plan(.backToRunning, anchor: Weekday(date: Date()), longestRunSeconds: 1_800, today: start)
+        let session = RunWalkPlanner.weeks[3]
+        var vm = TodayViewModel.preview(voiceLine: VoiceCopy().todayCard(for: .runWalk(session.structure)), planStatus: PlanDayStatus(workout: Workout(session), isCompleted: false))
+        vm.shotRuns([run(4, 30), run(2, 30)])
+        switch name {
+        case "done":
+            plan = RunWalkPlanner.plan(.startRunning, anchor: .sunday, today: cal.date(byAdding: .day, value: -80, to: today)!)
+            let runs = (0..<27).map { run(79 - $0 * 2, 45) }
+            plan = plan.advancingRunWalk(runs: runs, lastRunBeforeToday: nil) ?? plan
+            vm.shotRuns(runs)
+            store.setActive(plan)
+        case "away": store.clear(); vm = TodayViewModel.preview(voiceLine: "43 days of rest is plenty. 3 km easy gets you back.", todayRun: nil, daysOff: 43)
+        case "picker": store.clear()
+        default: store.setActive(plan)
+        }
+        _store = State(initialValue: store); _vm = State(initialValue: vm)
+    }
+    var body: some View {
+        NavigationStack {
+            switch name {
+            case "today", "todaydark", "todaybig", "away": TodayView()
+            case "detail": TrainingPlanDetailView(plan: RunWalkPlanner.plan(.backToRunning, anchor: .sunday, longestRunSeconds: 1_800))
+            default: PlanTabView()
+            }
+        }
+        .preferredColorScheme(name.hasSuffix("dark") ? .dark : .light)
+        .dynamicTypeSize(name.hasSuffix("big") ? .accessibility2 : .large)
+        .environment(vm).environment(store).environment(PreviewProfileStore.populated)
+        .environment(HealthKitService.shared).environment(AppNavigation())
+    }
 }

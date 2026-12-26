@@ -388,6 +388,7 @@ public final class TodayViewModel {
     }
 
     #if DEBUG
+    func shotRuns(_ runs: [RunRecord]) { recentRuns = runs }
     /// Factory for SwiftUI previews. Populates the view-model with sample
     /// state so the Today screen renders meaningful content in the canvas
     /// without hitting HealthKit or the push-target engine.
