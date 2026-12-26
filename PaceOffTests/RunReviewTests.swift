@@ -97,6 +97,16 @@ final class RunReviewTests: XCTestCase {
                        .onPlan, "intervals can be shorter than a km")
     }
 
+    func testAHardSessionWithoutItsPaceIsOnlyCalledDone() {
+        let tempo = planDay(workout(.threshold, km: 10, band: 280...295))
+        func headline(fastestKm: Double?) -> String {
+            CoachTemplates.note(for: RunReviewFacts(run: run(km: 10, pace: 330), asked: tempo, fastestKmSeconds: fastestKm),
+                                units: UnitFormatter(unit: .kilometers)).headline
+        }
+        XCTAssertEqual(headline(fastestKm: nil), "Session done")
+        XCTAssertEqual(headline(fastestKm: 288), "On plan")
+    }
+
     func testARunNobodyAskedFor() {
         XCTAssertEqual(verdict(run(km: 5, pace: 335), planDay(.rest)), .unplanned)
         XCTAssertEqual(verdict(run(km: 5, pace: 335), planDay(workout(.easy, km: 8), unwell: true)), .unplanned)

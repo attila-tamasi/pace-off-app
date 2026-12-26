@@ -58,8 +58,10 @@ public final class RunReviewService {
         guard AppGroup.isRunnerSetUp else { return nil }
         await RunLedger.shared.updateReview(of: run) { kept in
             guard var review = kept else { return LedgerReview(verdict: verdict) }
-            // A read without heart rate or route can't overrule one with it.
-            if share != nil || measures.fastestKmSeconds != nil { review.verdict = verdict }
+            // A read without what the verdict rests on, the route for a hard
+            // session and else the heart rate, can't overrule one with it.
+            let isComplete = measures.fastestKmSeconds != nil || (share != nil && !asked.hasLongEfforts)
+            if isComplete { review.verdict = verdict }
             return review
         }
         let note = CoachTemplates.note(for: facts, units: .runner)
@@ -137,11 +139,16 @@ public final class RunReviewService {
 
     /// Sends the note of the latest run, once, from the background refresh.
     public func announceLatest(of runs: [RunRecord], now: Date = Date()) async {
+        let ledger = await RunLedger.shared.load()
         guard let run = runs.max(by: { $0.startDate < $1.startDate }),
               now.timeIntervalSince(run.endDate) < Self.announceWithin,
-              await RunLedger.shared.load().review(of: run.id)?.isAnnounced != true,
-              let note = await self.note(for: run, measures: await measures(of: run, withRoute: false))
+              ledger.review(of: run.id)?.isAnnounced != true,
+              let asked = ledger.day(run.startDate)?.reviewable
         else { return }
+        // The route takes a while to read, and only a hard session's
+        // verdict rests on it.
+        let measures = await self.measures(of: run, withRoute: asked.hasLongEfforts)
+        guard let note = await self.note(for: run, measures: measures) else { return }
         // A cool-down logged as its own run isn't worth a second push.
         let isExtraBesideAnother = note.verdict == .unplanned
             && runs.contains { $0.id != run.id && Calendar.current.isDate($0.startDate, inSameDayAs: run.startDate) }

@@ -96,6 +96,10 @@ public enum CoachTemplates {
         }
 
         let kind = asked.workoutKind
+        // Nobody measured a hard session's pace: say it's done, not that
+        // it went to plan.
+        let headline = (asked.hasLongEfforts && facts.fastestKmSeconds == nil) || kind == .interval
+            ? String(localized: "Session done") : nil
         var body: String
         if let band = facts.paceBand, let pace = facts.averagePace, asked.isEvenPaced {
             let bandText = units.paceBand(minSecondsPerKm: band.lowerBound, maxSecondsPerKm: band.upperBound)
@@ -127,7 +131,7 @@ public enum CoachTemplates {
             return (nil, body + " " + String(localized: "Easy days done right carry the hard days."),
                     String(localized: "Keep the next easy run just as calm."))
         case .tempo?, .threshold?, .interval?, .marathonPace?:
-            return (nil, body + " " + String(localized: "Hard sessions like this move your race pace."),
+            return (headline, body + " " + String(localized: "Hard sessions like this move your race pace."),
                     String(localized: "Now recover. The work sinks in while you rest."))
         default:
             return (nil, body + " " + String(localized: "That's how fitness is built: the asked run, done."),
