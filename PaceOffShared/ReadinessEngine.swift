@@ -20,7 +20,7 @@ public enum ReadinessLevel: String, Codable, Sendable {
 /// the verdict and the "why" without re-deriving anything.
 public struct DailyReadiness: Codable, Sendable, Equatable {
     public let level: ReadinessLevel
-    /// One supporting sentence ("HRV below your baseline — easy day.").
+    /// One supporting sentence ("HRV is below your baseline, so make it an easy day.").
     public let sentence: String
     public let hrvMs: Double?
     public let hrvBaselineMs: Double?
@@ -192,7 +192,7 @@ public struct ReadinessEngine: Sendable {
         let hrvOff = (hrvSeverity ?? 0) >= 1
         let rhrOff = (rhrSeverity ?? 0) >= 1
         let sleepOff = (sleepSeverity ?? 0) >= 1
-        if feeling == .unwell { return String(localized: "You said you're unwell — rest today.") }
+        if feeling == .unwell { return String(localized: "You said you're unwell, so rest today.") }
         let feelingCause: String? = switch feeling {
         case .tired?: String(localized: "you feel tired")
         case .sore?: String(localized: "you feel sore")
@@ -200,15 +200,15 @@ public struct ReadinessEngine: Sendable {
         }
         switch level {
         case .green:
-            return String(localized: "Recovery is on baseline — you're clear to push.")
+            return String(localized: "Recovery is on baseline. You're clear to push.")
         case .yellow:
-            if hrvOff { return String(localized: "HRV below your baseline — easy day.") }
-            if rhrOff { return String(localized: "Resting heart rate above your baseline — keep it easy.") }
-            if sleepOff { return String(localized: "Less sleep than usual last night — keep it easy.") }
+            if hrvOff { return String(localized: "HRV is below your baseline, so make it an easy day.") }
+            if rhrOff { return String(localized: "Resting heart rate is above your baseline, so keep it easy.") }
+            if sleepOff { return String(localized: "You slept less than usual last night, so keep it easy.") }
             if let feeling {
-                return String(localized: "You said you're \(feeling.displayName.lowercased()) — keep it easy.")
+                return String(localized: "You said you're \(feeling.displayName.lowercased()), so keep it easy.")
             }
-            return String(localized: "Recovery is a little off — keep it easy.")
+            return String(localized: "Recovery is a little off, so keep it easy.")
         case .red:
             let causes = [hrvOff ? String(localized: "HRV down") : nil,
                           rhrOff ? String(localized: "resting heart rate up") : nil,
@@ -218,11 +218,11 @@ public struct ReadinessEngine: Sendable {
                 let head = causes.dropLast().joined(separator: ", ")
                 let list = String(localized: "\(head) and \(causes[causes.count - 1])")
                 let capitalized = String(list.prefix(1)).uppercased() + String(list.dropFirst())
-                return String(localized: "\(capitalized) — your body is asking for rest.")
+                return String(localized: "\(capitalized). Your body is asking for rest.")
             }
-            if hrvOff { return String(localized: "HRV well below your baseline — rest or keep it very easy.") }
-            if rhrOff { return String(localized: "Resting heart rate well above your baseline — rest or keep it very easy.") }
-            return String(localized: "Much less sleep than usual last night — rest or keep it very easy.")
+            if hrvOff { return String(localized: "HRV is well below your baseline, so rest or keep it very easy.") }
+            if rhrOff { return String(localized: "Resting heart rate is well above your baseline, so rest or keep it very easy.") }
+            return String(localized: "You slept much less than usual last night, so rest or keep it very easy.")
         }
     }
 

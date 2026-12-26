@@ -116,7 +116,7 @@ final class ReadinessEngineTests: XCTestCase {
             restingHeartRate: rhrSeries(baseline: 50, days: 10, todayValue: 50, today: today)
         ))
         XCTAssertEqual(readiness?.level, .yellow)
-        XCTAssertEqual(readiness?.sentence, "HRV below your baseline — easy day.")
+        XCTAssertEqual(readiness?.sentence, "HRV is below your baseline, so make it an easy day.")
     }
 
     func test_yellow_whenRestingHRRisesFourPercent() {

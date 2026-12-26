@@ -132,7 +132,7 @@ extension DailyReadiness {
     static var sample: DailyReadiness {
         DailyReadiness(
             level: .yellow,
-            sentence: "HRV below your baseline — easy day.",
+            sentence: "HRV is below your baseline, so make it an easy day.",
             hrvMs: 54,
             hrvBaselineMs: 63,
             restingHR: 52,
@@ -145,7 +145,7 @@ extension DailyReadiness {
     static var sampleRed: DailyReadiness {
         DailyReadiness(
             level: .red,
-            sentence: "HRV down and resting heart rate up — your body is asking for rest.",
+            sentence: "HRV down and resting heart rate up. Your body is asking for rest.",
             hrvMs: 44,
             hrvBaselineMs: 63,
             restingHR: 56,

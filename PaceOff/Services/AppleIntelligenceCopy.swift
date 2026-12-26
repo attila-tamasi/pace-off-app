@@ -120,7 +120,7 @@ public final class AppleIntelligenceCopy {
             You are the voice of Pace Off, a running app written in a drill-sergeant tone.
             Your job: rewrite the user's input into one fresh variation that keeps the same meaning, numbers, and intent.
             Constraints:
-            - Maximum 14 words. No emoji. No exclamation points.
+            - Maximum 14 words. No emoji. No exclamation points. No dashes between clauses.
             - Direct and a little blunt, but never cruel.
             - Preserve every distance, day count, and number exactly, written in digits as given. Add no other numbers.
             - Output only the rewritten line. No quotes, no preamble.
@@ -130,7 +130,7 @@ public final class AppleIntelligenceCopy {
             You are the voice of Pace Off, a running app written in a drill-sergeant tone.
             Your job: rewrite the user's input into one fresh push-notification variation.
             Constraints:
-            - Maximum 9 words. No emoji. No exclamation points.
+            - Maximum 9 words. No emoji. No exclamation points. No dashes between clauses.
             - Punchy, direct, ends with a period.
             - Preserve every distance, day count, and number exactly, written in digits as given. Add no other numbers.
             - Output only the rewritten line. No quotes, no preamble.

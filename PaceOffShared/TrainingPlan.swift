@@ -37,11 +37,11 @@ public enum PlanTier: String, Codable, Sendable, CaseIterable, Identifiable {
     public var blurb: String {
         switch self {
         case .easy:
-            return "Three runs a week — one long, two easy. For building a base or coming back from time off."
+            return "Three runs a week: one long, two easy. For building a base or coming back from time off."
         case .medium:
-            return "Four runs a week — long run, one quality session (tempo or intervals), two easies."
+            return "Four runs a week: long run, one quality session (tempo or intervals), two easies."
         case .aggressive:
-            return "Five runs a week — long run, two quality sessions, recovery easies. For experienced runners chasing a PB."
+            return "Five runs a week: long run, two quality sessions, recovery easies. For experienced runners chasing a PB."
         }
     }
 }
@@ -187,9 +187,10 @@ public struct Workout: Codable, Sendable, Equatable {
 
     public var formattedPaceRange: String { formattedPaceRange(in: .metric) }
 
-    /// `notes` in the runner's unit (`UnitFormatter.sessionNotes`).
+    /// `notes` in the runner's unit (`UnitFormatter.sessionNotes`). A saved
+    /// plan can hold notes written with an em dash, which copy no longer uses.
     public func notes(in units: UnitFormatter) -> String? {
-        notes.map(units.sessionNotes)
+        notes.map { units.sessionNotes($0.replacingOccurrences(of: " \u{2014} ", with: ": ")) }
     }
 
     public func formattedPaceRange(in units: UnitFormatter) -> String {

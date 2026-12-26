@@ -47,8 +47,8 @@ final class SiriAnswerTests: XCTestCase {
     }
 
     func testReadiness() {
-        XCTAssertEqual(SiriAnswer.readiness(cache(readiness: .yellow, sentence: "HRV below your baseline — easy day."), now: morning),
-                       "Ease off: HRV below your baseline — easy day.")
+        XCTAssertEqual(SiriAnswer.readiness(cache(readiness: .yellow, sentence: "HRV is below your baseline, so make it an easy day."), now: morning),
+                       "Ease off: HRV is below your baseline, so make it an easy day.")
         XCTAssertEqual(SiriAnswer.readiness(cache(), now: morning),
                        "No readiness today yet: it needs a reading from Apple Watch.")
     }

@@ -106,7 +106,7 @@ public struct PersonalBest: Codable, Sendable, Equatable {
 
     /// Average pace implied by the PB over the given distance, as "5:24/km".
     public func formattedPace(over distanceMeters: Double) -> String {
-        guard distanceMeters > 0, durationSeconds > 0 else { return "—" }
+        guard distanceMeters > 0, durationSeconds > 0 else { return "--" }
         let secPerKm = durationSeconds / (distanceMeters / 1000)
         let m = Int(secPerKm) / 60
         let s = Int(secPerKm) % 60

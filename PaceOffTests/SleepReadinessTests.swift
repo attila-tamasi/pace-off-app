@@ -76,13 +76,13 @@ final class SleepReadinessTests: XCTestCase {
     func testFifteenPercentShortIsYellow() {
         let r = readiness(sleep: nights(usual: 8, lastNight: 6.7))
         XCTAssertEqual(r?.level, .yellow)
-        XCTAssertEqual(r?.sentence, "Less sleep than usual last night — keep it easy.")
+        XCTAssertEqual(r?.sentence, "You slept less than usual last night, so keep it easy.")
     }
 
     func testThirtyPercentShortIsRed() {
         let r = readiness(sleep: nights(usual: 8, lastNight: 5.5))
         XCTAssertEqual(r?.level, .red)
-        XCTAssertEqual(r?.sentence, "Much less sleep than usual last night — rest or keep it very easy.")
+        XCTAssertEqual(r?.sentence, "You slept much less than usual last night, so rest or keep it very easy.")
     }
 
     func testItNeedsFiveNightsBehindIt() {
@@ -100,19 +100,19 @@ final class SleepReadinessTests: XCTestCase {
     func testShortSleepAndLowHRVTogetherAreRedAndBothNamed() {
         let r = readiness(sleep: nights(usual: 8, lastNight: 6.7), hrv: hrv(baseline: 60, today: 53))
         XCTAssertEqual(r?.level, .red)
-        XCTAssertEqual(r?.sentence, "HRV down and short sleep — your body is asking for rest.")
+        XCTAssertEqual(r?.sentence, "HRV down and short sleep. Your body is asking for rest.")
     }
 
     func testAllThreeOffAreNamed() {
         let r = readiness(sleep: nights(usual: 8, lastNight: 6.7),
                           hrv: hrv(baseline: 60, today: 53), rhr: rhr(baseline: 50, today: 53))
-        XCTAssertEqual(r?.sentence, "HRV down, resting heart rate up and short sleep — your body is asking for rest.")
+        XCTAssertEqual(r?.sentence, "HRV down, resting heart rate up and short sleep. Your body is asking for rest.")
     }
 
     func testTheWorstSignalSetsTheDay() {
         let r = readiness(sleep: nights(usual: 8, lastNight: 8), hrv: hrv(baseline: 60, today: 46))
         XCTAssertEqual(r?.level, .red)
-        XCTAssertEqual(r?.sentence, "HRV well below your baseline — rest or keep it very easy.")
+        XCTAssertEqual(r?.sentence, "HRV is well below your baseline, so rest or keep it very easy.")
     }
 
     func testTheCardsGradeIsTheEngines() {

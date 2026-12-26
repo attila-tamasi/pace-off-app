@@ -53,7 +53,7 @@ final class DistanceUnitsTests: XCTestCase {
         XCTAssertEqual(run.formattedPace(in: mi), "8:18/mi")
         XCTAssertEqual(mi.secondsPerUnit(secondsPerKm: 300), 482.8032, accuracy: 1e-9)
         XCTAssertEqual(RunRecord(startDate: Date(), endDate: Date(), distanceMeters: 0, durationSeconds: 0)
-            .formattedPace(in: mi), "—")
+            .formattedPace(in: mi), "--")
     }
 
     func testSessionNotes() {

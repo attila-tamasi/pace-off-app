@@ -26,21 +26,21 @@ final class CheckInTests: XCTestCase {
 
     func testTiredOrSoreAloneIsYellow() {
         XCTAssertEqual(readiness(.tired)?.level, .yellow)
-        XCTAssertEqual(readiness(.tired)?.sentence, "You said you're tired — keep it easy.")
+        XCTAssertEqual(readiness(.tired)?.sentence, "You said you're tired, so keep it easy.")
         XCTAssertEqual(readiness(.sore)?.level, .yellow)
-        XCTAssertEqual(readiness(.sore)?.sentence, "You said you're sore — keep it easy.")
+        XCTAssertEqual(readiness(.sore)?.sentence, "You said you're sore, so keep it easy.")
     }
 
     func testTiredWithAnotherSignalOffIsRedAndNamesBoth() {
         let r = readiness(.tired, hrv: hrv(today: 53))
         XCTAssertEqual(r?.level, .red)
-        XCTAssertEqual(r?.sentence, "HRV down and you feel tired — your body is asking for rest.")
+        XCTAssertEqual(r?.sentence, "HRV down and you feel tired. Your body is asking for rest.")
     }
 
     func testUnwellIsRedAndRest() {
         let r = readiness(.unwell, hrv: hrv(today: 60))
         XCTAssertEqual(r?.level, .red)
-        XCTAssertEqual(r?.sentence, "You said you're unwell — rest today.")
+        XCTAssertEqual(r?.sentence, "You said you're unwell, so rest today.")
         XCTAssertEqual(r?.feeling, .unwell)
     }
 
@@ -53,7 +53,7 @@ final class CheckInTests: XCTestCase {
 
     func testSkippingChangesNothing() {
         XCTAssertNil(readiness(nil))
-        XCTAssertEqual(readiness(nil, hrv: hrv(today: 53))?.sentence, "HRV below your baseline — easy day.")
+        XCTAssertEqual(readiness(nil, hrv: hrv(today: 53))?.sentence, "HRV is below your baseline, so make it an easy day.")
     }
 
     // MARK: - Storage

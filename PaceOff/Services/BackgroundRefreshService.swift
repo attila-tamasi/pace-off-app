@@ -243,7 +243,7 @@ public final class BackgroundRefreshService {
             inputs, hasRunBefore: defaults?.bool(forKey: AppGroup.Keys.hasSeenRun) ?? false
         ) else {
             NotificationScheduler.shared.clearToday()
-            log.info("Background refresh completed — no runs yet, no target")
+            log.info("Background refresh completed: no runs yet, no target")
             return true
         }
 
@@ -313,7 +313,7 @@ public final class BackgroundRefreshService {
         )
         await WatchWorkoutScheduler.shared.sync(prescription: prescription)
 
-        log.info("Background refresh completed — target=\(target.displayedDistanceKm)km")
+        log.info("Background refresh completed: target=\(target.displayedDistanceKm)km")
         return true
     }
 
