@@ -147,7 +147,7 @@ struct StatisticsView: View {
                            value: now.runCount.formatted(),
                            detail: change(from: before.map { Double($0.runCount) }, to: Double(now.runCount)))
             StatisticsCard(title: "Average pace", systemImage: "speedometer", tint: .teal,
-                           value: now.secondsPerKm.map(units.paceNumber(secondsPerKm:)) ?? "—",
+                           value: now.secondsPerKm.map(units.paceNumber(secondsPerKm:)) ?? "--",
                            unit: now.secondsPerKm == nil ? nil : "/\(units.unit.symbol)",
                            detail: paceChange(from: before?.secondsPerKm, to: now.secondsPerKm))
         }
@@ -286,7 +286,7 @@ struct StatisticsView: View {
         return CardGrid(columns: chartColumns, spacing: Self.spacing) {
             TrendCard(title: "Pace", systemImage: "speedometer", tint: .teal,
                       points: pace, span: span(report), range: statistics.range,
-                      value: statistics.totals.secondsPerKm.map(units.paceNumber(secondsPerKm:)) ?? "—",
+                      value: statistics.totals.secondsPerKm.map(units.paceNumber(secondsPerKm:)) ?? "--",
                       unit: "/\(units.unit.symbol)", detail: each,
                       emptyText: "No runs with a pace in this range.", step: statistics.range.runStep,
                       ticks: RunStatistics.paceTicks(pace.map(\.value)), format: Self.clock)
@@ -305,7 +305,7 @@ struct StatisticsView: View {
     private var bestEffortsCard: some View {
         let bests = bestEfforts.log.bests
         return StatisticsCard(title: "Best efforts", systemImage: "trophy.fill", tint: BrandPalette.track,
-                              value: bests.first.map { BestEffortLog.formatTime($0.seconds) } ?? "—",
+                              value: bests.first.map { BestEffortLog.formatTime($0.seconds) } ?? "--",
                               unit: bests.first?.distance.displayName,
                               detail: String(localized: "Your fastest stretches inside longer runs, whatever the range")) {
             VStack(spacing: 0) {
@@ -335,20 +335,20 @@ struct StatisticsView: View {
         return CardGrid(columns: chartColumns, spacing: Self.spacing) {
             TrendCard(title: "VO₂ max", systemImage: "lungs.fill", tint: .accentColor,
                       points: report.vo2Max, span: span(report), range: range,
-                      value: report.vo2Max.last.map { Self.oneDecimal($0.value) } ?? "—",
+                      value: report.vo2Max.last.map { Self.oneDecimal($0.value) } ?? "--",
                       unit: "ml/kg/min", detail: latest,
                       emptyText: "No VO₂ max in this range. Apple Watch records one on outdoor runs and walks.",
                       step: range.readingStep,
                       destination: .vo2Max, format: Self.oneDecimal)
             TrendCard(title: "Resting heart rate", systemImage: "heart.fill", tint: .pink,
                       points: report.restingHeartRate, span: span(report), range: range,
-                      value: report.restingHeartRate.last.map { Self.whole($0.value) } ?? "—",
+                      value: report.restingHeartRate.last.map { Self.whole($0.value) } ?? "--",
                       unit: "bpm", detail: latest, emptyText: "No resting heart rate in this range.",
                       step: range.readingStep,
                       destination: .restingHeartRate, format: Self.whole)
             TrendCard(title: "Heart rate variability", systemImage: "waveform.path.ecg", tint: .pink,
                       points: report.hrv, span: span(report), range: range,
-                      value: report.hrv.last.map { Self.whole($0.value) } ?? "—",
+                      value: report.hrv.last.map { Self.whole($0.value) } ?? "--",
                       unit: "ms", detail: latest, emptyText: "No HRV in this range.",
                       step: range.readingStep,
                       destination: .hrv, format: Self.whole)
@@ -376,7 +376,7 @@ struct StatisticsView: View {
     }
 
     private static func mean(_ points: [StatisticsPoint]) -> String {
-        guard !points.isEmpty else { return "—" }
+        guard !points.isEmpty else { return "--" }
         return whole(points.map(\.value).reduce(0, +) / Double(points.count))
     }
 }
