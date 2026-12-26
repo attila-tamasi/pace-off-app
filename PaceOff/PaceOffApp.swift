@@ -204,7 +204,7 @@ struct ShotHost: View {
         Group {
             if ready { screen } else { Color.clear }
         }
-        .defaultScrollAnchor(bottom ? .bottom : .top)
+        .defaultScrollAnchor(UnitPoint(x: 0.5, y: bottom ? 1 : UserDefaults.standard.double(forKey: "at")))
         .environment(AppNavigation())
         .environment(PreviewProfileStore.populated)
         .task {
@@ -243,7 +243,12 @@ struct ShotHost: View {
         case "picker": TrainingPlanPickerView()
         case "plandetail": TrainingPlanDetailView(plan: Self.plan)
         case "planactive", "planended": PlanTabView().environment(TodayViewModel.preview())
-        default: ProfileView()
+        default:
+            if bottom {
+                GeometryReader { geo in
+                    ProfileView().frame(height: 4200).frame(height: geo.size.height, alignment: .bottom).clipped()
+                }
+            } else { ProfileView() }
         }
     }
 }
