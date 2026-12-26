@@ -70,14 +70,18 @@ struct HistoryView: View {
 private struct RunRow: View {
     let run: RunRecord
     var verdict: RunVerdict?
+    @Environment(\.dynamicTypeSize) private var textSize
 
     var body: some View {
         HStack(spacing: 14) {
-            Image(systemName: "figure.run")
-                .font(.title3)
-                .foregroundStyle(.blue)
-                .frame(width: 36, height: 36)
-                .background(Color.accentColor.opacity(0.12), in: Circle())
+            // Decoration: at the largest text sizes the words need the room.
+            if !textSize.isAccessibilitySize {
+                Image(systemName: "figure.run")
+                    .font(.title3)
+                    .foregroundStyle(.blue)
+                    .frame(width: 36, height: 36)
+                    .background(Color.accentColor.opacity(0.12), in: Circle())
+            }
 
             VStack(alignment: .leading, spacing: 4) {
                 Text(run.startDate.formatted(.dateTime.weekday(.abbreviated).month().day()))

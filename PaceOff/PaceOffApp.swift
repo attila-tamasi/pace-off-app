@@ -59,9 +59,7 @@ struct PaceOffApp: App {
 
     var body: some Scene {
         WindowGroup {
-            Group {
-                if ProcessInfo.processInfo.arguments.contains("-shots") { ShotHost() } else { content }
-            }
+            content
                 .environment(health)
                 .environment(notifications)
                 .environment(todayVM)
@@ -190,47 +188,4 @@ extension Notification.Name {
     static let paceOffNoteChanged = Notification.Name("PaceOffNoteChanged")
     /// Posted when the runner chose the ten-minute minimum on a push.
     static let paceOffMinimumChosen = Notification.Name("PaceOffMinimumChosen")
-}
-
-// TEMPORARY: screenshots on CI, removed before the merge.
-struct ShotHost: View {
-    @State private var ready = false
-    private var mode: String { ProcessInfo.processInfo.arguments.last ?? "" }
-    private static let detailRun = RunRecord(
-        startDate: Calendar.current.startOfDay(for: Date()).addingTimeInterval(-60_000),
-        endDate: Calendar.current.startOfDay(for: Date()).addingTimeInterval(-57_600),
-        distanceMeters: 8_000, durationSeconds: 2_400, averageHeartRate: 158, averagePace: 300)
-
-    var body: some View {
-        NavigationStack {
-            switch mode {
-            case "cards":
-                ScrollView { VStack { CoachNoteCard(note: .sample); CoachNoteCard(note: .sampleReworded) }.padding() }
-                    .background(Color(.systemGroupedBackground))
-            case "today": TodayView().environment(TodayViewModel.preview(readiness: .sampleRed))
-            case "reviewed": TodayView().environment(TodayViewModel.preview(todayRun: .sample, streak: 5, readiness: .sampleGreen, todayNote: .sampleReworded))
-                    .defaultScrollAnchor(.bottom)
-            case "why": Color.clear.sheet(isPresented: .constant(true)) {
-                DayReasonsView(reasons: TodayViewModel.preview(readiness: .sampleRed).reasons) }
-            case "profile": ProfileView().defaultScrollAnchor(.center)
-            case "detail": if ready { RunDetailView(run: Self.detailRun) }
-            default: if ready { HistoryView() }
-            }
-        }
-        .environment(AppNavigation())
-        .environment(PreviewProfileStore.populated)
-        .task {
-            AppGroup.sharedDefaults?.set(true, forKey: AppGroup.Keys.onboardingComplete)
-            print("container", AppGroup.containerURL as Any)
-            let day = Calendar.current.startOfDay(for: Self.detailRun.startDate)
-            let easy = Workout(kind: .easy, distanceMeters: 8_000, paceMinSecPerKm: 325, paceMaxSecPerKm: 345)
-            let asked = DayPrescription.make(planStatus: PlanDayStatus(workout: easy, isCompleted: false), readiness: .green, target: nil, easyPace: nil)!
-            let short = RunRecord(startDate: day.addingTimeInterval(-50_000), endDate: day.addingTimeInterval(-48_000),
-                                  distanceMeters: 5_100, durationSeconds: 1_700, averagePace: 333)
-            await RunLedger.shared.record(prescription: asked, readiness: .green, runs: [], now: short.startDate)
-            await RunLedger.shared.record(prescription: asked, readiness: .green, runs: [], now: Self.detailRun.startDate)
-            await HealthDataCache.shared.save(HealthDataSnapshot(runs: [Self.detailRun, short]))
-            ready = true
-        }
-    }
 }
