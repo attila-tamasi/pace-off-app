@@ -138,6 +138,7 @@ public final class ProfileStore {
         Task { await WatchWorkoutScheduler.shared.eraseAll() }
         WatchDaySender.shared.erase()
         BestEffortService.shared.reset()
+        RunWeatherService.shared.reset()
         WidgetCenter.shared.reloadAllTimelines()
         NotificationCenter.default.post(name: .paceOffSignOut, object: nil)
     }

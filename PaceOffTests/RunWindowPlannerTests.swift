@@ -42,7 +42,8 @@ final class RunWindowPlannerTests: XCTestCase {
     }
 
     private func window(_ forecast: [HourlyWeather], minutes: Double? = 50, from: Date? = nil) -> RunWindow? {
-        RunWindowPlanner.window(forecast: forecast, runMinutes: minutes, from: from ?? at(7), calendar: calendar)
+        RunWindowPlanner.window(forecast: forecast, runMinutes: minutes, from: from ?? at(7), calendar: calendar,
+                                format: WeatherFormat(locale: Locale(identifier: "en_GB")))
     }
 
     // MARK: - The roadmap's cases
@@ -205,6 +206,15 @@ final class RunWindowPlannerTests: XCTestCase {
     func test_negativeTemperatures_useAMinusSign() {
         let forecast = day { _, w in w.temperature = -2; w.feelsLike = -4 }
         XCTAssertEqual(window(forecast)?.reason, "Dry and −2 °C 07:00–08:00")
+    }
+
+    func test_aUSPhone_readsFahrenheitAndItsOwnClock() {
+        let forecast = day { hour, w in if hour >= 13 { w.temperature = 27; w.feelsLike = 28 } }
+        let reason = RunWindowPlanner.window(forecast: forecast, runMinutes: 50, from: at(7), calendar: calendar,
+                                             format: WeatherFormat(locale: Locale(identifier: "en_US")))?.reason
+        // The formatter puts a narrow no-break space before AM.
+        XCTAssertEqual(reason?.replacingOccurrences(of: "\u{202F}", with: " "),
+                       "Dry and 50°F 7:00 AM–8:00 AM; over 77°F from 1:00 PM")
     }
 
     // MARK: - The day's run

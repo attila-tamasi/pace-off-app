@@ -117,7 +117,25 @@ public final class TodayViewModel {
 
         lastSnapshot = (snapshot, sync.isFresh)
         await handOffDay(snapshot, isFresh: sync.isFresh)
+
+        // On its own, so a slow forecast doesn't hold the refresh open: the
+        // window card and the pushes follow it when it comes.
+        Task { await RunWeatherService.shared.refresh(inForeground: true) }
     }
+
+    /// When to run today, by the forecast. Nil without a fresh one, once
+    /// the run is done, and on a day without a run.
+    public var runWindow: RunWindow? {
+        #if DEBUG
+        if let previewWindow { return previewWindow }
+        #endif
+        guard let prescription, !prescription.isDone else { return nil }
+        return RunForWeather(prescription)?.window(in: RunWeatherService.shared.forecast, from: Date())
+    }
+
+    #if DEBUG
+    @ObservationIgnored private var previewWindow: RunWindow?
+    #endif
 
     /// Today's answer to "How do you feel?", nil until the runner answers.
     public private(set) var feeling: CheckInFeeling?
@@ -398,9 +416,11 @@ public final class TodayViewModel {
         sex: ReferenceSex? = .male,
         vo2Drop: VO2MaxDrop? = nil,
         minimumChosen: Bool = false,
-        shortDays: Int = 0
+        shortDays: Int = 0,
+        window: RunWindow? = nil
     ) -> TodayViewModel {
         let vm = TodayViewModel()
+        vm.previewWindow = window
         vm.prescription = DayPrescription.make(
             planStatus: nil, readiness: readiness?.level, target: target, easyPace: nil,
             longestRunTodayMeters: todayRun?.distanceMeters ?? 0,

@@ -220,7 +220,7 @@ Apple's acceptable-use rules for the framework prohibit inaccurate or dangerous 
 
 ## Data and persistence
 
-Files in the App Group container today: `training-plan.json`, `health-cache.json`, `profile-photo.jpg`. Planned: `run-ledger.json` (F-18), `shoes.json` (F-30), a forecast cache (F-10b).
+Files in the App Group container today: `training-plan.json`, `health-cache.json`, `run-ledger.json`, `run-weather.json`, `profile-photo.jpg`. Planned: `shoes.json` (F-30).
 
 - **A run's identity is its Health workout UUID.** `RunRecord` carries it, and everything the app knows about a run hangs on it.
 - **The ledger holds one row per day and per run:** the day's prescription as it was shown, the verdict, best efforts, seconds per zone, the shoe, the runner's own word (F-20), and the coach's note with its source.

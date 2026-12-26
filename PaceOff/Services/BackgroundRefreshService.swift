@@ -17,6 +17,9 @@
 //      next app launch see it instantly
 //   5. Reschedules the daily notifications (plan-aware) and the next
 //      BGAppRefreshTask
+//   6. Fetches a new forecast when the kept one no longer serves, with the
+//      weather advice on, and writes it into the morning push. It goes last:
+//      a slow network can't hold back the rest
 //
 // We intentionally use BGAppRefreshTask (not BGProcessingTask): app-refresh
 // has a ~30s wall-clock budget and runs frequently, which matches "fetch a
@@ -95,7 +98,10 @@ public final class BackgroundRefreshService {
         scheduleNext()
 
         let work = Task { @MainActor in
-            await refreshHealthData()
+            let success = await refreshHealthData()
+            if Task.isCancelled { return false }
+            await RunWeatherService.shared.refresh(inForeground: false)
+            return success
         }
 
         // iOS gives us a hard deadline. When it hits, cancel the work and
