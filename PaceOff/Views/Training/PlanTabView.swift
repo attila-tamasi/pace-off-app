@@ -139,7 +139,7 @@ private struct ActivePlanView: View {
                     .frame(width: 150, height: 150)
             }
         }
-        .clipShape(RoundedRectangle(cornerRadius: 26, style: .continuous))
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
         .shadow(color: BrandPalette.deepBlue.opacity(0.25), radius: 16, x: 0, y: 8)
         .accessibilityElement(children: .combine)
     }
@@ -179,7 +179,7 @@ private struct ActivePlanView: View {
         }
         .background(
             Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+            in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
         )
     }
 
@@ -194,7 +194,7 @@ private struct ActivePlanView: View {
                 .frame(width: 40, height: 28)
                 .background {
                     if isToday {
-                        Capsule().fill(Color.accentColor)
+                        Capsule().fill(BrandPalette.blue)
                     }
                 }
 
@@ -221,7 +221,7 @@ private struct ActivePlanView: View {
                 Circle()
                     .fill(BrandPalette.track)
                     .frame(width: 8, height: 8)
-                    .accessibilityHidden(true)
+                    .accessibilityLabel("Key session")
             }
         }
         .padding(.horizontal, 14)
@@ -262,7 +262,7 @@ private struct ActivePlanView: View {
         }
         .background(
             Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+            in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
         )
     }
 

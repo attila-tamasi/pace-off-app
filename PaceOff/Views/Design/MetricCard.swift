@@ -53,9 +53,9 @@ struct MetricCard<Accessory: View>: View {
         .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .topLeading)
         .background(
             Color(.secondarySystemGroupedBackground),
-            in: RoundedRectangle(cornerRadius: 20, style: .continuous)
+            in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
         )
-        .contentShape(RoundedRectangle(cornerRadius: 20, style: .continuous))
+        .contentShape(RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
         .accessibilityElement(children: .combine)
     }
 
@@ -189,7 +189,7 @@ struct DailyDistanceBars: View {
                 y: .value("Distance", day.value)
             )
             .foregroundStyle(BrandPalette.trackFill)
-            .cornerRadius(4)
+            .cornerRadius(CornerRadius.bar)
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .day)) { _ in

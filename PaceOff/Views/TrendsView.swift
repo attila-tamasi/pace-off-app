@@ -38,7 +38,7 @@ struct TrendsView: View {
                 MetricCard(
                     title: "Weekly distance",
                     systemImage: "figure.run",
-                    tint: BrandPalette.track,
+                    tint: BrandPalette.trackText,
                     detail: String(localized: "Last 12 weeks"),
                     value: units.numberOneDecimal(thisWeekKm * 1000),
                     unit: String(localized: "\(units.unit.symbol) this week"),
@@ -53,7 +53,7 @@ struct TrendsView: View {
                 MetricCard(
                     title: "Pace",
                     systemImage: "speedometer",
-                    tint: .teal,
+                    tint: BrandPalette.tealText,
                     detail: String(localized: "Last 28 days"),
                     value: averagePaceLabel,
                     unit: String(localized: "/\(units.unit.symbol) avg"),
@@ -129,7 +129,7 @@ struct TrendsView: View {
         Chart(weeklyDistances, id: \.week) { entry in
             BarMark(x: .value("Week", entry.week, unit: .weekOfYear), y: .value(units.unit.symbol, units.value(entry.km * 1000)))
                 .foregroundStyle(BrandPalette.trackFill)
-                .cornerRadius(4)
+                .cornerRadius(CornerRadius.bar)
         }
         .chartYAxis { AxisMarks(position: .trailing) }
     }

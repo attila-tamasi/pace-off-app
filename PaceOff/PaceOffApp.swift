@@ -1,6 +1,8 @@
 // PaceOffApp.swift
 // iOS app entry point. Owns the launch-flow state machine:
-//   .splash → .auth → .onboarding → .profileSetup → .main
+//   .splash → .auth → .onboarding → .main
+// A runner who is already set up starts at .main: the splash is for the
+// first launch only.
 
 import SwiftUI
 
@@ -24,6 +26,10 @@ struct PaceOffApp: App {
 
     @State private var stage: Stage = .splash
 
+    /// The app has been in the background since the last refresh. A cold
+    /// launch that opens on .main refreshes from its own task instead.
+    @State private var returnsFromBackground = false
+
     @Environment(\.scenePhase) private var scenePhase
 
     enum Stage {
@@ -40,8 +46,12 @@ struct PaceOffApp: App {
         // Health observers must be running by the end of launch for iOS to
         // wake the app with a new workout. Before onboarding has asked for
         // Health access they'd only fail, so they start once it's done.
-        if AppGroup.sharedDefaults?.bool(forKey: AppGroup.Keys.onboardingComplete) == true {
+        let defaults = AppGroup.sharedDefaults
+        if defaults?.bool(forKey: AppGroup.Keys.onboardingComplete) == true {
             BackgroundRefreshService.shared.startHealthObservers()
+            if defaults?.bool(forKey: AppGroup.Keys.authComplete) == true, ProfileStore.shared.isSetUp {
+                _stage = State(initialValue: .main)
+            }
         }
     }
 
@@ -61,13 +71,15 @@ struct PaceOffApp: App {
                     handleSignOut()
                 }
         }
-        .onChange(of: scenePhase) { _, newPhase in
+        .onChange(of: scenePhase) { oldPhase, newPhase in
+            if oldPhase == .background || newPhase == .background { returnsFromBackground = true }
             switch newPhase {
             case .active:
                 // Returning to foreground — refresh the health cache so the
                 // UI catches up with any data Apple Watch synced while we
                 // were backgrounded.
-                if stage == .main {
+                if stage == .main, returnsFromBackground {
+                    returnsFromBackground = false
                     Task { await todayVM.refresh() }
                 }
             case .background:
@@ -88,7 +100,7 @@ struct PaceOffApp: App {
                 .transition(.opacity)
 
         case .auth:
-            AuthGateView(onAuthenticated: completeAuth)
+            AuthGateView(onContinue: completeAuth)
                 .transition(.opacity)
 
         case .onboarding:

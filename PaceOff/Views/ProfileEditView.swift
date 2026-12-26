@@ -16,8 +16,16 @@ struct ProfileEditView: View {
     @State private var draft: UserProfile
     @State private var draftPhoto: UIImage?
     @State private var photoItem: PhotosPickerItem? = nil
+    @State private var photoChanged = false
+    @State private var confirmingDiscard = false
+
+    /// The profile as the sheet opened with it.
+    private let original: UserProfile
+
+    private var hasChanges: Bool { photoChanged || draft != original }
 
     init(profile: UserProfile, photo: UIImage?) {
+        original = profile
         _draft = State(initialValue: profile)
         _draftPhoto = State(initialValue: photo)
     }
@@ -60,7 +68,15 @@ struct ProfileEditView: View {
             .navigationBarTitleDisplayMode(.inline)
             .toolbar {
                 ToolbarItem(placement: .cancellationAction) {
-                    Button("Cancel") { dismiss() }
+                    Button("Cancel") {
+                        if hasChanges { confirmingDiscard = true } else { dismiss() }
+                    }
+                    .confirmationDialog("Discard your changes?",
+                                        isPresented: $confirmingDiscard,
+                                        titleVisibility: .visible) {
+                        Button("Discard Changes", role: .destructive) { dismiss() }
+                        Button("Keep Editing", role: .cancel) {}
+                    }
                 }
                 ToolbarItem(placement: .confirmationAction) {
                     Button("Save") {
@@ -70,6 +86,7 @@ struct ProfileEditView: View {
                     .disabled(draft.displayName.trimmingCharacters(in: .whitespaces).isEmpty)
                 }
             }
+            .interactiveDismissDisabled(hasChanges)
             .onChange(of: photoItem) { _, newItem in
                 Task { await loadPhoto(newItem) }
             }
@@ -81,6 +98,7 @@ struct ProfileEditView: View {
               let data = try? await item.loadTransferable(type: Data.self),
               let image = UIImage(data: data) else { return }
         draftPhoto = image
+        photoChanged = true
     }
 
     private func commit() {
@@ -243,17 +261,18 @@ struct GoalGridPicker: View {
                             .font(.system(.subheadline, design: .rounded, weight: .semibold))
                         Text(UnitFormatter.runner.distanceOneDecimal(goal.distanceMeters))
                             .font(.system(.caption2, design: .rounded))
-                            .foregroundStyle(isSelected ? .white.opacity(0.85) : .secondary)
+                            .foregroundStyle(isSelected ? .white : .secondary)
                     }
                     .frame(maxWidth: .infinity)
                     .padding(.vertical, 14)
                     .background {
-                        RoundedRectangle(cornerRadius: 14, style: .continuous)
-                            .fill(isSelected ? Color.accentColor : Color(.secondarySystemBackground))
+                        RoundedRectangle(cornerRadius: CornerRadius.control, style: .continuous)
+                            .fill(isSelected ? BrandPalette.blue : Color(.secondarySystemBackground))
                     }
                     .foregroundStyle(isSelected ? .white : .primary)
                 }
                 .buttonStyle(.plain)
+                .accessibilityAddTraits(isSelected ? .isSelected : [])
             }
         }
     }
