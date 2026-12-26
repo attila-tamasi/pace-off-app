@@ -1,7 +1,8 @@
 // SampleScreen.swift
 // Every watch screen with sample data, for previews and for the CI job that
 // photographs them (`.github/workflows/watch-screenshots.yml`): launching
-// with `-sampleScreen run` shows that one instead of the app.
+// with `-sampleScreen run` shows that one instead of the app, and
+// `-sampleTextSize largest` draws it at the largest text size.
 
 #if DEBUG
 import SwiftUI
@@ -21,7 +22,21 @@ struct SampleScreen: View {
         UserDefaults.standard.string(forKey: "sampleScreen").flatMap(Name.init(rawValue:)).map(SampleScreen.init)
     }
 
+    /// The simulator can't change the watch's text size, so the screen does.
+    private static var asksForLargestText: Bool {
+        UserDefaults.standard.string(forKey: "sampleTextSize") == "largest"
+    }
+
     var body: some View {
+        if Self.asksForLargestText {
+            screen.dynamicTypeSize(.accessibility3)
+        } else {
+            screen
+        }
+    }
+
+    @ViewBuilder
+    private var screen: some View {
         switch name {
         case .today: today(.threshold)
         case .easy: today(.easedByReadiness)

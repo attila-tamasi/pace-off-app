@@ -62,12 +62,9 @@ jobs:
             xcrun simctl bootstatus "$ID" -b
             xcrun simctl install "$ID" "$APP"
             NAME=$(echo "$DEVICE" | tr -c 'A-Za-z0-9\n' '-')
-            for SIZE in default accessibility-large; do
-              if [ "$SIZE" != default ]; then
-                xcrun simctl ui "$ID" content_size "$SIZE" || continue
-              fi
+            for SIZE in default largest; do
               for SCREEN in $SCREENS; do
-                xcrun simctl launch --terminate-running-process "$ID" com.paceoff.app.watchkitapp -sampleScreen "$SCREEN"
+                xcrun simctl launch --terminate-running-process "$ID" com.paceoff.app.watchkitapp -sampleScreen "$SCREEN" -sampleTextSize "$SIZE"
                 sleep 3
                 xcrun simctl io "$ID" screenshot "shots/$NAME-$SIZE-$SCREEN.png"
               done
