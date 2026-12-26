@@ -37,6 +37,7 @@ struct PaceOffApp: App {
         // BGTaskScheduler refuses registrations after launch finishes, so we
         // register the handler here, before any scene attaches.
         BackgroundRefreshService.shared.register()
+        WatchDaySender.shared.activate()
         // Health observers must be running by the end of launch for iOS to
         // wake the app with a new workout. Before onboarding has asked for
         // Health access they'd only fail, so they start once it's done.
