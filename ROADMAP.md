@@ -301,6 +301,16 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - It isn't offered on a rest day, on red readiness, after "Unwell", or once there's a run today.
   - The run ledger keeps that the runner chose the minimum; after three in seven days Today points to the plans. Easing the running plan itself waits for F-21.
 
+### F-38 · Two futures: your VO₂ max in eight weeks
+- **Status:** done (PR #88)
+- **Size:** M   ·   **Merge:** auto
+- **Problem:** The VO₂ max screen says where the runner stands and how far they've slipped, not where they're heading.
+- **Done when:**
+  - The VO₂ max screen shows two bands eight weeks ahead: with three runs a week, and if nothing changes.
+  - The rates come from published research, cited in the code.
+  - It's always a band, called an estimate, and it isn't shown with too few readings.
+  - The calculation is a pure function with tests.
+
 ### F-21 · A plan that adapts
 - **Status:** todo
 - **Size:** L   ·   **Merge:** auto
@@ -1007,6 +1017,7 @@ All done.
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
 - [ ] PR #87: the plan picker's "New or coming back" cards (first after a month away or with no runs, else last), the run days menu, the plan preview, the Plan tab during the plan (sessions done, Repeat a week, All weeks) and after it ("30 minutes, no walk breaks"), Today on a session day; on a real Apple Watch: the tap when a run turns into a walk with the wrist down, in our app, and "Run" / "Walk" step names in Apple's Workout app
+- [ ] PR #88: the VO₂ max screen's "The next 8 weeks" card with real readings: the two bands, the Today line, the month labels, and the sentence; at the largest text sizes and in Increase Contrast
 - [ ] PR #89 (needs a real iPhone with WeatherKit on for the App ID): Profile → Weather-aware advice: iOS's location prompt, then Today's "When to run" card within seconds; the next morning's push leading with the window; the "Location is off" line after refusing; off removes the card
 - [ ] PR #86: the afternoon push's "Just 10 minutes" button (touch and hold the push): it opens Today with the day already changed; after choosing, the Lock Screen widget, Siri, our watch app and Apple's Workout app all say 10 minutes, and Undo brings the day back
 - [ ] VO₂ max and breaks (PR #85): at the largest text sizes, Today's paired cards stacked one under the other; the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
@@ -1059,6 +1070,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
+- 2026-12-26 · F-38: the VO₂ max screen shows two eight-week futures as bands, three runs a week against no change, from published rates (PR #88)
 - 2026-12-26 · F-10b: the morning push says when to run, by Apple Weather's forecast, behind a Profile switch; Today shows the same (PR #89)
 - 2026-12-26 · D-01: the Apple Watch app rewritten: the day reaches the watch, Today, run and summary screens, route recording, complications (PR #82)
 - 2026-11-17 · F-08a3: the day's words from `PaceOffShared` reach the String Catalog: voice lines, readiness sentences, adjustment and cap notes, check-in answers, tone names and the run-window reason (PR #80)

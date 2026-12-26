@@ -161,13 +161,17 @@ public struct VO2MaxStep: Equatable, Sendable {
     public let title: String
     public let detail: String
 
+    /// From here on the runner runs often enough: three a week, with room
+    /// for a missed one.
+    static let regularRunsPerWeek = 2.5
+
     /// - Parameters:
     ///   - runsPerWeek: the average over the last four weeks.
     ///   - trainingBreak: set after a week or more without a run.
     ///   - hasPlan: an active training plan already sets the runs.
     public static func steps(position: VO2MaxStanding.Position?, runsPerWeek: Double,
                              trainingBreak: TrainingBreak?, hasPlan: Bool) -> [VO2MaxStep] {
-        let regular = trainingBreak == nil && runsPerWeek >= 2.5
+        let regular = trainingBreak == nil && runsPerWeek >= regularRunsPerWeek
         var steps: [VO2MaxStep] = []
 
         if trainingBreak != nil {

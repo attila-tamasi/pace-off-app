@@ -350,6 +350,13 @@
 		F40EDD3E10417286248FD113 /* RunWeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950D835B6E771233A8FF94BB /* RunWeatherService.swift */; };
 		36B31F1096197BFA1870DC7F /* WeatherSourcesLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD32F50D5C60D728F766E92 /* WeatherSourcesLink.swift */; };
 		FE16DB3D0E8B93AF7C73B278 /* RunForecastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25154E53603B86C1981B5432 /* RunForecastTests.swift */; };
+		B0F9525DFED97DA77617F4F1 /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
+		BCB8340E0942B300552E959E /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
+		C711AABE7531C27064ED5D46 /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
+		3BC4ADE2FC99B6E0F3E4D39E /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
+		5BCB58D55FFFE85290254C81 /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
+		198B0C101843E5CB1627D7D1 /* VO2MaxForecastCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 78A50FBB1B83BFE881993F6B /* VO2MaxForecastCard.swift */; };
+		8DB7B02DC68B0A13804AECED /* VO2MaxForecastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = CE89BE0F66FDA9ADF657F77C /* VO2MaxForecastTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -590,6 +597,9 @@
 		950D835B6E771233A8FF94BB /* RunWeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWeatherService.swift; sourceTree = "<group>"; };
 		4AD32F50D5C60D728F766E92 /* WeatherSourcesLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSourcesLink.swift; sourceTree = "<group>"; };
 		25154E53603B86C1981B5432 /* RunForecastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunForecastTests.swift; sourceTree = "<group>"; };
+		A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxForecast.swift; sourceTree = "<group>"; };
+		78A50FBB1B83BFE881993F6B /* VO2MaxForecastCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxForecastCard.swift; sourceTree = "<group>"; };
+		CE89BE0F66FDA9ADF657F77C /* VO2MaxForecastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxForecastTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -625,6 +635,7 @@
 			isa = PBXGroup;
 			children = (
 				1474EF4A70AA8396D77979A5 /* RunWalk.swift */,
+				A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */,
 				7F0713F6BB3149CF329C60A7 /* RunForecast.swift */,
 				69CA9FC54C51BF35D768B917 /* MinimumDay.swift */,
 				5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */,
@@ -677,6 +688,7 @@
 			isa = PBXGroup;
 			children = (
 				C48067061D429458163481FA /* RunWalkTests.swift */,
+				CE89BE0F66FDA9ADF657F77C /* VO2MaxForecastTests.swift */,
 				25154E53603B86C1981B5432 /* RunForecastTests.swift */,
 				E0359CB22B8F9954E819FA4B /* MinimumDayTests.swift */,
 				2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */,
@@ -847,6 +859,7 @@
 		7EEACE0D6218931943423686 /* Views */ = {
 			isa = PBXGroup;
 			children = (
+				78A50FBB1B83BFE881993F6B /* VO2MaxForecastCard.swift */,
 				53401F72A247AB7C9A480E76 /* ReadinessDetailView.swift */,
 				BC7AA862D1B73A6B0BB1EF0E /* WeekDetailView.swift */,
 				D5E03C110B5FE6439BB64C92 /* HeartTrendDetailView.swift */,
@@ -1147,6 +1160,8 @@
 			files = (
 				8C62E338794140573DD4F361 /* RunWalkTests.swift in Sources */,
 				6C33C0A517D04B14746BA6EB /* RunWalk.swift in Sources */,
+				8DB7B02DC68B0A13804AECED /* VO2MaxForecastTests.swift in Sources */,
+				C711AABE7531C27064ED5D46 /* VO2MaxForecast.swift in Sources */,
 				FE16DB3D0E8B93AF7C73B278 /* RunForecastTests.swift in Sources */,
 				1ED6402EF94AC5614755DBC9 /* RunForecast.swift in Sources */,
 				00AF08301EF5786E5484221F /* MinimumDayTests.swift in Sources */,
@@ -1240,6 +1255,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1186A141482B52D983C05698 /* RunWalk.swift in Sources */,
+				BCB8340E0942B300552E959E /* VO2MaxForecast.swift in Sources */,
 				E6D68425D3F8A84FB899A8A0 /* RunForecast.swift in Sources */,
 				88B1A1F71E9276C7A4400E29 /* MinimumDay.swift in Sources */,
 				CC5BD82AD5721967EE3F9753 /* TrainingBreak.swift in Sources */,
@@ -1296,6 +1312,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				142620639CC3C36287651604 /* RunWalk.swift in Sources */,
+				3BC4ADE2FC99B6E0F3E4D39E /* VO2MaxForecast.swift in Sources */,
 				75CC1FB045DB68D8AF3A0415 /* RunForecast.swift in Sources */,
 				BF36B03998FDA891F0D22055 /* MinimumDay.swift in Sources */,
 				717AAAA8D937AF29E9F1F3EB /* TrainingBreak.swift in Sources */,
@@ -1357,6 +1374,8 @@
 			buildActionMask = 2147483647;
 			files = (
 				41FBB36BD05D0D5898023B82 /* RunWalk.swift in Sources */,
+				198B0C101843E5CB1627D7D1 /* VO2MaxForecastCard.swift in Sources */,
+				B0F9525DFED97DA77617F4F1 /* VO2MaxForecast.swift in Sources */,
 				36B31F1096197BFA1870DC7F /* WeatherSourcesLink.swift in Sources */,
 				F40EDD3E10417286248FD113 /* RunWeatherService.swift in Sources */,
 				85A5502FD9C8D750A3A0EDCB /* RunForecast.swift in Sources */,
@@ -1459,6 +1478,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8CAA2E4EE2C58AE26D7E5C2D /* RunWalk.swift in Sources */,
+				5BCB58D55FFFE85290254C81 /* VO2MaxForecast.swift in Sources */,
 				1AD2B8C16A405F0D8CE87271 /* RunForecast.swift in Sources */,
 				98168B496A8151F37E915965 /* MinimumDay.swift in Sources */,
 				84184ACCAE4F030E5E255681 /* TrainingBreak.swift in Sources */,
