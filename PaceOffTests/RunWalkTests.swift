@@ -321,4 +321,10 @@ final class RunWalkTests: XCTestCase {
         XCTAssertFalse(fiveK.isRunWalkFinished)
         XCTAssertEqual(fiveK.currentWeekIndex(today: day(8)), 1)
     }
+
+    func testForecastPlacesTheWholeSessionWithoutAPace() {
+        let session = RunWalkPlanner.weeks[3]
+        XCTAssertEqual(RunForWeather(Workout(session)),
+                       RunForWeather(minutes: Double(session.totalSeconds) / 60, hasPace: false))
+    }
 }

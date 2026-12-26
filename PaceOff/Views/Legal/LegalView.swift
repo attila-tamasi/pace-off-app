@@ -114,17 +114,19 @@ struct LegalView: View {
     private var privacyBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             section("Short version",
-                    "Pace Off does not collect your data. Everything stays on your iPhone, Apple Watch, and Apple Health. We do not run servers, do not have analytics, and do not have ads.")
+                    "Pace Off does not collect your data. Everything stays on your iPhone, Apple Watch, and Apple Health, except your approximate location if you turn on weather-aware advice: it goes to Apple Weather, never to us. We do not run servers, do not have analytics, and do not have ads.")
             section("What stays on-device",
                     "Your profile (name, optional birthday, goal, optional personal best, optional photo), notification preferences, and a small amount of cached state used to decide which push to send next. This is stored in iOS's private app storage and the App Group container that the iPhone, Watch, and widget share.")
             section("What we read from Apple Health",
                     "With your permission, the App reads workouts, heart rate, heart-rate variability, VO₂ max, running dynamics, and similar fitness data, plus your date of birth and sex, from HealthKit. This data is read on your device only. We do not copy it off your device.")
             section("Sign in with Apple",
                     "If you sign in with Apple, the App stores Apple's app-scoped identifier and (on first grant) your name locally. Nothing is sent to a server, because the App does not have one.")
+            section("Weather",
+                    "Weather-aware advice is off until you turn it on in Profile. While it is on, the App sends your approximate location to Apple Weather to get the forecast, and keeps the last location and forecast on your device. Turning it off deletes both.")
             section("Notifications",
                     "Notifications are scheduled locally by iOS. The App does not use remote push.")
             section("Third parties",
-                    "Pace Off does not share data with third parties. Apple's HealthKit, Sign in with Apple, and notification systems are governed by Apple's own privacy policy.")
+                    "Pace Off does not share data with third parties. Apple's HealthKit, Sign in with Apple, Apple Weather, and notification systems are governed by Apple's own privacy policy.")
             section("Children",
                     "The App is not directed at children under 13.")
             section("Your controls",

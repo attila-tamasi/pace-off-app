@@ -56,6 +56,8 @@ public enum AppGroup {
         /// than the 90-day window gets a restart target, not the first-run
         /// card a new runner gets.
         public static let hasSeenRun = "paceoff.hasSeenRun"
+        /// The Profile switch "Weather-aware advice", off until turned on.
+        public static let weatherAdvice = "paceoff.weatherAdvice"
         /// On the watch: the day the iPhone last sent (`WatchDay`, JSON) and
         /// the last run recorded there (`RunRecord`, JSON).
         public static let watchDay = "paceoff.watch.day"
@@ -79,9 +81,10 @@ public enum AppGroup {
     }
 
     /// The files Pace Off writes in the container: the active plan, the
-    /// Health snapshot, the run ledger and the profile photo.
+    /// Health snapshot, the run ledger, the forecast with its place, and the
+    /// profile photo.
     public static let containerFiles = [trainingPlanFilename, HealthDataCache.filename, RunLedger.filename,
-                                        profilePhotoFilename]
+                                        RunWeatherCache.filename, profilePhotoFilename]
 
     /// Erases everything Pace Off keeps in the App Group, for "Delete my
     /// data" and sign-out: every `keyPrefix` defaults key (profile, flags,

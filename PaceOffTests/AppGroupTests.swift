@@ -57,6 +57,7 @@ final class AppGroupTests: XCTestCase {
         XCTAssertTrue(AppGroup.containerFiles.contains(HealthDataCache.filename))
         XCTAssertTrue(AppGroup.containerFiles.contains(AppGroup.profilePhotoFilename))
         XCTAssertTrue(AppGroup.containerFiles.contains("training-plan.json"))
+        XCTAssertTrue(AppGroup.containerFiles.contains(RunWeatherCache.filename))
     }
 
     func test_everyKey_hasThePrefixEraseAllLooksFor() {
@@ -71,7 +72,7 @@ final class AppGroupTests: XCTestCase {
                     AppGroup.Keys.lastDayDistanceKm, AppGroup.Keys.sendWorkoutsToWatch,
                     AppGroup.Keys.bestEfforts, AppGroup.Keys.checkIn,
                     AppGroup.Keys.lastReadinessLevel, AppGroup.Keys.lastReadinessSentence,
-                    AppGroup.Keys.distanceUnit]
+                    AppGroup.Keys.distanceUnit, AppGroup.Keys.weatherAdvice]
         for key in keys {
             XCTAssertTrue(key.hasPrefix(AppGroup.keyPrefix), key)
         }

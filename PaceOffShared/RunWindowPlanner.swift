@@ -43,6 +43,40 @@ public struct RunWindow: Sendable, Equatable {
     public let goByEffort: Bool
     /// "Dry and 12 °C 07:00–09:00; rain from 16:00".
     public let reason: String
+
+    /// Said beside a pace band when `goByEffort`.
+    public static var effortNote: String { String(localized: "Go by effort, not pace.") }
+    /// Apple's trademark line for data from Apple Weather, with its logo.
+    public static let attribution = "\u{F8FF} Weather"
+}
+
+/// How the reason line writes hours and degrees: the runner's clock (24-hour
+/// or AM/PM) and Celsius or Fahrenheit, as the phone is set.
+public struct WeatherFormat: Sendable {
+    public let locale: Locale
+    public let fahrenheit: Bool
+
+    public init(locale: Locale) {
+        self.locale = locale
+        let formatter = MeasurementFormatter()
+        formatter.locale = locale
+        fahrenheit = formatter.string(from: Measurement(value: 0, unit: UnitTemperature.celsius)).contains("F")
+    }
+
+    public static var runner: WeatherFormat { WeatherFormat(locale: .current) }
+
+    /// "12 °C", "−3 °C", "54°F".
+    func degrees(_ celsius: Double) -> String {
+        let rounded = Int((fahrenheit ? celsius * 9 / 5 + 32 : celsius).rounded())
+        let number = rounded < 0 ? "−\(-rounded)" : "\(rounded)"
+        return fahrenheit ? "\(number)°F" : "\(number) °C"
+    }
+
+    /// "07:00", "7:00 AM".
+    func clock(_ date: Date, _ calendar: Calendar) -> String {
+        date.formatted(Date.FormatStyle(date: .omitted, time: .shortened, locale: locale,
+                                        calendar: calendar, timeZone: calendar.timeZone))
+    }
 }
 
 public enum RunWindowPlanner {
@@ -68,11 +102,13 @@ public enum RunWindowPlanner {
 
     /// The day's run in minutes, on the long side, so the window doesn't run
     /// short: the plan workout at the slow end of its pace band (a quality
-    /// session at 6:00/km unless its band is slower), or, with no plan
-    /// workout, the target distance at 6:00/km. Nil on a rest day, a planned
-    /// one included, and on race day, whose start is the race's.
+    /// session at 6:00/km unless its band is slower, a run and walk session
+    /// as long as it lasts), or, with no plan workout, the target distance at
+    /// 6:00/km. Nil on a rest day, a planned one included, and on race day,
+    /// whose start is the race's.
     public static func runMinutes(planWorkout: Workout?, targetKm: Double?) -> Double? {
         if let workout = planWorkout {
+            if let session = workout.runWalk { return Double(session.totalSeconds) / 60 }
             guard workout.kind != .rest, workout.kind != .race, workout.distanceMeters > 0 else { return nil }
             let slowEnd = workout.paceMaxSecPerKm
             let pace = workout.kind.isQuality || slowEnd <= 0 ? max(slowEnd, defaultPaceSecPerKm) : slowEnd
@@ -95,7 +131,8 @@ public enum RunWindowPlanner {
     public static func window(forecast: [HourlyWeather],
                               runMinutes: Double?,
                               from: Date,
-                              calendar: Calendar = .current) -> RunWindow? {
+                              calendar: Calendar = .current,
+                              format: WeatherFormat = .runner) -> RunWindow? {
         guard let runMinutes, runMinutes > 0,
               let until = calendar.date(bySettingHour: latestEndHour, minute: 0, second: 0, of: from)
         else { return nil }
@@ -122,13 +159,13 @@ public enum RunWindowPlanner {
 
         let best = chosen.hours
         let isClear = chosen.badness.isClear
-        let span = "\(clock(first.date, calendar))–\(clock(last.date.addingTimeInterval(3_600), calendar))"
+        let span = "\(format.clock(first.date, calendar))–\(format.clock(last.date.addingTimeInterval(3_600), calendar))"
         let reason: String
         if isClear {
-            let note = problemNote(hours: hours, window: best, calendar: calendar)
-            reason = "\(capitalized(describe(best))) \(span)" + (note.map { "; \($0)" } ?? "")
+            let note = problemNote(hours: hours, window: best, calendar: calendar, format: format)
+            reason = "\(capitalized(describe(best, format))) \(span)" + (note.map { "; \($0)" } ?? "")
         } else {
-            reason = String(localized: "No clear window today; least bad \(span): \(describe(best))")
+            reason = String(localized: "No clear window today; least bad \(span): \(describe(best, format))")
         }
         return RunWindow(start: first.date,
                          end: last.date.addingTimeInterval(3_600),
@@ -203,16 +240,16 @@ public enum RunWindowPlanner {
     // MARK: - The reason line
 
     /// "dry and 12 °C", "rain likely, feels like 28 °C and windy".
-    private static func describe(_ window: ArraySlice<HourlyWeather>) -> String {
+    private static func describe(_ window: ArraySlice<HourlyWeather>, _ format: WeatherFormat) -> String {
         let count = Double(window.count)
         let rain = window.contains(where: isRainy) ? String(localized: "rain likely")
             : window.contains(where: isRainPossible) ? String(localized: "rain possible") : String(localized: "dry")
         var parts = [rain]
         if window.contains(where: { isHot($0) || isCold($0) }) {
-            let feelsLike = degrees(window.reduce(0) { $0 + $1.feelsLikeC } / count)
+            let feelsLike = format.degrees(window.reduce(0) { $0 + $1.feelsLikeC } / count)
             parts.append(String(localized: "feels like \(feelsLike)"))
         } else {
-            parts.append(degrees(window.reduce(0) { $0 + $1.temperatureC } / count))
+            parts.append(format.degrees(window.reduce(0) { $0 + $1.temperatureC } / count))
         }
         if window.contains(where: isWindy) { parts.append(String(localized: "windy")) }
         if window.contains(where: { !$0.isDaylight }) { parts.append(String(localized: "dark")) }
@@ -226,35 +263,24 @@ public enum RunWindowPlanner {
     /// goes unsaid.
     private static func problemNote(hours: [HourlyWeather],
                                     window: ArraySlice<HourlyWeather>,
-                                    calendar: Calendar) -> String? {
+                                    calendar: Calendar,
+                                    format: WeatherFormat) -> String? {
         guard let start = window.first?.date, let end = window.last?.date.addingTimeInterval(3_600)
         else { return nil }
         let kinds: [(String, (HourlyWeather) -> Bool)] = [
             (String(localized: "rain"), isRainy),
-            (String(localized: "over \(degrees(hotC))"), isHot),
-            (String(localized: "below \(degrees(coldC))"), isCold),
+            (String(localized: "over \(format.degrees(hotC))"), isHot),
+            (String(localized: "below \(format.degrees(coldC))"), isCold),
             (String(localized: "strong wind"), isWindy),
         ]
         func kind(of hour: HourlyWeather) -> String? { kinds.first { $0.1(hour) }?.0 }
         if let next = hours.first(where: { $0.date >= end && kind(of: $0) != nil }), let name = kind(of: next) {
-            return String(localized: "\(name) from \(clock(next.date, calendar))")
+            return String(localized: "\(name) from \(format.clock(next.date, calendar))")
         }
         if let previous = hours.last(where: { $0.date < start && kind(of: $0) != nil }), let name = kind(of: previous) {
-            return String(localized: "\(name) until \(clock(previous.date.addingTimeInterval(3_600), calendar))")
+            return String(localized: "\(name) until \(format.clock(previous.date.addingTimeInterval(3_600), calendar))")
         }
         return nil
-    }
-
-    /// "12 °C", "−3 °C".
-    private static func degrees(_ celsius: Double) -> String {
-        let rounded = Int(celsius.rounded())
-        return rounded < 0 ? "−\(-rounded) °C" : "\(rounded) °C"
-    }
-
-    /// "07:00".
-    private static func clock(_ date: Date, _ calendar: Calendar) -> String {
-        let parts = calendar.dateComponents([.hour, .minute], from: date)
-        return String(format: "%02d:%02d", parts.hour ?? 0, parts.minute ?? 0)
     }
 
     private static func capitalized(_ text: String) -> String {
