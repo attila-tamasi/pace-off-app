@@ -485,7 +485,7 @@ private struct HealthPermissionStep: View {
             readRow(icon: "figure.run", label: "Running workouts", detail: "Distance, pace, HR, running dynamics")
             readRow(icon: "lungs.fill", label: "VO₂ max", detail: "Anchors your paces + race projection")
             readRow(icon: "waveform.path.ecg", label: "Resting HR + HRV", detail: "Powers the daily readiness signal")
-            readRow(icon: "gift.fill", label: "Date of birth", detail: "For age-graded race projections")
+            readRow(icon: "gift.fill", label: "Date of birth and sex", detail: "For your VO₂ max range and age-graded race projections")
         }
         .padding(18)
         .background(

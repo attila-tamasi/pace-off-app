@@ -124,6 +124,21 @@ extension MetricCard where Accessory == EmptyView {
     }
 }
 
+/// Two compact cards side by side at the same height, or one under the
+/// other at the accessibility text sizes, where half a screen cuts them off.
+struct CardPair<Content: View>: View {
+    @Environment(\.dynamicTypeSize) private var typeSize
+    @ViewBuilder var content: () -> Content
+
+    var body: some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(spacing: 10))
+            : AnyLayout(HStackLayout(alignment: .top, spacing: 10))
+        layout { content() }
+            .fixedSize(horizontal: false, vertical: true)
+    }
+}
+
 /// Section heading in the Health app's style: bold title, optional link
 /// on the right.
 struct MetricSectionHeader: View {

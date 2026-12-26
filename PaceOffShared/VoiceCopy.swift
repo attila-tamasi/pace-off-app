@@ -11,6 +11,10 @@ public enum VoiceState: Sendable, Equatable {
     case skipOneDay(todayKm: Double)
     case skipTwoDays(todayKm: Double)
     case skipThreePlusDays(todayKm: Double)
+    /// A week or more without a run (`TrainingBreak`).
+    case longBreak(TrainingBreak, todayKm: Double)
+    /// The same on a plan rest day.
+    case longBreakPlanRest(TrainingBreak)
     case vo2MaxDeclining(deltaPerMonth: Double, todayKm: Double)
     case recovery(todayKm: Double)
     case ranToday(streakDays: Int)
@@ -67,6 +71,11 @@ public enum VoiceState: Sendable, Equatable {
             }
             return
         }
+        let trainingBreak = TrainingBreak(days: gap)
+        if planDay?.kind == .rest, let trainingBreak {
+            self = .longBreakPlanRest(trainingBreak)
+            return
+        }
         switch planDay?.kind {
         case .rest?, .strength?:
             self = .planRestDay(strength: planDay?.strength?.summary)
@@ -79,6 +88,10 @@ public enum VoiceState: Sendable, Equatable {
         }
         // The engine's tone decides the restart and recovery days; the copy
         // follows it, so the words never fight the badge next to them.
+        if let trainingBreak {
+            self = .longBreak(trainingBreak, todayKm: displayedKm)
+            return
+        }
         if target.tone == .restart {
             self = .skipThreePlusDays(todayKm: displayedKm)
             return
@@ -140,6 +153,10 @@ public struct VoiceCopy: Sendable {
             return String(localized: "Two days. This is the run.")
         case .skipThreePlusDays(let today):
             return String(localized: "Restart. \(format(today)) \(units.unit.symbol). Now.")
+        case .longBreak(let trainingBreak, let today):
+            return trainingBreak.pushLine(distance: "\(format(today)) \(units.unit.symbol)")
+        case .longBreakPlanRest(let trainingBreak):
+            return String(localized: "\(trainingBreak.days) days without running. Plan rests today.")
         case .vo2MaxDeclining(_, let today):
             return String(localized: "Fitness dropped. \(format(today)) \(units.unit.symbol) today.")
         case .recovery(let today):
@@ -178,6 +195,10 @@ public struct VoiceCopy: Sendable {
             return String(localized: "Two skips. Today is mandatory. Target: \(format(t)) \(units.unit.symbol).")
         case .skipThreePlusDays(let t):
             return String(localized: "Restart day. Don't argue. \(format(t)) \(units.unit.symbol). Lace up.")
+        case .longBreak(let trainingBreak, let t):
+            return trainingBreak.cardLine(distance: "\(format(t)) \(units.unit.symbol)")
+        case .longBreakPlanRest(let trainingBreak):
+            return String(localized: "\(trainingBreak.days) days without a run. Plan rests today. Don't skip the next.")
         case .vo2MaxDeclining(let d, let t):
             return String(localized: "VO2Max down \(formatDecimal(d, places: 1)) this month. Fix it. \(format(t)) \(units.unit.symbol).")
         case .recovery(let t):

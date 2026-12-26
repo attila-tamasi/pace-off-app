@@ -91,6 +91,7 @@ public final class NotificationScheduler {
             plan: plan,
             planStatus: planStatus,
             prescription: prescription,
+            daysSinceLastRun: target.daysSinceLastRun,
             schedule: times,
             units: .runner
         ))

@@ -29,6 +29,18 @@ public final class TodayViewModel {
     public private(set) var todayRun: RunRecord?
     public private(set) var currentVO2Max: Double?
     public private(set) var currentStreak: Int = 0
+    /// A week or more without a run. Nil while running, once today has a
+    /// run, and when the runner said they're unwell.
+    public private(set) var trainingBreak: TrainingBreak?
+    /// The last run before today, however long ago.
+    public private(set) var lastRunDate: Date?
+    /// Where the latest VO₂ max stands for the runner's age and sex. Nil
+    /// when either is unknown.
+    public private(set) var vo2Standing: VO2MaxStanding?
+    /// Set when VO₂ max has slipped from the best month of the last 90 days.
+    public private(set) var vo2Drop: VO2MaxDrop?
+    /// The last four weeks of VO₂ max fall beyond noise.
+    public private(set) var vo2IsFalling: Bool = false
     public private(set) var userAge: Int?
     public private(set) var todayRouteCoordinates: [CLLocationCoordinate2D] = []
     public private(set) var isRefreshing: Bool = false
@@ -226,7 +238,8 @@ public final class TodayViewModel {
             runs: runs,
             vo2Max: vo2,
             restingHeartRate: rhr,
-            readiness: self.readiness?.level
+            readiness: self.readiness?.level,
+            lastRunBeforeToday: snapshot.lastRunBeforeToday
         )
         let defaults = AppGroup.sharedDefaults
         if !runs.isEmpty { defaults?.set(true, forKey: AppGroup.Keys.hasSeenRun) }
@@ -248,13 +261,20 @@ public final class TodayViewModel {
             longestRunTodayMeters: DayPrescription.longestRun(on: now, in: runs),
             singleRunCapMeters: SingleRunCap.capMeters(runs: runs, today: now),
             unwell: self.readiness?.feeling == .unwell,
+            daysOff: TrainingBreak.daysOff(runs: runs, lastRunBeforeToday: snapshot.lastRunBeforeToday, today: now),
             units: .runner
         )
         self.yesterday = mostRecentRunBefore(today: now, in: runs)
+        self.lastRunDate = self.yesterday?.startDate ?? snapshot.lastRunBeforeToday
+        self.trainingBreak = self.readiness?.feeling == .unwell
+            ? nil : TrainingBreak(days: computed?.daysSinceLastRun)
         self.todayRun = mostRecentRunOn(day: now, in: runs)
         self.currentVO2Max = vo2.last?.value
         self.currentStreak = RunStreak.current(runs: runs, today: now)
         self.userAge = snapshot.userAge ?? HealthKitService.shared.userAge()
+        self.updateVO2Standing(sex: snapshot.userSex)
+        self.vo2Drop = VO2MaxDrop.find(in: vo2)
+        if case .declining? = engine.vo2MaxTrend(vo2, asOf: now) { self.vo2IsFalling = true } else { self.vo2IsFalling = false }
         // The snapshot's "yesterday" is the day before its sync: name that
         // day, or hide the values once they're too old to matter.
         let dayName = snapshot.yesterdayValuesDayName(now: now)
@@ -271,6 +291,13 @@ public final class TodayViewModel {
             .map { TrendPoint(date: $0.date, value: $0.value) }
         self.weekDistances = Self.dailyDistances(runs, days: 7, now: now)
         self.recentRuns = runs
+    }
+
+    /// Works the standing out again from the sex in Health, else the one
+    /// the runner picked on the VO₂ max screen.
+    func updateVO2Standing(sex: ReferenceSex?) {
+        vo2Standing = VO2MaxStanding(value: currentVO2Max, age: userAge,
+                                     sex: sex ?? .saved(in: AppGroup.sharedDefaults))
     }
 
     /// Mean value per calendar day over the last `days` days (today
@@ -337,7 +364,10 @@ public final class TodayViewModel {
         restingHR: Double? = 51,
         readiness: DailyReadiness? = .sample,
         trends: Bool = true,
-        needsFirstRun: Bool = false
+        needsFirstRun: Bool = false,
+        daysOff: Int? = nil,
+        sex: ReferenceSex? = .male,
+        vo2Drop: VO2MaxDrop? = nil
     ) -> TodayViewModel {
         let vm = TodayViewModel()
         vm.target = target
@@ -348,6 +378,14 @@ public final class TodayViewModel {
         vm.currentVO2Max = vo2Max
         vm.currentStreak = streak
         vm.userAge = age
+        vm.updateVO2Standing(sex: sex)
+        vm.vo2Drop = vo2Drop
+        vm.lastRunDate = yesterday?.startDate
+        if let daysOff {
+            vm.trainingBreak = TrainingBreak(days: daysOff)
+            vm.yesterday = nil
+            vm.lastRunDate = Calendar.current.date(byAdding: .day, value: -daysOff, to: Date())
+        }
         vm.yesterdayHRV = hrv
         vm.yesterdayAvgHeartRate = avgHR
         vm.yesterdayValuesDayName = yesterdayDayName
@@ -365,8 +403,9 @@ public final class TodayViewModel {
             vm.hrvTrend = series([55, 58, 54, 61, 59, 63, 62])
             vm.restingHRTrend = series([54, 53, 53, 52, 52, 51, 51])
             vm.vo2Trend = series([47.9, 48.2, 48.1, 48.6, 48.8, 49.0, 49.2])
-            vm.weekDistances = series([6.1, 0, 8.4, 0, 5.2, 12.3, todayRun?.distanceKm ?? 0])
-            vm.recentRuns = RunRecord.samples + [todayRun].compactMap { $0 }
+            vm.weekDistances = series(daysOff == nil ? [6.1, 0, 8.4, 0, 5.2, 12.3, todayRun?.distanceKm ?? 0]
+                                                     : [0, 0, 0, 0, 0, 0, 0])
+            vm.recentRuns = daysOff == nil ? RunRecord.samples + [todayRun].compactMap { $0 } : []
         }
         return vm
     }

@@ -29,7 +29,7 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pace Off reads your VO₂ max, runs, heart rate, running dynamics, and workout routes from Apple Health to compute today's push target and visualize your runs on a map. Nothing leaves your device.</string>
+	<string>Pace Off reads your VO₂ max, runs, heart rate, running dynamics, workout routes, date of birth and sex from Apple Health to compute today's push target, compare your VO₂ max with people your age, and visualize your runs on a map. Nothing leaves your device.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

@@ -232,7 +232,8 @@ public final class BackgroundRefreshService {
             runs: runs,
             vo2Max: vo2,
             restingHeartRate: rhr,
-            readiness: readiness?.level
+            readiness: readiness?.level,
+            lastRunBeforeToday: snapshot.lastRunBeforeToday
         )
         // A runner never seen to run: nothing to target or push. Clear any
         // pushes left from an earlier day; Today shows how to log a first run.
@@ -266,6 +267,7 @@ public final class BackgroundRefreshService {
             longestRunTodayMeters: DayPrescription.longestRun(on: now, in: runs),
             singleRunCapMeters: SingleRunCap.capMeters(runs: runs, today: now),
             unwell: readiness?.feeling == .unwell,
+            daysOff: TrainingBreak.daysOff(runs: runs, lastRunBeforeToday: snapshot.lastRunBeforeToday, today: now),
             units: .runner
         )
 

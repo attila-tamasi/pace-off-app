@@ -39,8 +39,17 @@ struct TodayView: View {
                     heroCard
                 }
 
-                recoverySection
-                runningSection
+                fitnessWarning
+
+                // After a break the runner is rested, so what's missing
+                // comes before how recovered they are.
+                if todayVM.trainingBreak != nil {
+                    runningSection
+                    recoverySection
+                } else {
+                    recoverySection
+                    runningSection
+                }
             }
             .padding(.horizontal, 16)
             .padding(.bottom, 32)
@@ -198,6 +207,62 @@ struct TodayView: View {
         .accessibilityElement(children: .combine)
     }
 
+    // MARK: - Fitness warning
+
+    /// Under the hero when the runner has stopped running, or their VO₂ max
+    /// is going down. One card at most; it opens the VO₂ max screen, which
+    /// says what to do.
+    @ViewBuilder
+    private var fitnessWarning: some View {
+        if let trainingBreak = todayVM.trainingBreak {
+            warningCard(title: trainingBreak.headline, systemImage: "figure.run",
+                        text: trainingBreak.message,
+                        footnote: "Hurt or ill? Then rest comes first: tap Unwell below.")
+        } else if !todayVM.needsFirstRun, todayVM.feeling != .unwell,
+                  todayVM.vo2Drop != nil || todayVM.vo2IsFalling {
+            warningCard(title: String(localized: "Your VO₂ max is falling"), systemImage: "arrow.down.right",
+                        text: String(localized: "Your heart and muscles are using less oxygen, so the same pace gets harder. You can turn it around."),
+                        footnote: nil)
+        }
+    }
+
+    private func warningCard(title: String, systemImage: String, text: String,
+                             footnote: LocalizedStringKey?) -> some View {
+        NavigationLink(value: TodayDestination.vo2Max) {
+            VStack(alignment: .leading, spacing: 8) {
+                HStack(alignment: .firstTextBaseline) {
+                    Label(title, systemImage: systemImage)
+                        .font(.system(.headline, design: .rounded, weight: .bold))
+                        .foregroundStyle(BrandPalette.stopText)
+                    Spacer(minLength: 4)
+                    Image(systemName: "chevron.right")
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                        .accessibilityHidden(true)
+                }
+                Text(text)
+                    .font(.system(.subheadline, design: .rounded))
+                if let drop = todayVM.vo2Drop {
+                    Text(drop.sentence)
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                }
+                if let footnote {
+                    Text(footnote)
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .multilineTextAlignment(.leading)
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+            .accessibilityElement(children: .combine)
+        }
+        .buttonStyle(.plain)
+        .padding(.top, 12)
+    }
+
     // MARK: - First run
 
     /// In the hero's place while Health holds no run: what Pace Off needs,
@@ -288,6 +353,7 @@ struct TodayView: View {
         switch todayVM.prescription?.adjustment {
         case .easedForYellow?: line += String(localized: ", run easy today")
         case .cutForRed?: line += String(localized: ", cut to an easy run")
+        case .easedAfterBreak?: line += String(localized: ", restarting easy")
         case .restForUnwell?: line += String(localized: ", rest today: you're unwell")
         case nil: break
         }
@@ -311,7 +377,7 @@ struct TodayView: View {
                 }
                 .buttonStyle(.plain)
             }
-            HStack(alignment: .top, spacing: 10) {
+            CardPair {
                 NavigationLink(value: TodayDestination.hrv) {
                     MetricCard(
                         title: "HRV",
@@ -352,7 +418,6 @@ struct TodayView: View {
                 }
                 .buttonStyle(.plain)
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -433,7 +498,7 @@ struct TodayView: View {
             detail: readiness.computedAt.formatted(date: .omitted, time: .shortened),
             showsChevron: true,
             value: readinessLabel(readiness.level),
-            note: readiness.sentence
+            note: readiness.level == .green ? todayVM.trainingBreak?.restedNote ?? readiness.sentence : readiness.sentence
         ) {
             HStack(spacing: 6) {
                 ForEach([ReadinessLevel.green, .yellow, .red], id: \.self) { level in
@@ -513,7 +578,7 @@ struct TodayView: View {
             }
             .buttonStyle(.plain)
 
-            HStack(alignment: .top, spacing: 10) {
+            CardPair {
                 NavigationLink(value: TodayDestination.vo2Max) {
                     MetricCard(
                         title: "VO₂ max",
@@ -521,6 +586,7 @@ struct TodayView: View {
                         tint: .accentColor,
                         showsChevron: true,
                         value: todayVM.currentVO2Max.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "--",
+                        note: todayVM.vo2Standing?.position.displayName,
                         layout: .compact
                     ) {
                         if todayVM.vo2Trend.count > 1 {
@@ -542,7 +608,6 @@ struct TodayView: View {
                     lastRunCard(showsChevron: false)
                 }
             }
-            .fixedSize(horizontal: false, vertical: true)
         }
     }
 
@@ -569,11 +634,11 @@ struct TodayView: View {
     /// How long ago the most recent run before today was: "Yesterday",
     /// "3 days ago".
     private var lastRunValue: String {
-        guard let run = todayVM.yesterday else { return "--" }
+        guard let last = todayVM.lastRunDate else { return "--" }
         let cal = Calendar.current
         let days = cal.dateComponents(
             [.day],
-            from: cal.startOfDay(for: run.startDate),
+            from: cal.startOfDay(for: last),
             to: cal.startOfDay(for: Date())
         ).day ?? 0
         switch days {
@@ -754,6 +819,18 @@ private extension View {
 #Preview("Today (ran today)") {
     NavigationStack { TodayView() }
         .environment(TodayViewModel.preview(todayRun: .sample, streak: 5))
+        .environment(PreviewProfileStore.populated)
+        .environment(TrainingPlanStore.shared)
+        .environment(AppNavigation())
+}
+
+#Preview("Today (three weeks off)") {
+    NavigationStack { TodayView() }
+        .environment(TodayViewModel.preview(
+            target: .sampleRestart, voiceLine: "23 days without a run. Fitness is fading. 3 km easy today.",
+            vo2Max: 34.6, streak: 0, age: 44, readiness: .sampleGreen, daysOff: 23,
+            vo2Drop: VO2MaxDrop(best: 37.4, current: 34.6, bestDate: Date(timeIntervalSinceNow: -70 * 86_400))
+        ))
         .environment(PreviewProfileStore.populated)
         .environment(TrainingPlanStore.shared)
         .environment(AppNavigation())

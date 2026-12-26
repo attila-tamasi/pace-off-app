@@ -15,19 +15,23 @@ public struct PushTargetEngine: Sendable {
         /// not enough HRV/RHR history — the target then computes exactly as
         /// it did before readiness existed.
         public let readiness: ReadinessLevel?
+        /// The last run before today, for a runner with none in `runs`.
+        public let lastRunBeforeToday: Date?
 
         public init(
             today: Date = Date(),
             runs: [RunRecord],
             vo2Max: [VO2MaxSnapshot],
             restingHeartRate: [RestingHeartRateSnapshot],
-            readiness: ReadinessLevel? = nil
+            readiness: ReadinessLevel? = nil,
+            lastRunBeforeToday: Date? = nil
         ) {
             self.today = today
             self.runs = runs
             self.vo2Max = vo2Max
             self.restingHeartRate = restingHeartRate
             self.readiness = readiness
+            self.lastRunBeforeToday = lastRunBeforeToday
         }
     }
 
@@ -89,7 +93,8 @@ public struct PushTargetEngine: Sendable {
     /// The PRD rules (`compute`) set the target; then no run may be longer
     /// than 110% of the longest of the previous 30 days (`SingleRunCap`).
     public func target(_ inputs: Inputs, hasRunBefore: Bool = false) -> RunTarget? {
-        guard hasRunBefore || Self.hasRunHistory(inputs.runs, today: inputs.today) else { return nil }
+        guard hasRunBefore || inputs.lastRunBeforeToday != nil
+                || Self.hasRunHistory(inputs.runs, today: inputs.today) else { return nil }
         return SingleRunCap.apply(to: compute(inputs),
                                   cap: SingleRunCap.capMeters(runs: inputs.runs, today: inputs.today))
     }
@@ -135,7 +140,10 @@ public struct PushTargetEngine: Sendable {
         }
 
         // 3. Skip count
-        let skipped = daysSinceLastRun(inputs.runs, today: inputs.today)
+        let skipped = inputs.runs.isEmpty
+            ? TrainingBreak.daysOff(runs: [], lastRunBeforeToday: inputs.lastRunBeforeToday, today: inputs.today)
+                ?? TrainingBreak.unknownDays
+            : daysSinceLastRun(inputs.runs, today: inputs.today)
         switch skipped {
         case 0:
             break
@@ -281,7 +289,7 @@ public struct PushTargetEngine: Sendable {
     func daysSinceLastRun(_ runs: [RunRecord], today: Date) -> Int {
         let cal = Calendar.current
         let startOfToday = cal.startOfDay(for: today)
-        guard let last = runs.max(by: { $0.startDate < $1.startDate }) else { return 999 }
+        guard let last = runs.max(by: { $0.startDate < $1.startDate }) else { return TrainingBreak.unknownDays }
         let lastDay = cal.startOfDay(for: last.startDate)
         let days = cal.dateComponents([.day], from: lastDay, to: startOfToday).day ?? 0
         return max(0, days)

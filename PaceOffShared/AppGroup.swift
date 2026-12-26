@@ -45,6 +45,9 @@ public enum AppGroup {
         public static let checkIn = "paceoff.checkIn"
         /// Kilometres or miles (`DistanceUnit`); unset follows the locale.
         public static let distanceUnit = "paceoff.distanceUnit"
+        /// Whom the VO₂ max range compares with (`ReferenceSex`), picked by
+        /// the runner when Health holds no sex.
+        public static let vo2ReferenceSex = "paceoff.vo2ReferenceSex"
         /// Set once a Health read has held a run. A runner back after more
         /// than the 90-day window gets a restart target, not the first-run
         /// card a new runner gets.

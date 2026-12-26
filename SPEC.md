@@ -12,7 +12,7 @@ Living spec. Split into **shipped today** (what exists in the codebase now) and 
 
 ### 2. Onboarding
 - Short flow: value prop → HealthKit permission → weekly cadence + goal setup
-- HealthKit read access: workouts, VO₂ max, resting HR, running dynamics, date of birth. Read only: the iPhone app records nothing, so it asks for no write access, and declares no motion use and no remote-notification or processing background mode (the background refresh needs `fetch` only; HealthKit's background delivery needs no push). The watch app, which records workouts, asks for its own access
+- HealthKit read access: workouts, VO₂ max, resting HR, running dynamics, date of birth, sex. Read only: the iPhone app records nothing, so it asks for no write access, and declares no motion use and no remote-notification or processing background mode (the background refresh needs `fetch` only; HealthKit's background delivery needs no push). The watch app, which records workouts, asks for its own access
 - Notification permission requested at the end; "Not now" moves on without asking iOS. The app works the same without it (the pushes just don't show), "Not now" leaves the Profile "Daily pushes" switch off, and turning it on asks iOS then
 
 ### Accessibility
@@ -62,7 +62,8 @@ Living spec. Split into **shipped today** (what exists in the codebase now) and 
 - `RunDetailView` — opened from History, Today's run and Last run: the route, then every figure Health recorded (start–end time, duration, pace, speed, heart rate average / max / min, energy, elevation gain and loss, steps, weather, indoor or outdoor, METs), heart rate over time, the elevation profile, per-km splits with pace, heart rate and elapsed time, and running dynamics. A figure Health didn't record is left out
 - `TrendsView` — weekly mileage + pace charts
 - Trends: VO₂ max (28 days), weekly distance (12 weeks) and pace (28 days) cards, each with a line saying what's missing when it has nothing to draw
-- `VO2MaxDetailView` — 12-month VO₂ max chart; its trend line and "what it means" copy say what today's target does with the trend
+- `VO2MaxDetailView`: whether the VO₂ max is below, in or above the average range for the runner's age and sex, a warning when it's falling (from their best month, or over 4 weeks), steps to raise it, and the 12-month chart with the average range behind it
+- **After a week without a run** (`TrainingBreak`): the voice line counts the days, Today shows a warning card with Running above Recovery, a green Readiness says "You're rested" instead of "clear to push", and from two weeks the plan's run is cut to a short easy restart. Nudges go out 7, 14, 21, 30 and 60 days after the last run, even when the app is never opened
 - `WeekDetailView` — opened from Today's Last 7 days card: the week's distance and streak, a bar per day with the plan's distance dashed across it, sessions done and distance against the plan with a button to the Plan tab, and each day with its plan workout (done, still to do, missed or rest) and its runs, which open their detail (`WeekReview` in `PaceOffShared`)
 - `HeartTrendDetailView` — HRV and resting heart rate, opened from their Today cards: the latest reading against the baseline the readiness card uses (30-day HRV, 14-day resting HR), a Week / Month / 3 Months chart with the baseline marked, the readiness thresholds, and what the number means (`HeartTrend` in `PaceOffShared`)
 

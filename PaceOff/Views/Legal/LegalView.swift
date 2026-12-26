@@ -118,7 +118,7 @@ struct LegalView: View {
             section("What stays on-device",
                     "Your profile (name, optional birthday, goal, optional personal best, optional photo), notification preferences, and a small amount of cached state used to decide which push to send next. This is stored in iOS's private app storage and the App Group container that the iPhone, Watch, and widget share.")
             section("What we read from Apple Health",
-                    "With your permission, the App reads workouts, heart rate, heart-rate variability, VO₂ max, running dynamics, and similar fitness data from HealthKit. This data is read on your device only. We do not copy it off your device.")
+                    "With your permission, the App reads workouts, heart rate, heart-rate variability, VO₂ max, running dynamics, and similar fitness data, plus your date of birth and sex, from HealthKit. This data is read on your device only. We do not copy it off your device.")
             section("Sign in with Apple",
                     "If you sign in with Apple, the App stores Apple's app-scoped identifier and (on first grant) your name locally. Nothing is sent to a server, because the App does not have one.")
             section("Notifications",
