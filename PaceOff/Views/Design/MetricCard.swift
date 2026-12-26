@@ -86,7 +86,8 @@ struct MetricCard<Accessory: View>: View {
             Label(title, systemImage: systemImage)
                 .font(.system(.subheadline, weight: .semibold))
                 .foregroundStyle(tint)
-                .lineLimit(stacksHeader ? nil : 1)
+                .lineLimit(stacksHeader ? 2 : 1)
+                .minimumScaleFactor(stacksHeader ? 0.7 : 1)
             Spacer(minLength: 4)
             if !stacksHeader { detailText }
             if showsChevron {

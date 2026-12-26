@@ -405,16 +405,19 @@ struct RunDetailView: View {
                     HStack(spacing: 8) {
                         Circle().fill(Self.zoneColor(i + 1)).frame(width: 8, height: 8)
                             .accessibilityHidden(true)
-                        Text("Zone \(i + 1)")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                        Text(i == 0 ? "under \(Int(range.upperBound.rounded())) bpm"
-                                    : "\(Int(range.lowerBound.rounded()))–\(Int(range.upperBound.rounded())) bpm")
-                            .font(.system(.footnote, design: .rounded))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text(Self.minutesText(seconds[i]))
-                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                            .monospacedDigit()
+                        zoneLayout {
+                            Text("Zone \(i + 1)")
+                                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                            Text(i == 0 ? "under \(Int(range.upperBound.rounded())) bpm"
+                                        : "\(Int(range.lowerBound.rounded()))–\(Int(range.upperBound.rounded())) bpm")
+                                .font(.system(.footnote, design: .rounded))
+                                .foregroundStyle(.secondary)
+                            if !typeSize.isAccessibilitySize { Spacer() }
+                            Text(Self.minutesText(seconds[i]))
+                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                                .monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -431,6 +434,14 @@ struct RunDetailView: View {
         }
         .padding(16)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+    }
+
+    /// A zone's name, range and time in a line, or under each other at the
+    /// accessibility sizes.
+    private var zoneLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(spacing: 8))
     }
 
     static func zoneColor(_ zone: Int) -> Color {
