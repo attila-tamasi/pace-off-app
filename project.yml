@@ -63,6 +63,9 @@ targets:
     sources:
       - path: PaceOffWatch Watch App
       - path: PaceOffShared
+      - path: PaceOff/Views/Design/ScaledFont.swift
+      # Drawn by the widget; the app shows it among its sample screens.
+      - path: PaceOffWatchWidget/ComplicationView.swift
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.paceoff.app.watchkitapp
@@ -73,6 +76,25 @@ targets:
         ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME: AccentColor
         WATCHOS_DEPLOYMENT_TARGET: "26.0"
         SDKROOT: watchos
+    dependencies:
+      - target: PaceOffWatchWidget
+
+  # ===== Watch face complications and Smart Stack widget =====
+  PaceOffWatchWidget:
+    type: app-extension
+    platform: watchOS
+    sources:
+      - path: PaceOffWatchWidget
+      - path: PaceOffShared
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.paceoff.app.watchkitapp.widget
+        INFOPLIST_FILE: PaceOffWatchWidget/Info.plist
+        CODE_SIGN_ENTITLEMENTS: PaceOffWatchWidget/PaceOffWatchWidget.entitlements
+        TARGETED_DEVICE_FAMILY: "4"
+        WATCHOS_DEPLOYMENT_TARGET: "26.0"
+        SDKROOT: watchos
+        SKIP_INSTALL: YES
 
   # ===== Lock Screen Widget =====
   PaceOffWidget:

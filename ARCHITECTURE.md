@@ -47,7 +47,7 @@ What the structure lacks today, and what fills each gap:
 | A frozen plan | `TrainingPlanReconciler` re-paces the remaining weeks; their distances never change | "Rebuild from here" in the generator (F-21) |
 | A trusted model | `AppleIntelligenceCopy.sanitize` checks length only | `NarrationCheck` (R-12) |
 | Copy in many places | `VoiceCopy`, `DailyPushPlanner` and the views each build English, kilometre-only text | One formatter (F-01), a String Catalog (F-08), `CoachTemplates` (F-19) |
-| A watch app that can't see the phone | The App Group doesn't sync between phone and watch (D-01) | WorkoutKit into Apple's Workout app (F-12) |
+| A watch app that can't see the phone | The App Group doesn't sync between phone and watch (D-01) | WorkoutKit into Apple's Workout app (F-12), and `WatchDay` through WatchConnectivity |
 
 ## Target: four rings
 
@@ -232,7 +232,7 @@ Files in the App Group container today: `training-plan.json`, `health-cache.json
 ## The run itself
 
 - **Now:** Apple's Workout app records. F-12 sends the plan's next seven days there through WorkoutKit: a custom workout with a warm-up, repeated work and recovery blocks, a cool-down, and one pace alert per step. The scheduling limit is undocumented, so the scheduler reads `maxAllowedScheduledWorkoutCount` at run time, and the watch shows seven days either side of today.
-- **Our own watch app** can't see the phone's App Group. Once F-12 is proven on a real watch, the recommendation for D-01 is to hide it.
+- **Our own watch app** stays (D-01, decided 2026-12-26). It can't see the phone's App Group, so the phone sends it the day (`WatchDay`) through WatchConnectivity; it records the run and decides nothing.
 - **Recording in Pace Off** (D-10) would reverse the PRD, which leaves the run to Apple. The case for it: 72% of Strava's users recorded with a phone in 2025, since iOS 26 a workout session runs on iPhone with a Live Activity, and plan-aware audio ("this rep is 6 seconds faster than threshold") needs a session of our own, because Workout Buddy can't be driven. The case against: GPS, battery, pause and crash recovery are a large surface, and F-12 already serves Apple Watch owners. Decide after F-12 has been used for a few weeks.
 
 ## Open questions

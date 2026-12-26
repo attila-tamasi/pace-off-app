@@ -13,8 +13,9 @@ usage:
 
 <path> is relative to the repository root and its folder must already be a
 group in the project. Targets are named as in project.yml: PaceOff,
-PaceOffWidget, PaceOffTests, "PaceOff Watch App". Files in PaceOffShared/
-belong in every target, as project.yml compiles that folder into all four.
+PaceOffWidget, PaceOffTests, "PaceOff Watch App", PaceOffWatchWidget. Files in
+PaceOffShared/ belong in every target, as project.yml compiles that folder
+into all five.
 """
 import hashlib
 import os
