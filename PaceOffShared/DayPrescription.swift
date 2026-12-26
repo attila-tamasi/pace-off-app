@@ -75,6 +75,8 @@ public struct DayPrescription: Sendable, Equatable {
     /// a run longer than that still ahead, and no red readiness, where the
     /// answer is rest.
     public internal(set) var canBeMinimum: Bool = false
+    /// Set when the heat slowed the pace band, which then is the eased one.
+    public private(set) var heat: HeatEasing? = nil
 
     /// Red readiness keeps at most this share of the plan's distance, the
     /// factor a red day already caps the daily target at.
@@ -170,6 +172,50 @@ public struct DayPrescription: Sendable, Equatable {
     public func isMet(by run: RunRecord) -> Bool {
         durationSeconds == nil ? isMet(byRunMeters: run.distanceMeters)
             : MinimumDay.isMet(bySeconds: run.durationSeconds)
+    }
+
+    // MARK: - Heat
+
+    /// The day with its pace band slowed for the heat at `feelsLikeC`, the
+    /// feels-like temperature of the run's window. Unchanged without a band
+    /// or a window, in mild weather, and once the run is done.
+    public func eased(forFeelsLikeC feelsLikeC: Double?) -> DayPrescription {
+        isDone ? withoutHeat : eased(by: feelsLikeC.flatMap { HeatEasing(feelsLikeC: $0) })
+    }
+
+    /// The day with its pace band slowed by `heat`, done or not.
+    public func eased(by heat: HeatEasing?) -> DayPrescription {
+        let plain = withoutHeat
+        guard plain.kind == .run, let heat, let fast = plain.paceMinSecPerKm, let slow = plain.paceMaxSecPerKm
+        else { return plain }
+        var day = plain.withPaces(heat.eased(fast), heat.eased(slow))
+        day.heat = heat
+        return day
+    }
+
+    /// The day as it is without weather.
+    public var withoutHeat: DayPrescription {
+        guard let heat, let fast = paceMinSecPerKm, let slow = paceMaxSecPerKm else { return self }
+        return withPaces(fast / (1 + heat.slowdown), slow / (1 + heat.slowdown))
+    }
+
+    private func withPaces(_ fast: Double, _ slow: Double) -> DayPrescription {
+        var day = DayPrescription(kind: kind, source: source, workoutKind: workoutKind, distanceMeters: distanceMeters,
+                                  paceMinSecPerKm: fast, paceMaxSecPerKm: slow,
+                                  adjustment: adjustment, planWorkout: planWorkout, strength: strength)
+        day.isDone = isDone
+        day.cappedAtMeters = cappedAtMeters
+        day.durationSeconds = durationSeconds
+        day.canBeMinimum = canBeMinimum
+        return day
+    }
+
+    /// The plan's easy band for today's warm-up and cool-down, slowed like
+    /// the rest of the run.
+    public func easyPaceBand(in plan: TrainingPlan, today: Date) -> ClosedRange<Double>? {
+        let band = Self.easyPaceBand(in: plan, today: today)
+        guard let heat, let band else { return band }
+        return heat.eased(band.lowerBound)...heat.eased(band.upperBound)
     }
 
     // MARK: - Building it

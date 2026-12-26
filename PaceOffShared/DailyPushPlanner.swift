@@ -46,8 +46,9 @@ public struct DailyPush: Codable, Equatable, Sendable {
     public let body: String
     /// The push carries the "Just 10 minutes" button (`MinimumDay`).
     public let offersMinimum: Bool
-    /// The run a morning push may place in the day by the forecast. Nil on
-    /// every other push, and on a morning without a run.
+    /// The run the push asks for: the forecast places it in the day in a
+    /// morning push, and slows its paces in the heat in every one. Nil on a
+    /// push without a run.
     public let run: RunForWeather?
 
     public init(slot: Slot, fireDate: Date, body: String, offersMinimum: Bool = false,
@@ -59,18 +60,35 @@ public struct DailyPush: Codable, Equatable, Sendable {
         self.run = run
     }
 
-    /// The text that goes out: a morning push with a run leads with when to
-    /// run, by the forecast ("Dry and 12 °C 08:00–09:00; rain from 16:00."),
-    /// and names Apple Weather, as its terms ask. Without a forecast still
-    /// fresh when the push fires, it's `body` as it stands. Kept apart from
-    /// `body`, so a newer forecast can rewrite a push already scheduled.
+    /// The text that goes out. A push with a run slows the pace band in
+    /// `body` for the heat ahead when it fires, and a morning one leads with
+    /// when to run ("Dry and 12 °C 08:00–09:00; rain from 16:00."). With
+    /// either, it names Apple Weather, as its terms ask. Without a forecast
+    /// still fresh when the push fires, it's `body` as it stands. Kept apart
+    /// from `body`, so a newer forecast can rewrite a push already scheduled.
     public func text(forecast: RunForecast?, calendar: Calendar = .current,
-                     format: WeatherFormat = .runner) -> String {
-        guard let run, let window = run.window(in: forecast, from: fireDate, calendar: calendar, format: format)
-        else { return body }
-        var weather = "\(window.reason)."
-        if window.goByEffort, run.hasPace { weather += " \(RunWindow.effortNote)" }
-        return "\(weather) \(body) (\(RunWindow.attribution))"
+                     format: WeatherFormat = .runner, units: UnitFormatter = .runner) -> String {
+        guard let run else { return body }
+        let isMorning = slot == .morning || slot == .nextMorning
+        let window = isMorning ? run.window(in: forecast, from: fireDate, calendar: calendar, format: format) : nil
+        var text = body
+        var quotesWeather = false
+        if let fast = run.paceMinSecPerKm, let slow = run.paceMaxSecPerKm,
+           let heat = run.feelsLikeC(in: forecast, from: fireDate, calendar: calendar)
+               .flatMap({ HeatEasing(feelsLikeC: $0) }),
+           let band = text.range(of: units.paceBand(minSecondsPerKm: fast, maxSecondsPerKm: slow)) {
+            text.replaceSubrange(
+                band, with: units.paceBand(minSecondsPerKm: heat.eased(fast), maxSecondsPerKm: heat.eased(slow)))
+            text += " \(heat.note(format))."
+            quotesWeather = true
+        }
+        if let window {
+            text = "\(window.reason). \(text)"
+            if window.goByEffort, run.hasPace { text += " \(RunWindow.effortNote)" }
+            if window.isDark { text += " \(RunWindow.darkNote)" }
+            quotesWeather = true
+        }
+        return quotesWeather ? "\(text) (\(RunWindow.attribution))" : text
     }
 }
 
@@ -214,8 +232,10 @@ public struct DailyPushPlanner: Sendable {
         var body = inputs.body
         if minimum {
             // The voice line says it all: no plan workout, no word of a break.
-        } else if let planRun, let run = planRun.runWorkout {
-            // The prescription alone, so a push never names two distances.
+        } else if let planRun, let run = planRun.withoutHeat.runWorkout {
+            // The prescription alone, so a push never names two distances,
+            // and its paces before the heat: `DailyPush.text` slows them for
+            // the hours each push is about.
             body = "\(Self.planLine(run, then: strength, units: inputs.units))."
             if let trainingBreak {
                 body = "\(trainingBreak.headline). \(body)"
@@ -270,23 +290,26 @@ public struct DailyPushPlanner: Sendable {
                 ))
             }
         } else if !doneToday {
+            let run = inputs.prescription.flatMap { RunForWeather($0) }
             pushes.append(DailyPush(
                 slot: .morning,
                 fireDate: time(of: .morning, in: inputs.schedule, on: inputs.now),
                 body: body,
-                run: inputs.prescription.flatMap { RunForWeather($0) }
+                run: run
             ))
             pushes.append(DailyPush(
                 slot: .afternoon,
                 fireDate: time(of: .afternoon, in: inputs.schedule, on: inputs.now),
                 body: "Reminder: \(body)",
-                offersMinimum: inputs.prescription?.canBeMinimum ?? false
+                offersMinimum: inputs.prescription?.canBeMinimum ?? false,
+                run: run
             ))
             if skippedDaysThisWeek(runs: inputs.runs, plan: inputs.plan, now: inputs.now) > 0 {
                 pushes.append(DailyPush(
                     slot: .evening,
                     fireDate: time(of: .evening, in: inputs.schedule, on: inputs.now),
-                    body: "Last call. \(body)"
+                    body: "Last call. \(body)",
+                    run: run
                 ))
             }
         }

@@ -31,6 +31,7 @@ extension RunWindow {
     static var sample: RunWindow {
         let start = Calendar.current.startOfDay(for: Date()).addingTimeInterval(8 * 3_600)
         return RunWindow(start: start, end: start.addingTimeInterval(3_600), isClear: true, goByEffort: false,
+                         feelsLikeC: 12, isDark: false,
                          reason: "Dry and 12 °C 08:00–09:00; rain from 16:00")
     }
 }

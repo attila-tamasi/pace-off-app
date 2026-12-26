@@ -45,7 +45,7 @@ final class RunForecastTests: XCTestCase {
 
     private func text(_ push: DailyPush?, _ forecast: RunForecast?) -> String? {
         // The leading zero of 08:00 is the system's to keep or drop.
-        push?.text(forecast: forecast, calendar: cal, format: format)
+        push?.text(forecast: forecast, calendar: cal, format: format, units: .metric)
             .replacingOccurrences(of: "\\b0(\\d:)", with: "$1", options: .regularExpression)
     }
 
@@ -69,10 +69,13 @@ final class RunForecastTests: XCTestCase {
         XCTAssertNotEqual(text(morning, forecast(fetched: date(day: 6, hour: 20))), morning?.body)
     }
 
-    func test_onlyMorningPushes_carryWeather() {
+    func test_onlyMorningPushes_sayWhenToRun() {
         let (day, status) = planDay(easy)
         for push in pushes(now: date(day: 7, hour: 6), prescription: day, status: status) {
-            XCTAssertEqual(push.run != nil, push.slot == .morning || push.slot == .nextMorning, push.slot.rawValue)
+            let mild = forecast(fetched: push.fireDate.addingTimeInterval(-3_600))
+            guard push.slot != .nextMorning else { continue }
+            XCTAssertNotNil(push.run, push.slot.rawValue)
+            XCTAssertEqual(text(push, mild) != push.body, push.slot == .morning, push.slot.rawValue)
         }
     }
 
@@ -82,7 +85,7 @@ final class RunForecastTests: XCTestCase {
         let withPace = text(pushes(now: date(day: 7, hour: 6), prescription: day, status: status).first, hot)
         XCTAssertEqual(withPace?.contains("Go by effort, not pace."), true)
         let noPace = DailyPush(slot: .morning, fireDate: date(day: 7, hour: 8), body: "Run 8 km.",
-                               run: RunForWeather(minutes: 48, hasPace: false))
+                               run: RunForWeather(minutes: 48))
         XCTAssertEqual(text(noPace, hot)?.contains("Go by effort"), false)
     }
 
@@ -107,14 +110,14 @@ final class RunForecastTests: XCTestCase {
 
     func test_aScheduledPush_survivesBeingKeptAsJSON() throws {
         let push = DailyPush(slot: .nextMorning, fireDate: date(day: 8, hour: 8), body: "Run.",
-                             run: RunForWeather(minutes: 48, hasPace: true))
+                             run: RunForWeather(minutes: 48, paceMinSecPerKm: 330, paceMaxSecPerKm: 350))
         XCTAssertEqual(try JSONDecoder().decode(DailyPush.self, from: JSONEncoder().encode(push)), push)
     }
 
     func test_tenMinutes_areTimedAsTen() {
         let status = PlanDayStatus(workout: easy, isCompleted: false)
         let day = DayPrescription.make(planStatus: status, readiness: nil, target: nil, easyPace: nil, minimumChosen: true)
-        XCTAssertEqual(day.flatMap { RunForWeather($0) }, RunForWeather(minutes: 10, hasPace: false))
+        XCTAssertEqual(day.flatMap { RunForWeather($0) }, RunForWeather(minutes: 10))
     }
 
     func test_theWindowIsLookedFor_fromTheMorningPush_orFromNowAfterIt() {

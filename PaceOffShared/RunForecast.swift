@@ -106,34 +106,43 @@ public struct RunWeatherCache: Codable, Sendable, Equatable {
     }
 }
 
-/// What the forecast needs to know of a run: how long it takes, and whether
-/// it has a pace to hold.
+/// What the forecast needs to know of a run: how long it takes, and the pace
+/// band to ease in the heat, as it is without weather.
 public struct RunForWeather: Codable, Sendable, Equatable {
     public let minutes: Double
-    public let hasPace: Bool
+    public let paceMinSecPerKm: Double?
+    public let paceMaxSecPerKm: Double?
 
-    public init(minutes: Double, hasPace: Bool) {
+    public init(minutes: Double, paceMinSecPerKm: Double? = nil, paceMaxSecPerKm: Double? = nil) {
         self.minutes = minutes
-        self.hasPace = hasPace
+        self.paceMinSecPerKm = paceMinSecPerKm
+        self.paceMaxSecPerKm = paceMaxSecPerKm
     }
 
+    public var hasPace: Bool { paceMinSecPerKm != nil && paceMaxSecPerKm != nil }
+
     /// Tomorrow's run before its distance is known: an hour.
-    static let unknown = RunForWeather(minutes: 60, hasPace: false)
+    static let unknown = RunForWeather(minutes: 60)
 
     /// The day's run, or nil when there's none to place: rest, strength and
     /// race days.
     public init?(_ prescription: DayPrescription) {
+        let prescription = prescription.withoutHeat
         guard prescription.kind == .run,
               let minutes = prescription.durationSeconds.map({ $0 / 60 })
                 ?? RunWindowPlanner.runMinutes(planWorkout: prescription.runWorkout,
                                                targetKm: prescription.distanceKm)
         else { return nil }
-        self.init(minutes: minutes, hasPace: prescription.durationSeconds == nil && prescription.paceMaxSecPerKm != nil)
+        let hasPace = prescription.durationSeconds == nil
+        self.init(minutes: minutes, paceMinSecPerKm: hasPace ? prescription.paceMinSecPerKm : nil,
+                  paceMaxSecPerKm: hasPace ? prescription.paceMaxSecPerKm : nil)
     }
 
     public init?(_ workout: Workout) {
         guard let minutes = RunWindowPlanner.runMinutes(planWorkout: workout, targetKm: nil) else { return nil }
-        self.init(minutes: minutes, hasPace: workout.paceMaxSecPerKm > 0)
+        let hasPace = workout.paceMinSecPerKm > 0
+        self.init(minutes: minutes, paceMinSecPerKm: hasPace ? workout.paceMinSecPerKm : nil,
+                  paceMaxSecPerKm: hasPace ? workout.paceMaxSecPerKm : nil)
     }
 
     /// When to run, from `date` on, by a forecast that's still fresh then.
@@ -142,5 +151,16 @@ public struct RunForWeather: Codable, Sendable, Equatable {
         guard let forecast, forecast.isFresh(at: date) else { return nil }
         return RunWindowPlanner.window(forecast: forecast.hours, runMinutes: minutes, from: date,
                                        calendar: calendar, format: format)
+    }
+
+    /// How warm the run will feel: the mean over its window from `date` on,
+    /// or, once no window is left in the day, over the hours a run started
+    /// at `date` takes. Nil without a fresh forecast for them.
+    public func feelsLikeC(in forecast: RunForecast?, from date: Date, calendar: Calendar = .current) -> Double? {
+        if let window = window(in: forecast, from: date, calendar: calendar) { return window.feelsLikeC }
+        guard let forecast, forecast.isFresh(at: date) else { return nil }
+        let end = date.addingTimeInterval(minutes * 60)
+        let hours = forecast.hours.filter { $0.date < end && $0.date.addingTimeInterval(3_600) > date }
+        return hours.isEmpty ? nil : hours.reduce(0) { $0 + $1.feelsLikeC } / Double(hours.count)
     }
 }

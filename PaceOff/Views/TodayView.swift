@@ -62,6 +62,9 @@ struct TodayView: View {
         .onReceive(NotificationCenter.default.publisher(for: .paceOffUnitsChanged)) { _ in
             Task { await todayVM.refresh() }
         }
+        .onChange(of: RunWeatherService.shared.forecast) {
+            Task { await todayVM.forecastChanged() }
+        }
         .navigationTitle("Today")
         .toolbar {
             ToolbarItem(placement: .topBarTrailing) {
@@ -213,17 +216,29 @@ struct TodayView: View {
     // MARK: - When to run
 
     /// Under the hero, with the weather advice on: the hours to run in, as
-    /// the morning push said them, and Apple Weather's own link.
+    /// the morning push said them, the paces eased for the heat, which stay
+    /// once no window is left, and Apple Weather's own link.
     @ViewBuilder
     private var windowCard: some View {
-        if let window = todayVM.runWindow {
+        let window = todayVM.runWindow
+        let easedRun = todayVM.prescription.flatMap { $0.heat == nil || $0.isDone ? nil : $0 }
+        if window != nil || easedRun != nil {
             VStack(alignment: .leading, spacing: 8) {
                 VStack(alignment: .leading, spacing: 4) {
-                    Label("When to run", systemImage: "cloud.sun")
-                        .font(.system(.headline, design: .rounded))
-                    Text("\(window.reason).")
-                        .font(.system(.subheadline, design: .rounded))
-                    if window.goByEffort, todayVM.prescription?.paceMaxSecPerKm != nil {
+                    if let window {
+                        Label("When to run", systemImage: "cloud.sun")
+                            .font(.system(.headline, design: .rounded))
+                        Text("\(window.reason).")
+                            .font(.system(.subheadline, design: .rounded))
+                    } else {
+                        Label("Running in the heat", systemImage: "thermometer.sun")
+                            .font(.system(.headline, design: .rounded))
+                    }
+                    if let easedRun, let heat = easedRun.heat, let run = easedRun.runWorkout {
+                        Text("\(heat.note()): \(run.formattedPaceRange(in: units)).")
+                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    }
+                    if window?.goByEffort == true, todayVM.prescription?.paceMaxSecPerKm != nil {
                         Text(RunWindow.effortNote)
                             .font(.system(.subheadline, design: .rounded, weight: .semibold))
                     }
