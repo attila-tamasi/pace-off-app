@@ -237,7 +237,7 @@ private struct WelcomeStep: View {
             Divider().padding(.leading, 44)
             highlightRow(icon: "lock.shield.fill",
                          title: "Stays on your device",
-                         detail: "No account needed, no analytics, no cloud. Data never leaves your device.")
+                         detail: "No account needed, no analytics, no cloud. Your health data never leaves your device.")
         }
         .padding(18)
         .background(

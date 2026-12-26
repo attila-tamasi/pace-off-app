@@ -38,6 +38,7 @@ struct TodayView: View {
                     firstRunCard
                 } else {
                     heroCard
+                    windowCard
                     minimumCard
                 }
 
@@ -207,6 +208,35 @@ struct TodayView: View {
         }
         .heroSurface(trackSize: 150)
         .accessibilityElement(children: .combine)
+    }
+
+    // MARK: - When to run
+
+    /// Under the hero, with the weather advice on: the hours to run in, as
+    /// the morning push said them, and Apple Weather's own link.
+    @ViewBuilder
+    private var windowCard: some View {
+        if let window = todayVM.runWindow {
+            VStack(alignment: .leading, spacing: 8) {
+                VStack(alignment: .leading, spacing: 4) {
+                    Label("When to run", systemImage: "cloud.sun")
+                        .font(.system(.headline, design: .rounded))
+                    Text("\(window.reason).")
+                        .font(.system(.subheadline, design: .rounded))
+                    if window.goByEffort, todayVM.prescription?.paceMaxSecPerKm != nil {
+                        Text(RunWindow.effortNote)
+                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    }
+                }
+                .accessibilityElement(children: .combine)
+                WeatherSourcesLink()
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .padding(16)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+            .padding(.top, 12)
+        }
     }
 
     // MARK: - Ten-minute minimum
@@ -888,6 +918,14 @@ private extension View {
 #Preview("Today (ran today)") {
     NavigationStack { TodayView() }
         .environment(TodayViewModel.preview(todayRun: .sample, streak: 5))
+        .environment(PreviewProfileStore.populated)
+        .environment(TrainingPlanStore.shared)
+        .environment(AppNavigation())
+}
+
+#Preview("Today (when to run)") {
+    NavigationStack { TodayView() }
+        .environment(TodayViewModel.preview(window: .sample))
         .environment(PreviewProfileStore.populated)
         .environment(TrainingPlanStore.shared)
         .environment(AppNavigation())
