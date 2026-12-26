@@ -1,0 +1,49 @@
+name: Temporary shots
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: iPhone
+        run: |
+          set -o pipefail
+          xcodebuild build -project PaceOff.xcodeproj -scheme PaceOff -destination 'generic/platform=iOS Simulator' -derivedDataPath build/ios CODE_SIGNING_ALLOWED=NO | grep -E 'error|BUILD' | tail -40
+          APP=$(find build/ios/Build/Products -maxdepth 2 -name 'PaceOff.app' | head -1)
+          ID=$(xcrun simctl list devices available | grep -E '^\s+iPhone' | grep -vE 'SE|Duo' | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl boot "$ID" || true
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$APP"
+          shoot() {
+            sleep 6
+            xcrun simctl io "$ID" screenshot s.png
+            sips -Z 1300 -s format jpeg -s formatOptions 70 s.png --out s.jpg >/dev/null
+            echo "=====BEGIN $1"; base64 -i s.jpg | fold -w 180; echo "=====END $1"
+          }
+          for S in offer three done; do
+            xcrun simctl launch --terminate-running-process "$ID" com.paceoff.app -shot $S
+            shoot $S
+          done
+          xcrun simctl launch --terminate-running-process "$ID" com.paceoff.app -shot offer -big YES; shoot offer-big
+          xcrun simctl ui "$ID" appearance dark
+          xcrun simctl launch --terminate-running-process "$ID" com.paceoff.app -shot offer; shoot offer-dark
+      - name: Watch
+        run: |
+          set -o pipefail
+          xcodebuild build -project PaceOff.xcodeproj -scheme "PaceOff Watch App" -destination 'generic/platform=watchOS Simulator' -derivedDataPath build/watch CODE_SIGNING_ALLOWED=NO | grep -E 'error|BUILD' | tail -40
+          APP=$(find build/watch/Build/Products -maxdepth 2 -name 'PaceOff Watch App.app' | head -1)
+          ID=$(xcrun simctl list devices available | grep -E 'Apple Watch' | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
+          xcrun simctl boot "$ID" || true
+          xcrun simctl bootstatus "$ID" -b
+          xcrun simctl install "$ID" "$APP"
+          for S in minimum timed; do
+            xcrun simctl launch --terminate-running-process "$ID" com.paceoff.app.watchkitapp -sampleScreen $S
+            sleep 6
+            xcrun simctl io "$ID" screenshot s.png
+            sips -s format jpeg -s formatOptions 70 s.png --out s.jpg >/dev/null
+            echo "=====BEGIN w-$S"; base64 -i s.jpg | fold -w 180; echo "=====END w-$S"
+          done
