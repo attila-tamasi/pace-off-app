@@ -1,5 +1,6 @@
 // LegalLinksFooter.swift
-// Small reusable row of tappable legal links: "Terms · Privacy · EULA".
+// Small reusable row of tappable legal links: "Terms · Privacy · EULA",
+// one under the other when large text doesn't fit in a row.
 // Used at the bottom of AuthGateView and on the Profile tab's legal card.
 
 import SwiftUI
@@ -18,12 +19,19 @@ struct LegalLinksFooter: View {
     @State private var presented: LegalDocument?
 
     var body: some View {
-        HStack(spacing: 8) {
-            link(.terms)
-            dot
-            link(.privacy)
-            dot
-            link(.eula)
+        ViewThatFits(in: .horizontal) {
+            HStack(spacing: 8) {
+                link(.terms)
+                dot
+                link(.privacy)
+                dot
+                link(.eula)
+            }
+            VStack(spacing: 0) {
+                link(.terms)
+                link(.privacy)
+                link(.eula)
+            }
         }
         .font(.system(.footnote, design: .rounded, weight: .medium))
         .sheet(item: $presented) { doc in
@@ -36,7 +44,7 @@ struct LegalLinksFooter: View {
             Text(doc.shortLabel)
                 .foregroundStyle(textColor)
                 .underline(false)
-                .padding(.vertical, 8)
+                .frame(minHeight: 44)
                 .contentShape(Rectangle())
         }
         .buttonStyle(.plain)

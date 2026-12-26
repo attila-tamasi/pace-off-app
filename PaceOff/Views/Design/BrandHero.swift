@@ -19,6 +19,7 @@ struct BrandHero<Footer: View>: View {
     @State private var footerOpacity: Double = 0
     @State private var footerOffset: CGFloat = 24
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     init(
         headline: LocalizedStringKey,
@@ -31,47 +32,75 @@ struct BrandHero<Footer: View>: View {
     }
 
     var body: some View {
-        ZStack {
-            BrandBackdrop()
-
-            VStack(spacing: 0) {
-                VStack(spacing: 20) {
-                    BrandMark(size: 104)
-                        .shadow(color: BrandPalette.navy.opacity(0.45), radius: 18, y: 10)
-
-                    Text("Pace Off")
-                        .scaledFont(size: 40, weight: .heavy, design: .rounded)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                        .foregroundStyle(.white)
-                        .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 2)
-
-                    VStack(spacing: 8) {
-                        Text(headline)
-                            .font(.system(.title2, design: .rounded, weight: .bold))
-                            .foregroundStyle(.white)
-                            .multilineTextAlignment(.center)
-                        Text(subtitle).brandSubtitle()
-                    }
-                    .padding(.horizontal, 28)
-                    .opacity(sloganOpacity)
-                    .offset(y: sloganOffset)
-                }
-                // Same top offset as the splash, so the mark doesn't move
-                // when the splash hands over.
-                .padding(.top, 64)
-
-                Spacer(minLength: 16)
-
-                footer()
-                    .frame(maxWidth: 480)
-                    .opacity(footerOpacity)
-                    .offset(y: footerOffset)
-                    .padding(.horizontal, 24)
-                    .padding(.bottom, 32)
+        GeometryReader { geo in
+            ScrollView {
+                content
+                    .frame(maxWidth: .infinity, minHeight: geo.size.height)
+            }
+            .scrollBounceBehavior(.basedOnSize)
+            .scrollIndicators(.hidden)
+        }
+        .background {
+            ZStack {
+                BrandBackdrop()
+                shade.opacity(footerOpacity)
             }
         }
         .onAppear { runEntryAnimations() }
+    }
+
+    /// Darkens the track where white text crosses it: under the footer, or
+    /// under everything once large text scrolls over the whole screen.
+    private var shade: some View {
+        LinearGradient(
+            stops: typeSize.isAccessibilitySize
+                ? [.init(color: BrandPalette.navy.opacity(0.75), location: 0),
+                   .init(color: BrandPalette.navy.opacity(0.75), location: 1)]
+                : [.init(color: BrandPalette.navy.opacity(0), location: 0.5),
+                   .init(color: BrandPalette.navy.opacity(0.8), location: 0.8),
+                   .init(color: BrandPalette.navy.opacity(0.9), location: 1)],
+            startPoint: .top, endPoint: .bottom
+        )
+        .ignoresSafeArea()
+    }
+
+    private var content: some View {
+        VStack(spacing: 0) {
+            VStack(spacing: 20) {
+                BrandMark(size: 104)
+                    .shadow(color: BrandPalette.navy.opacity(0.45), radius: 18, y: 10)
+
+                Text("Pace Off")
+                    .scaledFont(size: 40, weight: .heavy, design: .rounded)
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.5)
+                    .foregroundStyle(.white)
+                    .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 2)
+
+                VStack(spacing: 8) {
+                    Text(headline)
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                        .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
+                    Text(subtitle).brandSubtitle()
+                }
+                .padding(.horizontal, 28)
+                .opacity(sloganOpacity)
+                .offset(y: sloganOffset)
+            }
+            // Same top offset as the splash, so the mark doesn't move
+            // when the splash hands over.
+            .padding(.top, 64)
+
+            Spacer(minLength: 16)
+
+            footer()
+                .frame(maxWidth: 480)
+                .opacity(footerOpacity)
+                .offset(y: footerOffset)
+                .padding(.horizontal, 24)
+                .padding(.bottom, 32)
+        }
     }
 
     private func runEntryAnimations() {

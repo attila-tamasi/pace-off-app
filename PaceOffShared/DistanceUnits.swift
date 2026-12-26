@@ -113,6 +113,17 @@ public struct UnitFormatter: Sendable {
         return "\(format(perHour, decimals: 1)) \(unit == .miles ? "mph" : "km/h")"
     }
 
+    /// "m" beside kilometres, "ft" beside miles.
+    public var elevationSymbol: String { unit == .miles ? "ft" : "m" }
+
+    /// Metres of height in metres or feet.
+    public func elevationValue(_ meters: Double) -> Double { unit == .miles ? meters / 0.3048 : meters }
+
+    /// "124 m", "407 ft": a height, a climb or a descent.
+    public func elevation(_ meters: Double) -> String {
+        "\(Int(elevationValue(meters).rounded())) \(elevationSymbol)"
+    }
+
     /// A whole number of units for a distance, rounded up but never above
     /// `capMeters` (the daily target's rule, in either unit), and at least 1.
     public func wholeUnits(_ meters: Double, capMeters: Double?) -> Int {

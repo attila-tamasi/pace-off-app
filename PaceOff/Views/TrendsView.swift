@@ -37,7 +37,7 @@ struct TrendsView: View {
                         if recentVO2.isEmpty {
                             emptyChart(loaded ? "No VO₂ max readings in the last 28 days. Apple Watch records one on outdoor runs and walks." : "Loading…")
                         } else {
-                            vo2MaxChart.frame(height: 150).padding(.top, 6)
+                            chart(vo2MaxChart)
                         }
                     }
                 }
@@ -54,7 +54,7 @@ struct TrendsView: View {
                     if weeklyDistances.isEmpty {
                         emptyChart(loaded ? "No runs in the last 12 weeks. Runs saved to Apple Health show up here." : "Loading…")
                     } else {
-                        weeklyDistanceChart.frame(height: 150).padding(.top, 6)
+                        chart(weeklyDistanceChart)
                     }
                 }
                 MetricCard(
@@ -69,7 +69,7 @@ struct TrendsView: View {
                     if recentPacedRuns.isEmpty {
                         emptyChart(loaded ? "No runs with a pace in the last 28 days." : "Loading…")
                     } else {
-                        paceChart.frame(height: 150).padding(.top, 6)
+                        chart(paceChart)
                     }
                 }
             }
@@ -79,6 +79,15 @@ struct TrendsView: View {
         .navigationTitle("Trends")
         .task { await load() }
         .refreshable { await load() }
+    }
+
+    /// The axis labels stop growing where they'd run into each other; the
+    /// card's own figure above grows on.
+    private func chart(_ content: some View) -> some View {
+        content
+            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+            .frame(height: 150)
+            .padding(.top, 6)
     }
 
     /// What a card shows in place of its chart when there's nothing to draw.
@@ -107,8 +116,11 @@ struct TrendsView: View {
     }
 
     private var vo2MaxChart: some View {
-        Chart(recentVO2) { snap in
-            AreaMark(x: .value("Date", snap.date), y: .value("VO₂ max", snap.value))
+        let domain = vo2MaxDomain
+        return Chart(recentVO2) { snap in
+            AreaMark(x: .value("Date", snap.date),
+                     yStart: .value("Base", domain.lowerBound),
+                     yEnd: .value("VO₂ max", snap.value))
                 .foregroundStyle(LinearGradient(colors: [Color.accentColor.opacity(0.25), .clear],
                                                 startPoint: .top, endPoint: .bottom))
                 .interpolationMethod(.catmullRom)
@@ -117,8 +129,17 @@ struct TrendsView: View {
                 .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                 .interpolationMethod(.catmullRom)
         }
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: domain)
         .chartYAxis { AxisMarks(position: .trailing) }
+    }
+
+    /// The readings with a unit of room on each side, so a change of one
+    /// or two shows and the shading ends at the bottom of the chart.
+    private var vo2MaxDomain: ClosedRange<Double> {
+        let values = recentVO2.map(\.value)
+        let low = (values.min() ?? 0) - 1
+        let high = (values.max() ?? 0) + 1
+        return low.rounded(.down)...high.rounded(.up)
     }
 
     // MARK: - Weekly distance

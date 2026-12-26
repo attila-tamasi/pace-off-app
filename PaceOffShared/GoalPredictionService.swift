@@ -412,11 +412,9 @@ public extension GoalPrediction {
     /// "1:42:18" / "47:12" / "23:40".
     var formattedProjectedTime: String { Self.formatHMS(projectedTimeSeconds) }
 
-    /// "4:53/km".
-    var formattedProjectedPace: String {
-        let m = Int(projectedPaceSecPerKm) / 60
-        let s = Int(projectedPaceSecPerKm) % 60
-        return String(format: "%d:%02d/km", m, s)
+    /// "4:53/km", "7:51/mi".
+    func formattedProjectedPace(in units: UnitFormatter) -> String {
+        units.pace(secondsPerKm: projectedPaceSecPerKm)
     }
 
     /// "1:38:55 (open equivalent)" — only when age was provided.

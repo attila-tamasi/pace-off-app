@@ -384,6 +384,7 @@
 		3B9521E145A64A156C94172F /* CoachNarrator.swift in Sources */ = {isa = PBXBuildFile; fileRef = F52C0D3006FA34F400C280C0 /* CoachNarrator.swift */; };
 		EA39ED8580934547D60EE03E /* CoachNoteCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = B9E429DEC0E9DE17F782B14B /* CoachNoteCard.swift */; };
 		9175237925A1DEB38BF25F29 /* DayReasonsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF92CAAE788CC70343A4264E /* DayReasonsView.swift */; };
+		2B88E4E96B6D9DA3B55CB09D /* ChipRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1419C576D51BD647CC3693C /* ChipRow.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -638,6 +639,7 @@
 		F52C0D3006FA34F400C280C0 /* CoachNarrator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachNarrator.swift; sourceTree = "<group>"; };
 		B9E429DEC0E9DE17F782B14B /* CoachNoteCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CoachNoteCard.swift; sourceTree = "<group>"; };
 		AF92CAAE788CC70343A4264E /* DayReasonsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayReasonsView.swift; sourceTree = "<group>"; };
+		B1419C576D51BD647CC3693C /* ChipRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChipRow.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -948,6 +950,7 @@
 		ABA65778295BD1DDD6652D74 /* Design */ = {
 			isa = PBXGroup;
 			children = (
+				B1419C576D51BD647CC3693C /* ChipRow.swift */,
 				B9E429DEC0E9DE17F782B14B /* CoachNoteCard.swift */,
 				4AD32F50D5C60D728F766E92 /* WeatherSourcesLink.swift */,
 				60E78D9C65417BE174B20A12 /* ReadableColumn.swift */,
@@ -1437,6 +1440,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2B88E4E96B6D9DA3B55CB09D /* ChipRow.swift in Sources */,
 				9175237925A1DEB38BF25F29 /* DayReasonsView.swift in Sources */,
 				EA39ED8580934547D60EE03E /* CoachNoteCard.swift in Sources */,
 				3B9521E145A64A156C94172F /* CoachNarrator.swift in Sources */,

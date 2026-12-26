@@ -5,6 +5,7 @@ import SwiftUI
 
 struct HistoryView: View {
 
+    @Environment(\.openURL) private var openURL
     @State private var runs: [RunRecord] = []
     @State private var isLoading = false
     /// How each run went against its day, where the ledger knows the day.
@@ -15,11 +16,16 @@ struct HistoryView: View {
             if isLoading && runs.isEmpty {
                 ProgressView().frame(maxWidth: .infinity, alignment: .center)
             } else if runs.isEmpty {
-                ContentUnavailableView(
-                    "No runs yet",
-                    systemImage: "figure.run",
-                    description: Text("Once you log a run, it'll appear here from Apple Health.")
-                )
+                ContentUnavailableView {
+                    Label("No runs yet", systemImage: "figure.run")
+                } description: {
+                    Text("Once you log a run, it'll appear here from Apple Health. If you already have, check that Pace Off may read your workouts there.")
+                } actions: {
+                    Button("Open Health") {
+                        if let url = URL(string: "x-apple-health://") { openURL(url) }
+                    }
+                    .buttonStyle(.borderedProminent)
+                }
             } else {
                 ForEach(grouped(), id: \.month) { group in
                     Section(header: Text(group.month)) {

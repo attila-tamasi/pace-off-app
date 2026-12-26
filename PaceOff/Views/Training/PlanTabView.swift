@@ -2,7 +2,8 @@
 // The Plan tab. With an active plan: today's workout on the brand hero,
 // this week's days with today marked, and the whole plan one tap away. A
 // plan built for a far-off race that hasn't started yet says when it
-// starts and previews its first week instead.
+// starts and previews its first week instead; one past its last day leads
+// to the next.
 // Without one: the plan picker, which flips this tab to the active plan
 // as soon as a plan is selected.
 
@@ -18,6 +19,8 @@ struct PlanTabView: View {
         if let plan = planStore.activePlan {
             if plan.isRunWalkFinished {
                 RunWalkFinishedView(plan: plan)
+            } else if plan.hasEnded() {
+                PlanEndedView(plan: plan)
             } else {
                 ActivePlanView(plan: plan)
             }
@@ -33,6 +36,7 @@ private struct ActivePlanView: View {
 
     @Environment(TrainingPlanStore.self) private var planStore
     @Environment(TodayViewModel.self) private var todayVM
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     @State private var settingsPresented = false
     @State private var changingWeek = false
@@ -235,9 +239,7 @@ private struct ActivePlanView: View {
             return String(localized: "Week 1 of \(plan.weekCount) begins on \(plan.firstDayText(long: true, today: now)), so the plan ends on race day. Until then, Today's target keeps you running.")
         }
         guard let workout else {
-            return weekIndex == nil
-                ? String(localized: "This plan isn't running this week.")
-                : String(localized: "Nothing planned today.")
+            return String(localized: "Nothing planned today.")
         }
         if workout.kind == .rest {
             return strength.map { String(localized: "\($0.summary). No run today.") } ?? String(localized: "Recovery is part of the plan.")
@@ -266,11 +268,17 @@ private struct ActivePlanView: View {
         let isToday = marksToday && day.weekday == today
         let isRest = day.workout.kind == .rest && day.strength == nil
 
-        return HStack(spacing: 12) {
+        let stacks = typeSize.isAccessibilitySize
+        let layout = stacks
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(spacing: 12))
+
+        return layout {
             Text(day.weekday.shortName)
                 .font(.system(.footnote, design: .rounded, weight: .bold))
                 .foregroundStyle(isToday ? Color.white : Color.secondary)
-                .frame(width: 40, height: 28)
+                .padding(.horizontal, stacks && isToday ? 12 : 0)
+                .frame(width: stacks ? nil : 40, height: stacks ? nil : 28)
                 .background {
                     if isToday {
                         Capsule().fill(BrandPalette.blue)
@@ -294,7 +302,7 @@ private struct ActivePlanView: View {
                 }
             }
 
-            Spacer(minLength: 0)
+            .frame(maxWidth: .infinity, alignment: .leading)
 
             if day.workout.kind.isKeySession {
                 Circle()
@@ -390,7 +398,80 @@ private struct ActivePlanView: View {
     }
 }
 
-// MARK: - A run and walk plan done
+// MARK: - A plan done
+
+/// The closing card: what's finished, and the button to what comes next.
+private struct PlanDoneHero<Destination: View>: View {
+
+    let title: LocalizedStringKey
+    let detail: LocalizedStringKey
+    let action: LocalizedStringKey
+    @ViewBuilder let destination: () -> Destination
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text("PLAN DONE")
+                .font(.system(.caption, design: .rounded, weight: .semibold))
+                .kerning(1.1)
+                .foregroundStyle(.white.opacity(0.85))
+            Text(title)
+                .font(.system(.title, design: .rounded, weight: .heavy))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            Text(detail)
+                .font(.system(.body, design: .rounded, weight: .medium))
+                .foregroundStyle(.white)
+                .fixedSize(horizontal: false, vertical: true)
+            NavigationLink(destination: destination) {
+                Text(action)
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                    .foregroundStyle(BrandPalette.deepBlue)
+            }
+            .buttonStyle(.borderedProminent)
+            .tint(.white)
+            .controlSize(.large)
+            .padding(.top, 6)
+        }
+        .padding(20)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(BrandPalette.cardGradient)
+        .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
+    }
+}
+
+/// In the active plan's place once its last day has passed: the way to
+/// the next one, and the finished plan to look back on.
+private struct PlanEndedView: View {
+
+    let plan: TrainingPlan
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                PlanDoneHero(
+                    title: "\(plan.displayName)",
+                    detail: "Its \(plan.weekCount) weeks ended on \(plan.lastDay.formatted(.dateTime.day().month(.wide))). The next plan builds on your recent runs. Until you pick one, Today's target keeps you running.",
+                    action: "Choose your next plan"
+                ) {
+                    TrainingPlanPickerView()
+                }
+
+                NavigationLink {
+                    TrainingPlanDetailView(plan: plan, showsSelectButton: false)
+                } label: {
+                    Text("Look back at this plan")
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 32)
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Plan")
+    }
+}
 
 /// In the active plan's place once its last week is done: the 5K plan,
 /// built from the runs that got the runner here.
@@ -404,35 +485,13 @@ private struct RunWalkFinishedView: View {
     var body: some View {
         ScrollView {
             VStack(alignment: .leading, spacing: 12) {
-                VStack(alignment: .leading, spacing: 8) {
-                    Text("PLAN DONE")
-                        .font(.system(.caption, design: .rounded, weight: .semibold))
-                        .kerning(1.1)
-                        .foregroundStyle(.white.opacity(0.85))
-                    Text("30 minutes, no walk breaks")
-                        .font(.system(.title, design: .rounded, weight: .heavy))
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    Text("You did every week. Next is 5 km: three runs a week, starting from the runs you just did.")
-                        .font(.system(.body, design: .rounded, weight: .medium))
-                        .foregroundStyle(.white)
-                        .fixedSize(horizontal: false, vertical: true)
-                    NavigationLink {
-                        TrainingPlanDetailView(plan: fiveK)
-                    } label: {
-                        Text("See the 5K plan")
-                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                            .foregroundStyle(BrandPalette.deepBlue)
-                    }
-                    .buttonStyle(.borderedProminent)
-                    .tint(.white)
-                    .controlSize(.large)
-                    .padding(.top, 6)
+                PlanDoneHero(
+                    title: "30 minutes, no walk breaks",
+                    detail: "You did every week. Next is 5 km: three runs a week, starting from the runs you just did.",
+                    action: "See the 5K plan"
+                ) {
+                    TrainingPlanDetailView(plan: fiveK)
                 }
-                .padding(20)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .background(BrandPalette.cardGradient)
-                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
 
                 NavigationLink {
                     TrainingPlanPickerView()
@@ -482,6 +541,18 @@ private struct RunWalkFinishedView: View {
             )
         )
     )
+    return NavigationStack { PlanTabView() }
+        .environment(store)
+        .environment(PreviewProfileStore.populated)
+        .environment(HealthKitService.shared)
+        .environment(TodayViewModel.preview())
+}
+
+#Preview("Plan tab — ended") {
+    let store = TrainingPlanStore.shared
+    store.setActive(TrainingPlanGenerator().generate(TrainingPlanInputs(
+        goal: .tenK, tier: .medium, vo2Max: 49.2, today: Date().addingTimeInterval(-26 * 7 * 86_400)
+    )))
     return NavigationStack { PlanTabView() }
         .environment(store)
         .environment(PreviewProfileStore.populated)

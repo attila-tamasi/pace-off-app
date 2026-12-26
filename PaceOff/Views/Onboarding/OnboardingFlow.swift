@@ -20,8 +20,10 @@ import PhotosUI
 // MARK: - Steps
 
 /// The nine steps, in order. `rawValue` doubles as the ordering index.
+/// Health comes before the birthday, which is only asked when Health
+/// doesn't have it.
 public enum OnboardingStep: Int, CaseIterable {
-    case welcome, name, birthday, goal, raceDay, personalBest, health, notifications, done
+    case welcome, name, health, birthday, goal, raceDay, personalBest, notifications, done
 
     /// 0..1 — how far through we are. Welcome shows nearly-empty progress
     /// (0.05 rather than 0) so the bar isn't invisible on the first screen.
@@ -101,15 +103,15 @@ struct OnboardingFlow: View {
         case .welcome:      WelcomeStep(onNext: advance)
         case .name:         NameStep(draft: $draft, draftPhoto: $draftPhoto, photoItem: $photoItem,
                                      onNext: advance, onBack: back)
-        case .birthday:     BirthdayStep(draft: $draft, onNext: advance, onBack: back, onSkip: skip)
-        case .goal:         GoalStep(draft: $draft, onNext: advance, onBack: back)
-        case .raceDay:      RaceDayStep(draft: $draft, onNext: advance, onBack: back, onSkip: skip)
-        case .personalBest: PersonalBestStep(draft: $draft, onNext: advance, onBack: back, onSkip: skip)
         case .health:       HealthPermissionStep(
                                 isRequesting: $isRequestingPermission,
                                 onAllow: { await requestHealth(); advance() },
                                 onBack: back
                             )
+        case .birthday:     BirthdayStep(draft: $draft, onNext: advance, onBack: back, onSkip: skip)
+        case .goal:         GoalStep(draft: $draft, onNext: advance, onBack: back)
+        case .raceDay:      RaceDayStep(draft: $draft, onNext: advance, onBack: back, onSkip: skip)
+        case .personalBest: PersonalBestStep(draft: $draft, onNext: advance, onBack: back, onSkip: skip)
         case .notifications: NotificationsStep(
                                 isRequesting: $isRequestingPermission,
                                 onAllow: {
@@ -135,14 +137,18 @@ struct OnboardingFlow: View {
     // MARK: - Navigation
 
     private func advance() {
-        guard let next = step.next else { return }
+        guard var next = step.next else { return }
+        if next == .birthday, healthKnowsAge { next = next.next ?? next }
         step = next
     }
 
     private func back() {
-        guard step.canGoBack, let prev = step.previous else { return }
+        guard step.canGoBack, var prev = step.previous else { return }
+        if prev == .birthday, healthKnowsAge { prev = prev.previous ?? prev }
         step = prev
     }
+
+    private var healthKnowsAge: Bool { health.userAge() != nil }
 
     /// "Skip for now" — clears the optional field this step edits, then
     /// advances. Guarantees skipped steps never carry a stale draft value.
@@ -301,7 +307,8 @@ private struct NameStep: View {
             primaryTitle: "Continue",
             primaryEnabled: !draft.displayName.trimmingCharacters(in: .whitespaces).isEmpty,
             onPrimary: onNext,
-            onBack: onBack
+            onBack: onBack,
+            focusedField: nameFocused ? "name" : nil
         ) {
             VStack(spacing: 24) {
                 ProfilePhotoPicker(image: draftPhoto, photoItem: $photoItem)
@@ -319,6 +326,7 @@ private struct NameStep: View {
                     .focused($nameFocused)
                     .submitLabel(.next)
                     .onSubmit(onNext)
+                    .id("name")
             }
             .frame(maxWidth: .infinity)
         }
@@ -330,126 +338,7 @@ private struct NameStep: View {
     }
 }
 
-// MARK: - Step 2: Birthday (optional)
-
-private struct BirthdayStep: View {
-    @Binding var draft: UserProfile
-    let onNext: () -> Void
-    let onBack: () -> Void
-    let onSkip: () -> Void
-
-    var body: some View {
-        OnboardingStepScaffold(
-            progress: OnboardingStep.birthday.progress,
-            title: "When were you born?",
-            subtitle: "Age lets us age-grade your race projections. We only use it locally.",
-            primaryTitle: "Continue",
-            primaryEnabled: draft.birthday != nil,
-            onPrimary: onNext,
-            secondaryTitle: "Skip for now",
-            onSecondary: onSkip,
-            onBack: onBack
-        ) {
-            VStack(spacing: 16) {
-                BirthdayPicker(birthday: $draft.birthday)
-                    .padding(16)
-                    .background(
-                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                            .fill(Color(.secondarySystemGroupedBackground))
-                            .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
-                    )
-            }
-        }
-    }
-}
-
-// MARK: - Step 3: Goal
-
-private struct GoalStep: View {
-    @Binding var draft: UserProfile
-    let onNext: () -> Void
-    let onBack: () -> Void
-
-    var body: some View {
-        OnboardingStepScaffold(
-            progress: OnboardingStep.goal.progress,
-            title: "What are you training for?",
-            subtitle: "Your plan and pace targets are built around this. Change it anytime.",
-            primaryTitle: "Continue",
-            primaryEnabled: true,
-            onPrimary: onNext,
-            onBack: onBack
-        ) {
-            GoalGridPicker(selection: $draft.goal)
-        }
-    }
-}
-
-// MARK: - Step 4: Race day (optional)
-
-private struct RaceDayStep: View {
-    @Binding var draft: UserProfile
-    let onNext: () -> Void
-    let onBack: () -> Void
-    let onSkip: () -> Void
-
-    var body: some View {
-        OnboardingStepScaffold(
-            progress: OnboardingStep.raceDay.progress,
-            title: "Do you have a race date?",
-            subtitle: "If yes, we shorten the plan to fit and taper into it. Skip if you're training open-ended.",
-            primaryTitle: draft.goalDate == nil ? "Not yet" : "Continue",
-            onPrimary: onNext,
-            secondaryTitle: draft.goalDate == nil ? nil : "Skip for now",
-            onSecondary: draft.goalDate == nil ? nil : onSkip,
-            onBack: onBack
-        ) {
-            VStack(spacing: 16) {
-                GoalDatePicker(goalDate: $draft.goalDate)
-                    .padding(16)
-                    .background(
-                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                            .fill(Color(.secondarySystemGroupedBackground))
-                            .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
-                    )
-            }
-        }
-    }
-}
-
-// MARK: - Step 5: Personal Best (optional)
-
-private struct PersonalBestStep: View {
-    @Binding var draft: UserProfile
-    let onNext: () -> Void
-    let onBack: () -> Void
-    let onSkip: () -> Void
-
-    var body: some View {
-        OnboardingStepScaffold(
-            progress: OnboardingStep.personalBest.progress,
-            title: "What's your best race time?",
-            subtitle: "We use it to anchor your pace zones. Any distance works: a 10K time sets marathon paces too. Never raced? Skip and we'll estimate from Apple Health.",
-            primaryTitle: "Continue",
-            onPrimary: onNext,
-            secondaryTitle: "Skip for now",
-            onSecondary: onSkip,
-            onBack: onBack
-        ) {
-            VStack(spacing: 16) {
-                PersonalBestEditor(goal: draft.goal, personalBest: $draft.personalBest)
-                    .padding(16)
-                    .background(
-                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                            .fill(Color(.secondarySystemGroupedBackground))
-                            .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
-                    )
-            }
-        }
-    }
-}
-
-// MARK: - Step 6: Health permission
+// MARK: - Step 2: Health permission
 
 private struct HealthPermissionStep: View {
     @Binding var isRequesting: Bool
@@ -509,6 +398,137 @@ private struct HealthPermissionStep: View {
                     .font(.system(.footnote, design: .rounded))
                     .foregroundStyle(.secondary)
                     .fixedSize(horizontal: false, vertical: true)
+            }
+        }
+    }
+}
+
+// MARK: - Step 3: Birthday (optional)
+
+private struct BirthdayStep: View {
+    @Binding var draft: UserProfile
+    let onNext: () -> Void
+    let onBack: () -> Void
+    let onSkip: () -> Void
+
+    @State private var startingDate = Calendar.current.date(byAdding: .year, value: -30, to: Date()) ?? Date()
+
+    /// The wheel's date, which only becomes the birthday once it's turned.
+    private var date: Binding<Date> {
+        Binding(get: { draft.birthday ?? startingDate }, set: { draft.birthday = $0 })
+    }
+
+    var body: some View {
+        OnboardingStepScaffold(
+            progress: OnboardingStep.birthday.progress,
+            title: "When were you born?",
+            subtitle: "Apple Health didn't share it. Your age sets your VO₂ max range and age-graded race projections, and stays on this iPhone.",
+            primaryTitle: "Continue",
+            primaryEnabled: draft.birthday != nil,
+            onPrimary: onNext,
+            secondaryTitle: "Skip for now",
+            onSecondary: onSkip,
+            onBack: onBack
+        ) {
+            VStack(spacing: 16) {
+                DatePicker("Birthday", selection: date, in: ...Date(), displayedComponents: .date)
+                    .datePickerStyle(.wheel)
+                    .labelsHidden()
+                    .frame(maxWidth: .infinity)
+                    // The wheel is 320 pt wide: an iPhone SE has no room
+                    // for side padding.
+                    .padding(.vertical, 16)
+                    .background(
+                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+                            .fill(Color(.secondarySystemGroupedBackground))
+                            .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+                    )
+            }
+        }
+    }
+}
+
+// MARK: - Step 4: Goal
+
+private struct GoalStep: View {
+    @Binding var draft: UserProfile
+    let onNext: () -> Void
+    let onBack: () -> Void
+
+    var body: some View {
+        OnboardingStepScaffold(
+            progress: OnboardingStep.goal.progress,
+            title: "What are you training for?",
+            subtitle: "Your plan and pace targets are built around this. Change it anytime.",
+            primaryTitle: "Continue",
+            primaryEnabled: true,
+            onPrimary: onNext,
+            onBack: onBack
+        ) {
+            GoalGridPicker(selection: $draft.goal)
+        }
+    }
+}
+
+// MARK: - Step 5: Race day (optional)
+
+private struct RaceDayStep: View {
+    @Binding var draft: UserProfile
+    let onNext: () -> Void
+    let onBack: () -> Void
+    let onSkip: () -> Void
+
+    var body: some View {
+        OnboardingStepScaffold(
+            progress: OnboardingStep.raceDay.progress,
+            title: "Do you have a race date?",
+            subtitle: "If yes, we shorten the plan to fit and taper into it. Skip if you're training open-ended.",
+            primaryTitle: draft.goalDate == nil ? "Not yet" : "Continue",
+            onPrimary: onNext,
+            secondaryTitle: draft.goalDate == nil ? nil : "Skip for now",
+            onSecondary: draft.goalDate == nil ? nil : onSkip,
+            onBack: onBack
+        ) {
+            VStack(spacing: 16) {
+                GoalDatePicker(goalDate: $draft.goalDate)
+                    .padding(16)
+                    .background(
+                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+                            .fill(Color(.secondarySystemGroupedBackground))
+                            .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+                    )
+            }
+        }
+    }
+}
+
+// MARK: - Step 6: Personal Best (optional)
+
+private struct PersonalBestStep: View {
+    @Binding var draft: UserProfile
+    let onNext: () -> Void
+    let onBack: () -> Void
+    let onSkip: () -> Void
+
+    var body: some View {
+        OnboardingStepScaffold(
+            progress: OnboardingStep.personalBest.progress,
+            title: "What's your best race time?",
+            subtitle: "We use it to anchor your pace zones. Any distance works: a 10K time sets marathon paces too. Never raced? Skip and we'll estimate from Apple Health.",
+            primaryTitle: "Continue",
+            onPrimary: onNext,
+            secondaryTitle: "Skip for now",
+            onSecondary: onSkip,
+            onBack: onBack
+        ) {
+            VStack(spacing: 16) {
+                PersonalBestEditor(goal: draft.goal, personalBest: $draft.personalBest)
+                    .padding(16)
+                    .background(
+                        RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
+                            .fill(Color(.secondarySystemGroupedBackground))
+                            .shadow(color: .black.opacity(0.05), radius: 6, x: 0, y: 2)
+                    )
             }
         }
     }

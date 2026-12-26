@@ -1,7 +1,7 @@
 // AuthGateView.swift
 // First screen of a fresh install: sign in with Apple, or go on without an
-// account. Legal links are pinned at the bottom; the rest of the screen is
-// the brand hero, on the same backdrop as the splash.
+// account. Legal links sit at the bottom; the rest of the screen is the
+// brand hero, on the same backdrop as the splash.
 
 import SwiftUI
 import AuthenticationServices
@@ -47,6 +47,7 @@ struct AuthGateView: View {
                     Text("Continue without an account")
                         .font(.system(.body, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white)
+                        .multilineTextAlignment(.center)
                         .frame(maxWidth: .infinity, minHeight: 44)
                         .contentShape(Rectangle())
                 }

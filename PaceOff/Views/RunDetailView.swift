@@ -15,6 +15,8 @@ struct RunDetailView: View {
     /// The runner's unit (kilometres or miles).
     private var units: UnitFormatter { .runner }
 
+    @Environment(\.dynamicTypeSize) private var typeSize
+
     @State private var routeCoordinates: [CLLocationCoordinate2D] = []
     @State private var isLoadingRoute: Bool = true
     @State private var cameraPosition: MapCameraPosition = .automatic
@@ -47,9 +49,7 @@ struct RunDetailView: View {
         GeometryReader { geo in
             ScrollView {
                 VStack(spacing: 0) {
-                    mapSection
-                        .frame(height: geo.size.height * mapHeightFraction)
-                        .clipped()
+                    mapSection(height: geo.size.height * mapHeightFraction, topInset: geo.safeAreaInsets.top)
 
                     VStack(alignment: .leading, spacing: 24) {
                         header
@@ -86,8 +86,10 @@ struct RunDetailView: View {
 
     // MARK: - Map
 
+    /// The route at `height`, or a line on why there's none, which grows
+    /// with the text size instead of cutting it off.
     @ViewBuilder
-    private var mapSection: some View {
+    private func mapSection(height: CGFloat, topInset: CGFloat) -> some View {
         if !routeCoordinates.isEmpty {
             Map(position: $cameraPosition, interactionModes: [.pan, .zoom]) {
                 MapPolyline(coordinates: routeCoordinates)
@@ -113,30 +115,33 @@ struct RunDetailView: View {
                 }
             }
             .mapStyle(.standard(elevation: .realistic, pointsOfInterest: .excludingAll))
+            .frame(height: height)
+            .clipped()
         } else {
-            ZStack {
-                Color(.systemGray6)
-                VStack(spacing: 10) {
-                    if isLoadingRoute {
-                        ProgressView()
-                        Text("Loading route…")
-                            .font(.system(.subheadline, design: .rounded))
-                            .foregroundStyle(.secondary)
-                    } else {
-                        Image(systemName: "mappin.slash")
-                            .scaledFont(size: 36, weight: .light)
-                            .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                            .foregroundStyle(.secondary)
-                        Text("No route recorded")
-                            .font(.system(.headline, design: .rounded, weight: .semibold))
-                        Text("This run was indoors, on a treadmill,\nor location wasn't shared.")
-                            .font(.system(.subheadline, design: .rounded))
-                            .foregroundStyle(.secondary)
-                            .multilineTextAlignment(.center)
-                    }
+            VStack(spacing: 10) {
+                if isLoadingRoute {
+                    ProgressView()
+                    Text("Loading route…")
+                        .font(.system(.subheadline, design: .rounded))
+                        .foregroundStyle(.secondary)
+                } else {
+                    Image(systemName: "mappin.slash")
+                        .scaledFont(size: 36, weight: .light)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .foregroundStyle(.secondary)
+                    Text("No route recorded")
+                        .font(.system(.headline, design: .rounded, weight: .semibold))
+                    Text("This run was indoors, on a treadmill, or location wasn't shared.")
+                        .font(.system(.subheadline, design: .rounded))
+                        .foregroundStyle(.secondary)
+                        .multilineTextAlignment(.center)
                 }
-                .padding(.horizontal, 24)
             }
+            .padding(.horizontal, 24)
+            .padding(.top, topInset)
+            .padding(.vertical, 16)
+            .frame(maxWidth: .infinity, minHeight: height)
+            .background(Color(.systemGray6))
         }
     }
 
@@ -265,12 +270,15 @@ struct RunDetailView: View {
         .frame(maxWidth: .infinity, alignment: .leading)
     }
 
-    /// Two tiles across on iPhone, as many more as fit in a wider window.
-    private static var tileColumns: [GridItem] { [GridItem(.adaptive(minimum: 130), spacing: 12)] }
+    /// Two tiles across on iPhone, as many more as fit in a wider window;
+    /// one at the accessibility text sizes, so no figure breaks mid-word.
+    private var tileColumns: [GridItem] {
+        typeSize.isAccessibilitySize ? [GridItem(.flexible())] : [GridItem(.adaptive(minimum: 130), spacing: 12)]
+    }
 
     /// One tile per figure Health recorded for this run, in a fixed order.
     private var summaryGrid: some View {
-        LazyVGrid(columns: Self.tileColumns, spacing: 12) {
+        LazyVGrid(columns: tileColumns, spacing: 12) {
             ForEach(summaryItems) { item in
                 metric(item.label, value: item.value, icon: item.icon)
             }
@@ -311,10 +319,10 @@ struct RunDetailView: View {
             let gain = fromHealth ? extras?.elevationGainMeters : elevation?.gain
             let loss = fromHealth ? extras?.elevationLossMeters : elevation?.loss
             if let gain {
-                items.append(SummaryItem(label: "ELEVATION GAIN", value: "\(Int(gain.rounded())) m", icon: "arrow.up.right"))
+                items.append(SummaryItem(label: "ELEVATION GAIN", value: units.elevation(gain), icon: "arrow.up.right"))
             }
             if let loss {
-                items.append(SummaryItem(label: "ELEVATION LOSS", value: "\(Int(loss.rounded())) m", icon: "arrow.down.right"))
+                items.append(SummaryItem(label: "ELEVATION LOSS", value: units.elevation(loss), icon: "arrow.down.right"))
             }
         }
         if let steps = extras?.steps {
@@ -322,7 +330,7 @@ struct RunDetailView: View {
         }
         if let temperature = extras?.temperatureCelsius {
             let humidity = extras?.humidityPercent.map { " · \(Int($0.rounded()))%" } ?? ""
-            items.append(SummaryItem(label: "WEATHER", value: "\(Int(temperature.rounded())) °C\(humidity)", icon: "thermometer.medium"))
+            items.append(SummaryItem(label: "WEATHER", value: "\(WeatherFormat.runner.degrees(temperature))\(humidity)", icon: "thermometer.medium"))
         }
         if let indoor = extras?.indoor {
             items.append(SummaryItem(label: "LOCATION", value: indoor ? String(localized: "Indoor") : String(localized: "Outdoor"), icon: indoor ? "house.fill" : "tree.fill"))
@@ -397,16 +405,19 @@ struct RunDetailView: View {
                     HStack(spacing: 8) {
                         Circle().fill(Self.zoneColor(i + 1)).frame(width: 8, height: 8)
                             .accessibilityHidden(true)
-                        Text("Zone \(i + 1)")
-                            .font(.system(.subheadline, design: .rounded, weight: .medium))
-                        Text(i == 0 ? "under \(Int(range.upperBound.rounded())) bpm"
-                                    : "\(Int(range.lowerBound.rounded()))–\(Int(range.upperBound.rounded())) bpm")
-                            .font(.system(.footnote, design: .rounded))
-                            .foregroundStyle(.secondary)
-                        Spacer()
-                        Text(Self.minutesText(seconds[i]))
-                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                            .monospacedDigit()
+                        zoneLayout {
+                            Text("Zone \(i + 1)")
+                                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                            Text(i == 0 ? "under \(Int(range.upperBound.rounded())) bpm"
+                                        : "\(Int(range.lowerBound.rounded()))–\(Int(range.upperBound.rounded())) bpm")
+                                .font(.system(.footnote, design: .rounded))
+                                .foregroundStyle(.secondary)
+                            if !typeSize.isAccessibilitySize { Spacer() }
+                            Text(Self.minutesText(seconds[i]))
+                                .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                                .monospacedDigit()
+                        }
+                        .frame(maxWidth: .infinity, alignment: .leading)
                     }
                     .accessibilityElement(children: .combine)
                 }
@@ -423,6 +434,14 @@ struct RunDetailView: View {
         }
         .padding(16)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+    }
+
+    /// A zone's name, range and time in a line, or under each other at the
+    /// accessibility sizes.
+    private var zoneLayout: AnyLayout {
+        typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 2))
+            : AnyLayout(HStackLayout(spacing: 8))
     }
 
     static func zoneColor(_ zone: Int) -> Color {
@@ -447,28 +466,31 @@ struct RunDetailView: View {
     // MARK: - Elevation profile
 
     private func elevationCard(_ elevation: WorkoutElevation) -> some View {
-        VStack(alignment: .leading, spacing: 12) {
+        let low = units.elevationValue(elevation.low)
+        let high = units.elevationValue(elevation.high)
+        let room = units.elevationValue(5)
+        return VStack(alignment: .leading, spacing: 12) {
             sectionLabel("ELEVATION")
-            Text("\(Int(elevation.low.rounded()))–\(Int(elevation.high.rounded())) m above sea level")
+            Text("\(Int(low.rounded()))–\(Int(high.rounded())) \(units.elevationSymbol) above sea level")
                 .font(.system(.subheadline, design: .rounded, weight: .medium))
             Chart {
                 ForEach(elevation.points) { point in
                     AreaMark(
                         x: .value(units.unit.symbol, units.value(point.meters)),
-                        yStart: .value("Base", elevation.low - 5),
-                        yEnd: .value("m", point.altitude)
+                        yStart: .value("Base", low - room),
+                        yEnd: .value(units.elevationSymbol, units.elevationValue(point.altitude))
                     )
                     .interpolationMethod(.monotone)
                     .foregroundStyle(BrandPalette.trackFill.opacity(0.35))
                     LineMark(
                         x: .value(units.unit.symbol, units.value(point.meters)),
-                        y: .value("m", point.altitude)
+                        y: .value(units.elevationSymbol, units.elevationValue(point.altitude))
                     )
                     .interpolationMethod(.monotone)
                     .foregroundStyle(BrandPalette.track)
                 }
             }
-            .chartYScale(domain: (elevation.low - 5)...(elevation.high + 5))
+            .chartYScale(domain: (low - room)...(high + room))
             .chartXAxis {
                 AxisMarks(values: .automatic(desiredCount: 5)) { value in
                     AxisGridLine()
@@ -556,6 +578,7 @@ struct RunDetailView: View {
         let minPace = (splits.map(\.secondsPerKm).min() ?? 0) - 15
         let maxPace = (splits.map(\.secondsPerKm).max() ?? 0) + 15
         let hasHR = splits.contains { $0.averageHeartRate != nil }
+        let labelled = labelledSplits
 
         return VStack(alignment: .leading, spacing: 12) {
             sectionLabel(splitsLabel)
@@ -569,14 +592,18 @@ struct RunDetailView: View {
                 ForEach(splits) { split in
                     BarMark(
                         x: .value("Km", split.index),
-                        y: .value("sec/km", split.secondsPerKm)
+                        yStart: .value("Base", minPace),
+                        yEnd: .value("sec/km", split.secondsPerKm)
                     )
                     .foregroundStyle(BrandPalette.trackFill)
                     .cornerRadius(CornerRadius.bar)
                     .annotation(position: .top, alignment: .center) {
-                        Text(units.paceNumber(secondsPerKm: split.secondsPerKm))
-                            .font(.system(.caption2, design: .rounded, weight: .semibold))
-                            .foregroundStyle(.secondary)
+                        if labelled.contains(split.index) {
+                            Text(units.paceNumber(secondsPerKm: split.secondsPerKm))
+                                .font(.system(.caption2, design: .rounded, weight: .semibold))
+                                .foregroundStyle(.secondary)
+                                .fixedSize()
+                        }
                     }
                 }
             }
@@ -611,15 +638,24 @@ struct RunDetailView: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
+    /// The bars that carry their pace: all of them while there's room, else
+    /// the slowest alone, whose label clears its neighbours. The table below
+    /// has every one.
+    private var labelledSplits: Set<Int> {
+        guard splits.count > 8 || typeSize.isAccessibilitySize else { return Set(splits.map(\.index)) }
+        let slowest = splits.max { $0.secondsPerKm < $1.secondsPerKm }
+        return Set([slowest?.index].compactMap { $0 })
+    }
+
     /// One row per km (or mile): its pace, its average heart rate (when recorded,
     /// red above the run's median) and the elapsed time at its end.
     private func splitsTable(showsHR: Bool) -> some View {
         VStack(spacing: 0) {
-            splitRow(km: units.unit.symbol.uppercased(), pace: String(localized: "PACE"),
+            SplitRow(km: units.unit.symbol.uppercased(), pace: String(localized: "PACE"),
                      hr: showsHR ? String(localized: "HR") : nil, time: String(localized: "TIME"), isHeader: true)
             ForEach(splits) { split in
                 Divider()
-                splitRow(
+                SplitRow(
                     km: "\(split.index)",
                     pace: units.paceNumber(secondsPerKm: split.secondsPerKm),
                     hr: showsHR ? (split.averageHeartRate.map { "\(Int($0.rounded()))" } ?? "--") : nil,
@@ -629,27 +665,8 @@ struct RunDetailView: View {
                 )
             }
         }
-    }
-
-    private func splitRow(km: String, pace: String, hr: String?, hrColor: Color = .secondary,
-                          time: String, isHeader: Bool) -> some View {
-        HStack {
-            Text(km).frame(width: 36, alignment: .leading)
-            Text(pace).frame(maxWidth: .infinity, alignment: .leading)
-            if let hr {
-                Text(hr)
-                    .foregroundStyle(isHeader ? Color.secondary : hrColor)
-                    .frame(width: 56, alignment: .trailing)
-            }
-            Text(time).frame(width: 64, alignment: .trailing)
-        }
-        .font(isHeader
-              ? Font.system(.caption2, design: .rounded, weight: .semibold)
-              : Font.system(.subheadline, design: .rounded, weight: .medium))
-        .foregroundStyle(isHeader ? Color.secondary : Color.primary)
-        .monospacedDigit()
-        .padding(.vertical, 6)
-        .accessibilityElement(children: .combine)
+        // Four columns of figures fit no further than this.
+        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
     }
 
     /// "27:41", or "1:02:05" past the hour.
@@ -695,7 +712,7 @@ struct RunDetailView: View {
                 .font(.system(.caption, design: .rounded, weight: .semibold))
                 .kerning(1.2)
                 .foregroundStyle(.secondary)
-            LazyVGrid(columns: Self.tileColumns, spacing: 12) {
+            LazyVGrid(columns: tileColumns, spacing: 12) {
                 if let p = run.averagePowerWatts {
                     metric("POWER", value: "\(Int(p)) W", icon: "bolt.fill")
                 }
@@ -732,6 +749,42 @@ struct RunDetailView: View {
         .padding(14)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.control, style: .continuous))
+    }
+}
+
+/// One line of the splits table. Its columns grow with the text.
+private struct SplitRow: View {
+    let km: String
+    let pace: String
+    let hr: String?
+    var hrColor: Color = .secondary
+    let time: String
+    let isHeader: Bool
+
+    @ScaledMetric(relativeTo: .subheadline) private var kmWidth: CGFloat = 36
+    @ScaledMetric(relativeTo: .subheadline) private var hrWidth: CGFloat = 56
+    @ScaledMetric(relativeTo: .subheadline) private var timeWidth: CGFloat = 64
+
+    var body: some View {
+        HStack {
+            Text(km).frame(width: kmWidth, alignment: .leading)
+            Text(pace).frame(maxWidth: .infinity, alignment: .leading)
+            if let hr {
+                Text(hr)
+                    .foregroundStyle(isHeader ? Color.secondary : hrColor)
+                    .frame(width: hrWidth, alignment: .trailing)
+            }
+            Text(time).frame(width: timeWidth, alignment: .trailing)
+        }
+        .lineLimit(1)
+        .minimumScaleFactor(0.7)
+        .font(isHeader
+              ? Font.system(.caption2, design: .rounded, weight: .semibold)
+              : Font.system(.subheadline, design: .rounded, weight: .medium))
+        .foregroundStyle(isHeader ? Color.secondary : Color.primary)
+        .monospacedDigit()
+        .padding(.vertical, 6)
+        .accessibilityElement(children: .combine)
     }
 }
 

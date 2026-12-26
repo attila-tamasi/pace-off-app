@@ -371,4 +371,13 @@ final class GoalPredictionServiceTests: XCTestCase {
         XCTAssertEqual(p?.basis, .bestEffort(fiveK))
         XCTAssertEqual(p?.confidence, .low)
     }
+
+    func test_projectedPace_readsInTheRunnersUnit() throws {
+        let today = Date()
+        let steady = run(daysAgo: 3, km: 10, paceSecPerKm: 300, today: today)
+        let p = try XCTUnwrap(service.predict(goal: .tenK, runs: [steady], age: nil, personalBest: nil, today: today))
+        let us = Locale(identifier: "en_US")
+        XCTAssertEqual(p.formattedProjectedPace(in: UnitFormatter(unit: .kilometers, locale: us)), "5:00/km")
+        XCTAssertEqual(p.formattedProjectedPace(in: UnitFormatter(unit: .miles, locale: us)), "8:02/mi")
+    }
 }
