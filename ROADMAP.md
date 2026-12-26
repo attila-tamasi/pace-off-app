@@ -367,7 +367,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - Tests cover it.
 
 ### F-23 · A first plan, and a way back
-- **Status:** in progress (PR #87)
+- **Status:** done (PR #87)
 - **Size:** L   ·   **Merge:** auto
 - **Problem:** The shortest plan assumes a runner who can already run 5 km: below that the plans start too high (week 1's long run is never under 40% of the plan's peak). Beginners quit mostly through injury, and only 27% finished a Couch-to-5K cohort, blaming injury, the feeling of failure and a progression that wouldn't bend; 64% of that cohort had run before. Runna put its beginner and return plans behind its subscription in June 2026, so a free, forgiving way in has few strong rivals on iPhone.
 - **Defaults (the owner can change them here):**
