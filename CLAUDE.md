@@ -44,7 +44,7 @@ The app icon is one opaque 1024×1024 PNG, the same file in the iOS, widget and 
 
 ## Architecture
 - Tabs: Today · History · Trends · Plan. Profile opens as a sheet from the avatar on Today, as in Health. The selected tab lives in `AppNavigation` (`@Observable`, in `RootView.swift`, injected with `.environment`), so a screen inside one tab can switch to another
-- iPad is statistics only (owner's decision, 2026-12-26): `PadRootView` (`Views/Statistics/`) replaces the tabs above with Statistics and Runs, fed by `StatisticsStore`. No daily target, plan, pushes or background refresh there; `AppDevice.isStatisticsOnly` is the one place that decides it. Use it only for what the app does; lay screens out by window width and size class
+- iPad focuses on statistics and records no runs (owner's decision, 2026-12-26); leaving the coaching out was a choice made while building it, which the owner may still change: `PadRootView` (`Views/Statistics/`) replaces the tabs above with Statistics and Runs, fed by `StatisticsStore`. No daily target, plan, pushes or background refresh there; `AppDevice.isStatisticsOnly` is the one place that decides it. Use it only for what the app does; lay screens out by window width and size class
 - `PaceOffApp` owns the launch-flow state machine (`.splash → .auth → .onboarding → .main`, gated by `@AppStorage` flags in App Group defaults) and injects all services via `.environment(...)`
 - Feature-based folder layout under `PaceOff/Views/` (one folder per screen or feature — e.g. `Views/Training/`, `Views/Onboarding/`, `Views/Legal/`, `Views/Design/`, `Views/Preview/`)
 - Views stay dumb; `@MainActor @Observable` singletons own state and side effects:
