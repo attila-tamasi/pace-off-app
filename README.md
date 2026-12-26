@@ -23,8 +23,9 @@ Pace Off/
 ├── PaceOffWatch Watch App/          ← Apple Watch app
 │   ├── PaceOffWatchApp.swift
 │   ├── Info.plist  ·  PaceOffWatch.entitlements
-│   ├── Services/   (WorkoutSessionManager — HKWorkoutSession + LiveBuilder)
-│   └── Views/      (WatchTodayView, RunningWorkoutView, PostRunView)
+│   ├── Services/   (WorkoutSessionManager — HKWorkoutSession + LiveBuilder, WatchDayReceiver)
+│   └── Views/      (WatchTodayView, RunView, SummaryView, SampleScreen)
+├── PaceOffWatchWidget/              ← complications + Smart Stack widget
 ├── PaceOffWidget/                   ← Lock Screen + Home Screen widget
 │   ├── PaceOffWidget.swift  ·  PaceOffWidgetBundle.swift
 │   ├── Info.plist  ·  PaceOffWidget.entitlements
@@ -101,8 +102,8 @@ The `PushTargetEngineTests` suite covers the worked example from PRD §7.3 plus 
 - **`HealthKitService`** lives on `@MainActor` and exposes async methods. All reads are `HKSampleQuery` / `HKStatisticsQuery`. Background updates via `HKObserverQuery` + `enableBackgroundDelivery`. Reads the user's age from the `dateOfBirth` characteristic.
 - **`NotificationScheduler`** uses `UNUserNotificationCenter` with calendar triggers. Three pushes max per day per PRD §9.1.
 - **`TodayView`** is laid out like the Health app's Summary: today's target on a blue hero card, then Recovery and Running sections of Health-style cards with mini charts. Tap the VO₂ max card for a 12-month chart; the avatar opens Profile. The training plan has its own tab.
-- **iOS app + Watch app + Widget** share state via the `group.com.paceoff.app` App Group's `UserDefaults`. The iPhone app writes the day for the widget through `WidgetCache` (target, voice line, today's plan workout) on each refresh and asks WidgetKit to redraw; the widget treats anything cached on an earlier day as stale.
-- **Watch workout** uses `HKWorkoutSession` + `HKLiveWorkoutBuilder` with a running configuration. Running dynamics (power, stride, vertical oscillation, ground contact) are surfaced live.
+- **iOS app + Widget** share state via the `group.com.paceoff.app` App Group's `UserDefaults`. The iPhone app writes the day for the widget through `WidgetCache` (target, voice line, today's plan workout) on each refresh and asks WidgetKit to redraw; the widget treats anything cached on an earlier day as stale. The App Group doesn't reach the watch: the iPhone sends it the day (`WatchDay`) through WatchConnectivity, and the watch app shares it with its complications through the watch's own App Group.
+- **Watch workout** uses `HKWorkoutSession` + `HKLiveWorkoutBuilder` with a running configuration. It records the GPS route, and shows the plan's current step, pace against its band, and power, stride and cadence live.
 
 ---
 
@@ -111,7 +112,7 @@ The `PushTargetEngineTests` suite covers the worked example from PRD §7.3 plus 
 Pace Off has no database. Everything boils down to two stores:
 
 - **Apple Health** (via HealthKit) is the source of truth for runs, VO₂ max, heart rate, running dynamics, and the user's age. Re-fetched on every refresh. The last good read is snapshotted to `health-cache.json` in the App Group container so screens render instantly; a read that is locked out or fails never replaces it, and an empty one only once it is more than 3 days old.
-- **App Group `UserDefaults`** (`group.com.paceoff.app`) holds a tiny set of values: the latest computed `RunTarget` (JSON), the current voice line, notification times, the chosen voice tone, and a couple of flags (onboarding complete, ran today). This is what the Watch app and widget read so they can render instantly without re-running the algorithm.
+- **App Group `UserDefaults`** (`group.com.paceoff.app`) holds a tiny set of values: the latest computed `RunTarget` (JSON), the current voice line, notification times, the chosen voice tone, and a couple of flags (onboarding complete, ran today). This is what the widget reads so it can render instantly without re-running the algorithm.
 
 Delete the app and you lose nothing — your runs and VO₂ max stay in Health.
 
@@ -161,9 +162,9 @@ The upload needs a one-time setup by the account holder. Until it's done, the jo
 
 ## Known gaps (intentional for MVP)
 
-- WatchConnectivity bridge for "Start Run from iPhone" is not wired. The Start Run button was intentionally removed from `TodayView` in this milestone — start the run on the Watch.
+- "Start Run from iPhone" is not wired. The Start Run button was intentionally removed from `TodayView` in this milestone — start the run on the Watch.
 - Live Activity for in-progress run is not yet implemented.
-- The widget's status dot is green once today is done, amber then red (from noon) while it's ahead, and grey when there's no target for today; it doesn't currently know if a run is "in progress" — that requires the WatchConnectivity bridge above.
+- The widget's status dot is green once today is done, amber then red (from noon) while it's ahead, and grey when there's no target for today; it doesn't currently know if a run is "in progress".
 - No localization yet (English only).
 
 ---
