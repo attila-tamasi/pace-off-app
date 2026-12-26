@@ -25,8 +25,25 @@ public enum OnboardingStep: Int, CaseIterable {
 
     /// 0..1 — how far through we are. Welcome shows nearly-empty progress
     /// (0.05 rather than 0) so the bar isn't invisible on the first screen.
-    var progress: Double {
-        Double(rawValue) / Double(OnboardingStep.done.rawValue)
+    @MainActor var progress: Double {
+        let steps = Self.steps
+        return Double(steps.firstIndex(of: self) ?? 0) / Double(steps.count - 1)
+    }
+
+    /// The steps this device goes through. iPad shows statistics only, so
+    /// it doesn't ask about a race, a PB or pushes it won't use.
+    @MainActor static var steps: [OnboardingStep] {
+        AppDevice.isStatisticsOnly ? [.welcome, .name, .health, .done] : allCases
+    }
+
+    @MainActor var next: OnboardingStep? {
+        let steps = Self.steps
+        return steps.firstIndex(of: self).flatMap { $0 + 1 < steps.count ? steps[$0 + 1] : nil }
+    }
+
+    @MainActor var previous: OnboardingStep? {
+        let steps = Self.steps
+        return steps.firstIndex(of: self).flatMap { $0 > 0 ? steps[$0 - 1] : nil }
     }
 
     var canGoBack: Bool { self != .welcome && self != .done }
@@ -118,12 +135,12 @@ struct OnboardingFlow: View {
     // MARK: - Navigation
 
     private func advance() {
-        guard let next = OnboardingStep(rawValue: step.rawValue + 1) else { return }
+        guard let next = step.next else { return }
         step = next
     }
 
     private func back() {
-        guard step.canGoBack, let prev = OnboardingStep(rawValue: step.rawValue - 1) else { return }
+        guard step.canGoBack, let prev = step.previous else { return }
         step = prev
     }
 
@@ -191,7 +208,9 @@ private struct WelcomeStep: View {
         OnboardingStepScaffold(
             progress: OnboardingStep.welcome.progress,
             title: "Welcome to Pace Off.",
-            subtitle: "A running coach that knows when to push you and when you need rest. Setup takes about 60 seconds.",
+            subtitle: AppDevice.isStatisticsOnly
+                ? "Your running statistics, on a big screen. The daily target and your training plan stay on your iPhone."
+                : "A running coach that knows when to push you and when you need rest. Setup takes about 60 seconds.",
             primaryTitle: "Get started",
             onPrimary: onNext,
             onBack: nil
@@ -208,17 +227,17 @@ private struct WelcomeStep: View {
 
     private var highlightsCard: some View {
         VStack(alignment: .leading, spacing: 14) {
-            highlightRow(icon: "target",
-                         title: "Personalised training",
-                         detail: "Pick your race distance — plans are built around your VO₂ max and PB.")
-            Divider().padding(.leading, 44)
-            highlightRow(icon: "moon.zzz.fill",
-                         title: "Green / Yellow / Red readiness",
-                         detail: "HRV and resting HR tell you when to hold back.")
+            if AppDevice.isStatisticsOnly {
+                highlightRow(icon: "chart.xyaxis.line",
+                             title: "Every run you've recorded",
+                             detail: "Distance, pace, heart rate and fitness, from a month to all your years.")
+            } else {
+                coachHighlights
+            }
             Divider().padding(.leading, 44)
             highlightRow(icon: "lock.shield.fill",
                          title: "Stays on your device",
-                         detail: "No accounts, no analytics, no cloud. Data never leaves your phone.")
+                         detail: "No accounts, no analytics, no cloud. Data never leaves your device.")
         }
         .padding(18)
         .background(
@@ -226,6 +245,17 @@ private struct WelcomeStep: View {
                 .fill(Color(.secondarySystemGroupedBackground))
                 .shadow(color: .black.opacity(0.06), radius: 12, x: 0, y: 4)
         )
+    }
+
+    @ViewBuilder
+    private var coachHighlights: some View {
+        highlightRow(icon: "target",
+                     title: "Personalised training",
+                     detail: "Pick your race distance — plans are built around your VO₂ max and PB.")
+        Divider().padding(.leading, 44)
+        highlightRow(icon: "moon.zzz.fill",
+                     title: "Green / Yellow / Red readiness",
+                     detail: "HRV and resting HR tell you when to hold back.")
     }
 
     private func highlightRow(icon: String, title: LocalizedStringKey, detail: LocalizedStringKey) -> some View {
@@ -543,7 +573,9 @@ private struct DoneStep: View {
         OnboardingStepScaffold(
             progress: OnboardingStep.done.progress,
             title: firstName.isEmpty ? "You're set." : "You're set, \(firstName).",
-            subtitle: "Your Today screen is ready. Your first target lands in a moment.",
+            subtitle: AppDevice.isStatisticsOnly
+                ? "Your statistics fill in as your runs arrive from Apple Health."
+                : "Your Today screen is ready. Your first target lands in a moment.",
             primaryTitle: "Open Pace Off",
             onPrimary: onFinish,
             onBack: nil
@@ -562,7 +594,7 @@ private struct DoneStep: View {
                 }
                 .brandSoftGlow(color: .accentColor, radius: 24)
 
-                summaryCard
+                if !AppDevice.isStatisticsOnly { summaryCard }
             }
             .frame(maxWidth: .infinity)
             .onAppear {

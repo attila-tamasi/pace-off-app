@@ -81,7 +81,7 @@ struct ProfileView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Signing out deletes everything Pace Off keeps on this iPhone: your profile, plan, settings and cached Health data, and any scheduled pushes. Apple Health data is not touched.")
+            Text("Signing out deletes everything Pace Off keeps on this device: your profile, plan, settings and cached Health data, and any scheduled pushes. Apple Health data is not touched.")
         }
         .confirmationDialog("Delete all your Pace Off data?",
                             isPresented: $confirmingDelete,
@@ -91,7 +91,7 @@ struct ProfileView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This deletes your profile, photo, training plan, settings and cached Health data from this iPhone and its widget, cancels every push, and returns you to the start. It can't be undone. Your runs stay in Apple Health.")
+            Text("This deletes your profile, photo, training plan, settings and cached Health data from this device and its widget, cancels every push, and returns you to the start. It can't be undone. Your runs stay in Apple Health.")
         }
     }
 
@@ -374,10 +374,13 @@ struct ProfileView: View {
         VStack(spacing: 0) {
             preferenceSectionHeader("PREFERENCES")
             VStack(spacing: 0) {
-                notificationRow
-                divider
-                voiceRow
-                divider
+                // The pushes and their voice belong to the iPhone app.
+                if !AppDevice.isStatisticsOnly {
+                    notificationRow
+                    divider
+                    voiceRow
+                    divider
+                }
                 unitsRow
                 divider
                 healthRow

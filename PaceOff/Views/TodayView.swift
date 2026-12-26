@@ -668,7 +668,7 @@ private struct RouteMapPreview: View {
 
 /// The profile photo in a circle, or the runner's initials on the track's
 /// orange when there's no photo.
-private struct ProfileAvatar: View {
+struct ProfileAvatar: View {
     let photo: UIImage?
     let name: String?
 

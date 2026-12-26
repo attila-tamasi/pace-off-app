@@ -245,6 +245,17 @@
 		2D3B59D88684B458EBADBD19 /* DistanceUnitsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */; };
 		ECF5EF12FE316E58B2098E92 /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = 29E0075758C8D171914BAE14 /* Localizable.xcstrings */; };
 		20D6DDF734B5527AD54484FB /* Localizable.xcstrings in Resources */ = {isa = PBXBuildFile; fileRef = BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */; };
+		1EC7DD956A7B2647E40A9F38 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		5913D84FDC63107CCAEE31D3 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		06E89347B5B605772543A972 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		90E4E4858F6FA81FC8817837 /* RunStatistics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 493259F971820A35A20349A6 /* RunStatistics.swift */; };
+		E24A4065FABD9AE08626E025 /* RunStatisticsTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 59FEB459759F486284108460 /* RunStatisticsTests.swift */; };
+		D43514E82DAC8066330F8055 /* StatisticsStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 20FC208454673DA88DC50C72 /* StatisticsStore.swift */; };
+		AE799555E65C6BCCE7BE1008 /* ReadableColumn.swift in Sources */ = {isa = PBXBuildFile; fileRef = 60E78D9C65417BE174B20A12 /* ReadableColumn.swift */; };
+		0501D5BC4C0F1B2476E276BC /* PadRootView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69D28953CE7B50AC5B12A6A9 /* PadRootView.swift */; };
+		300FEB3293A3D9E190F1A218 /* StatisticsCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = C6A4AB2C112124D2DC070C53 /* StatisticsCard.swift */; };
+		B6545A54B22AD72F331E0085 /* StatisticsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 43F58029F7A16A8CAFB493B8 /* StatisticsView.swift */; };
+		6A36B422477C198D2E1EE441 /* PadRunsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68162400B75FFB502012F12D /* PadRunsView.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -431,6 +442,14 @@
 		B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DistanceUnitsTests.swift; sourceTree = "<group>"; };
 		29E0075758C8D171914BAE14 /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
 		BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */ = {isa = PBXFileReference; lastKnownFileType = text.json.xcstrings; path = Localizable.xcstrings; sourceTree = "<group>"; };
+		493259F971820A35A20349A6 /* RunStatistics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStatistics.swift; sourceTree = "<group>"; };
+		59FEB459759F486284108460 /* RunStatisticsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunStatisticsTests.swift; sourceTree = "<group>"; };
+		20FC208454673DA88DC50C72 /* StatisticsStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsStore.swift; sourceTree = "<group>"; };
+		60E78D9C65417BE174B20A12 /* ReadableColumn.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadableColumn.swift; sourceTree = "<group>"; };
+		69D28953CE7B50AC5B12A6A9 /* PadRootView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadRootView.swift; sourceTree = "<group>"; };
+		C6A4AB2C112124D2DC070C53 /* StatisticsCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsCard.swift; sourceTree = "<group>"; };
+		43F58029F7A16A8CAFB493B8 /* StatisticsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StatisticsView.swift; sourceTree = "<group>"; };
+		68162400B75FFB502012F12D /* PadRunsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = PadRunsView.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -465,6 +484,7 @@
 		109C6A0E735388A83524485D /* PaceOffShared */ = {
 			isa = PBXGroup;
 			children = (
+				493259F971820A35A20349A6 /* RunStatistics.swift */,
 				5E09C8369B4681289B74DA33 /* DistanceUnits.swift */,
 				550D882E09E08F7B9233731C /* SiriAnswer.swift */,
 				77E5D9D281AF2B79EA41ED0A /* HeartRateZones.swift */,
@@ -509,6 +529,7 @@
 		1B7540353C08CE299EFD814C /* PaceOffTests */ = {
 			isa = PBXGroup;
 			children = (
+				59FEB459759F486284108460 /* RunStatisticsTests.swift */,
 				B7E2274AFDD80188EACEF002 /* DistanceUnitsTests.swift */,
 				8EE91FF7DAF3132E88129A9E /* SiriAnswerTests.swift */,
 				DC6ED6BC961B01E7C70DE776 /* HeartRateZonesTests.swift */,
@@ -564,6 +585,7 @@
 		20A1D8614B0C28D9D51ABD4D /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				20FC208454673DA88DC50C72 /* StatisticsStore.swift */,
 				FCADC1E50B454347CF2CF453 /* BestEffortService.swift */,
 				2CB192416B06DF96163DA831 /* WatchWorkoutScheduler.swift */,
 				5EFBD02A6FEE9098969290F2 /* AppleIntelligenceCopy.swift */,
@@ -584,6 +606,17 @@
 				E7C60D0EC9FE2DA2A5B8AF25 /* LegalView.swift */,
 			);
 			path = Legal;
+			sourceTree = "<group>";
+		};
+		3C769F0A5CE98ABB53BC8AF8 /* Statistics */ = {
+			isa = PBXGroup;
+			children = (
+				68162400B75FFB502012F12D /* PadRunsView.swift */,
+				43F58029F7A16A8CAFB493B8 /* StatisticsView.swift */,
+				C6A4AB2C112124D2DC070C53 /* StatisticsCard.swift */,
+				69D28953CE7B50AC5B12A6A9 /* PadRootView.swift */,
+			);
+			path = Statistics;
 			sourceTree = "<group>";
 		};
 		2D6B2514002C34BF84F20DB6 /* Training */ = {
@@ -660,6 +693,7 @@
 				22CB6B947F1CF60F198071D6 /* Legal */,
 				D404DE211A8FCE6BA08377E7 /* Onboarding */,
 				0000C491576A1150FB11C967 /* Preview */,
+				3C769F0A5CE98ABB53BC8AF8 /* Statistics */,
 				2D6B2514002C34BF84F20DB6 /* Training */,
 				734B8C58687A0D8E56FF3F7E /* AuthGateView.swift */,
 				FA046C6B717C42A9364908A0 /* HistoryView.swift */,
@@ -692,6 +726,7 @@
 		ABA65778295BD1DDD6652D74 /* Design */ = {
 			isa = PBXGroup;
 			children = (
+				60E78D9C65417BE174B20A12 /* ReadableColumn.swift */,
 				E5F5E32A8E4587F3877449ED /* ScaledFont.swift */,
 				8D861FC48ACFAD0E74BEAC65 /* MetricCard.swift */,
 				8B03A0ABD34E26E1BB4FC13A /* TrackBend.swift */,
@@ -901,6 +936,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				E24A4065FABD9AE08626E025 /* RunStatisticsTests.swift in Sources */,
+				06E89347B5B605772543A972 /* RunStatistics.swift in Sources */,
 				2D3B59D88684B458EBADBD19 /* DistanceUnitsTests.swift in Sources */,
 				8B96481DC3AB6589246F8B21 /* DistanceUnits.swift in Sources */,
 				3CC44CD6B8B64AD9B2362343 /* SiriAnswerTests.swift in Sources */,
@@ -978,6 +1015,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				5913D84FDC63107CCAEE31D3 /* RunStatistics.swift in Sources */,
 				E1E4C32D3FA7FAA709F4E1E1 /* DistanceUnits.swift in Sources */,
 				F14FC6B1B01E96FDCDA173CF /* TodayControl.swift in Sources */,
 				83BFE813FC324F3FEBBBD34B /* OpenTodayIntent.swift in Sources */,
@@ -1026,6 +1064,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				90E4E4858F6FA81FC8817837 /* RunStatistics.swift in Sources */,
 				F0E91A44E77ACE49B79E4A29 /* DistanceUnits.swift in Sources */,
 				549B8EE0F996138F50E30379 /* SiriAnswer.swift in Sources */,
 				C07D7AD62A8FC30A358EAD65 /* HeartRateZones.swift in Sources */,
@@ -1075,6 +1114,13 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				6A36B422477C198D2E1EE441 /* PadRunsView.swift in Sources */,
+				B6545A54B22AD72F331E0085 /* StatisticsView.swift in Sources */,
+				300FEB3293A3D9E190F1A218 /* StatisticsCard.swift in Sources */,
+				0501D5BC4C0F1B2476E276BC /* PadRootView.swift in Sources */,
+				AE799555E65C6BCCE7BE1008 /* ReadableColumn.swift in Sources */,
+				D43514E82DAC8066330F8055 /* StatisticsStore.swift in Sources */,
+				1EC7DD956A7B2647E40A9F38 /* RunStatistics.swift in Sources */,
 				7B851C7F751F385ED0F90881 /* DistanceUnits.swift in Sources */,
 				8EC08095621421275C0D870C /* OpenTodayIntent.swift in Sources */,
 				3B3CE14447D9331B0A95EB42 /* PaceOffIntents.swift in Sources */,
