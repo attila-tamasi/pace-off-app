@@ -58,30 +58,11 @@ private struct RunNumbers: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 4) {
-            // A run by time counts down with the clock; the others move with
-            // the distance.
-            if guide.goalSeconds == nil {
-                StepLine(position: position(at: .now), guide: guide, isPaused: isPaused, units: units)
+            if guide.isTimed, guide.steps.count > 1 {
+                timedStep
             } else {
-                TimelineView(.periodic(from: .now, by: 1)) { context in
-                    StepLine(position: position(at: context.date), guide: guide, isPaused: isPaused, units: units)
-                }
+                stepAndPace
             }
-
-            HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(metrics.paceSecPerKm.map(units.paceNumber) ?? "-:--")
-                    .scaledFont(size: 44, weight: .bold, design: .rounded)
-                    .monospacedDigit()
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.6)
-                Text("/\(units.unit.symbol)")
-                    .foregroundStyle(.secondary)
-            }
-            .accessibilityElement(children: .ignore)
-            .accessibilityLabel("Pace")
-            .accessibilityValue(metrics.paceSecPerKm.map(units.pace) ?? String(localized: "None yet"))
-
-            verdictLine
 
             Text("\(units.numberTwoDecimals(metrics.distanceMeters)) \(units.unit.symbol)")
                 .font(.system(.title2, design: .rounded, weight: .semibold))
@@ -95,6 +76,65 @@ private struct RunNumbers: View {
             .monospacedDigit()
         }
         .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// A run and walk session: whether to run or walk, and for how long, is
+    /// all that matters. There's no pace to hit.
+    private var timedStep: some View {
+        TimelineView(.periodic(from: .now, by: 1)) { context in
+            VStack(alignment: .leading, spacing: 0) {
+                switch position(at: context.date) {
+                case .timedStep(let index, let remaining) where !isPaused:
+                    HStack(alignment: .firstTextBaseline) {
+                        Text(guide.steps[index].label)
+                            .font(.system(.title3, design: .rounded, weight: .semibold))
+                            .foregroundStyle(guide.steps[index].isWalk == true ? Color.secondary : Color.orange)
+                        Spacer(minLength: 4)
+                        if let rep = guide.rep(at: index) {
+                            Text("\(rep.number) of \(rep.count)")
+                                .foregroundStyle(.secondary)
+                        }
+                    }
+                    Text(RunClock.text(remaining.rounded(.up), showsSeconds: context.cadence <= .seconds))
+                        .scaledFont(size: 52, weight: .bold, design: .rounded)
+                        .monospacedDigit()
+                        .lineLimit(1)
+                        .minimumScaleFactor(0.6)
+                default:
+                    StepLine(position: position(at: context.date), guide: guide, isPaused: isPaused, units: units)
+                }
+            }
+            .accessibilityElement(children: .combine)
+        }
+    }
+
+    @ViewBuilder
+    private var stepAndPace: some View {
+        // A run by time counts down with the clock; the others move with
+        // the distance.
+        if !guide.isTimed {
+            StepLine(position: position(at: .now), guide: guide, isPaused: isPaused, units: units)
+        } else {
+            TimelineView(.periodic(from: .now, by: 1)) { context in
+                StepLine(position: position(at: context.date), guide: guide, isPaused: isPaused, units: units,
+                         showsSeconds: context.cadence <= .seconds)
+            }
+        }
+
+        HStack(alignment: .firstTextBaseline, spacing: 4) {
+            Text(metrics.paceSecPerKm.map(units.paceNumber) ?? "-:--")
+                .scaledFont(size: 44, weight: .bold, design: .rounded)
+                .monospacedDigit()
+                .lineLimit(1)
+                .minimumScaleFactor(0.6)
+            Text("/\(units.unit.symbol)")
+                .foregroundStyle(.secondary)
+        }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel("Pace")
+        .accessibilityValue(metrics.paceSecPerKm.map(units.pace) ?? String(localized: "None yet"))
+
+        verdictLine
     }
 
     /// Always takes its line, so nothing jumps when the verdict comes and
@@ -150,12 +190,14 @@ enum RunClock {
 }
 
 /// What the runner is on: "Run 2 of 4 · 640 m", "Easy jog · 180 m",
-/// "3.2 km to go", "8 min to go", "Goal reached", "Paused".
+/// "Walk · 1:20", "3.2 km to go", "8 min to go", "Goal reached", "Paused".
 private struct StepLine: View {
     let position: RunGuide.Position
     let guide: RunGuide
     let isPaused: Bool
     let units: UnitFormatter
+    /// False while the dimmed screen redraws once a minute.
+    var showsSeconds = true
 
     var body: some View {
         Group {
@@ -171,6 +213,8 @@ private struct StepLine: View {
                     step(index, left: shown(remaining))
                 case .timed(let remaining):
                     Text("\(Int((remaining / 60).rounded(.up))) min to go")
+                case .timedStep(let index, let remaining):
+                    step(index, left: RunClock.text(remaining.rounded(.up), showsSeconds: showsSeconds))
                 }
             }
         }
@@ -187,7 +231,7 @@ private struct StepLine: View {
         } else if let rep = guide.rep(at: index) {
             Text("Run \(rep.number) of \(rep.count) · \(left)")
         } else {
-            Text("\(Text(guide.steps[index].purpose.label)) · \(left)")
+            Text("\(Text(guide.steps[index].label)) · \(left)")
         }
     }
 

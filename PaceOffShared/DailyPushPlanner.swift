@@ -304,7 +304,8 @@ public struct DailyPushPlanner: Sendable {
                 offersMinimum: inputs.prescription?.canBeMinimum ?? false,
                 run: run
             ))
-            if skippedDaysThisWeek(runs: inputs.runs, plan: inputs.plan, now: inputs.now) > 0 {
+            // A run and walk plan never calls a day skipped.
+            if inputs.plan?.runWalk == nil, skippedDaysThisWeek(runs: inputs.runs, plan: inputs.plan, now: inputs.now) > 0 {
                 pushes.append(DailyPush(
                     slot: .evening,
                     fireDate: time(of: .evening, in: inputs.schedule, on: inputs.now),

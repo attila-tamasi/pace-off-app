@@ -42,6 +42,7 @@ struct TodayView: View {
                     minimumCard
                 }
 
+                runWalkCard
                 fitnessWarning
 
                 // After a break the runner is rested, so what's missing
@@ -153,14 +154,18 @@ struct TodayView: View {
                         .font(.system(.caption, design: .rounded, weight: .semibold))
                         .kerning(1.1)
                         .foregroundStyle(.white.opacity(0.85))
-                    if let goal = profileStore.profile?.goal {
+                    if let runWalkPlan {
+                        Text(runWalkPlan.displayName)
+                            .font(.system(.caption2, design: .rounded, weight: .medium))
+                            .foregroundStyle(.white.opacity(0.9))
+                    } else if let goal = profileStore.profile?.goal {
                         Text("Toward \(goal.displayName)")
                             .font(.system(.caption2, design: .rounded, weight: .medium))
                             .foregroundStyle(.white.opacity(0.9))
                     }
                 }
                 Spacer(minLength: 8)
-                if !todayVM.isMinimumDay, let tone = todayVM.target?.tone {
+                if !todayVM.isMinimumDay, runWalkPlan == nil, let tone = todayVM.target?.tone {
                     Text(tone.displayName.uppercased())
                         .font(.system(.caption2, design: .rounded, weight: .bold))
                         .kerning(0.8)
@@ -267,7 +272,9 @@ struct TodayView: View {
                        button: "Undo", choosing: false)
         } else if todayVM.prescription?.canBeMinimum == true {
             minimumRow(title: "Not feeling it today?",
-                       text: "Run 10 easy minutes instead. The day still counts.",
+                       text: runWalkPlan == nil
+                           ? "Run 10 easy minutes instead. The day still counts."
+                           : "Run 10 easy minutes instead. The day still counts, and your plan waits for you.",
                        button: "Just 10 minutes", choosing: true)
         }
     }
@@ -294,7 +301,7 @@ struct TodayView: View {
             .buttonStyle(.bordered)
             .controlSize(.large)
 
-            if !choosing, shortDays >= MinimumDay.easierPlanFromDays, planStore.activePlan != nil {
+            if !choosing, shortDays >= MinimumDay.easierPlanFromDays, planStore.activePlan != nil, runWalkPlan == nil {
                 Divider()
                 Text("That's \(shortDays) short days in a week. An easier plan may suit you better right now.")
                     .font(.system(.subheadline, design: .rounded))
@@ -310,6 +317,57 @@ struct TodayView: View {
     }
 
     private var shortDays: Int { MinimumDay.countInLastWeek(todayVM.minimumDays, today: Date()) }
+
+    // MARK: - Run and walk plans
+
+    /// The active run and walk plan, while it still has a week to go.
+    private var runWalkPlan: TrainingPlan? {
+        planStore.activePlan.flatMap { $0.runWalkWeek == nil ? nil : $0 }
+    }
+
+    /// The way back after a month without a run, when no plan is active,
+    /// and the next plan once this one is done.
+    @ViewBuilder
+    private var runWalkCard: some View {
+        if planStore.activePlan?.isRunWalkFinished == true {
+            planPointer(title: "You can run 30 minutes",
+                        text: "No walk breaks. The 5K plan picks up from here.", button: "See the 5K plan")
+        } else if planStore.activePlan == nil, let days = todayVM.trainingBreak?.days,
+                  days >= RunWalkPlanner.suggestedFromDays {
+            planPointer(title: "There's a way back",
+                        text: "Three short sessions a week, with walk breaks, starting from what you ran lately.",
+                        button: "See the plan")
+        } else if planStore.activePlan == nil, todayVM.needsFirstRun {
+            planPointer(title: "Never run before?",
+                        text: "Start with one-minute runs and walk breaks, three times a week.", button: "See the plan")
+        }
+    }
+
+    private func planPointer(title: LocalizedStringKey, text: LocalizedStringKey,
+                             button: LocalizedStringKey) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(.headline, design: .rounded))
+                Text(text)
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+
+            Button { navigation.tab = .plan } label: {
+                Text(button)
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+        .padding(.top, 12)
+    }
 
     // MARK: - Fitness warning
 
@@ -459,9 +517,15 @@ struct TodayView: View {
             return day.strength.map { String(localized: "Strength day in your plan · \($0.equipment.displayName)\(tick)") }
                 ?? String(localized: "Rest day in your plan")
         }
-        var line = String(localized: "\(plan.goal.displayName) plan · \(day.workout.kind.displayName)")
+        var line: String
+        if plan.runWalk != nil, let week = plan.currentWeekIndex() {
+            line = String(localized: "\(day.workout.kind.displayName) · Week \(week + 1) of \(plan.weekCount)")
+        } else {
+            line = String(localized: "\(plan.goal.displayName) plan · \(day.workout.kind.displayName)")
+        }
         switch todayVM.prescription?.adjustment {
         case .easedForYellow?: line += String(localized: ", run easy today")
+        case .cutForRed? where day.workout.runWalk != nil: line += String(localized: ", shorter today")
         case .cutForRed?: line += String(localized: ", cut to an easy run")
         case .easedAfterBreak?: line += String(localized: ", restarting easy")
         case .restForUnwell?: line += String(localized: ", rest today: you're unwell")
@@ -779,7 +843,7 @@ struct TodayView: View {
             label = String(localized: "Target hit"); color = BrandPalette.goodText
         } else if askedKm == 0 {
             label = String(localized: "Logged"); color = .accentColor
-        } else if let seconds = todayVM.prescription?.durationSeconds {
+        } else if let seconds = todayVM.prescription?.doneSeconds {
             label = String(localized: "Short by \(Int(((seconds - run.durationSeconds) / 60).rounded(.up))) min")
             color = BrandPalette.cautionText
         } else {
@@ -935,6 +999,20 @@ private extension View {
         .environment(TodayViewModel.preview(todayRun: .sample, streak: 5))
         .environment(PreviewProfileStore.populated)
         .environment(TrainingPlanStore.shared)
+        .environment(AppNavigation())
+}
+
+#Preview("Today (run and walk plan)") {
+    let session = RunWalkPlanner.weeks[3]
+    let store = TrainingPlanStore.shared
+    store.setActive(RunWalkPlanner.plan(.backToRunning, anchor: Weekday(date: Date()), longestRunSeconds: 1_800))
+    return NavigationStack { TodayView() }
+        .environment(TodayViewModel.preview(
+            voiceLine: VoiceCopy().todayCard(for: .runWalk(session.structure)),
+            planStatus: PlanDayStatus(workout: Workout(session), isCompleted: false)))
+        .environment(PreviewProfileStore.populated)
+        .environment(HealthKitService.shared)
+        .environment(store)
         .environment(AppNavigation())
 }
 

@@ -99,6 +99,7 @@ public enum WorkoutKind: String, Codable, Sendable, CaseIterable {
     case strides      // short fast accelerations (~20 s × 4–6), no full quality session
     case rest         // explicit rest day, kept for display
     case race         // the goal race itself, on the race date
+    case runWalk      // timed runs with walk breaks (`RunWalkSession`), no pace
 
     public var displayName: String {
         switch self {
@@ -111,6 +112,7 @@ public enum WorkoutKind: String, Codable, Sendable, CaseIterable {
         case .strides:      return "Strides"
         case .rest:         return "Rest"
         case .race:         return "Race day"
+        case .runWalk:      return String(localized: "Run and walk")
         }
     }
 
@@ -145,17 +147,22 @@ public struct Workout: Codable, Sendable, Equatable {
     public let paceMinSecPerKm: Double
     public let paceMaxSecPerKm: Double
     public let notes: String?
+    /// The run and walk steps of a timed session. The distance is then an
+    /// estimate and isn't shown. Nil for a run by distance.
+    public let runWalk: RunWalkSession?
 
     public init(kind: WorkoutKind,
                 distanceMeters: Double,
                 paceMinSecPerKm: Double,
                 paceMaxSecPerKm: Double,
-                notes: String? = nil) {
+                notes: String? = nil,
+                runWalk: RunWalkSession? = nil) {
         self.kind = kind
         self.distanceMeters = distanceMeters
         self.paceMinSecPerKm = paceMinSecPerKm
         self.paceMaxSecPerKm = paceMaxSecPerKm
         self.notes = notes
+        self.runWalk = runWalk
     }
 
     public var distanceKm: Double { distanceMeters / 1000 }
@@ -180,6 +187,7 @@ public struct Workout: Codable, Sendable, Equatable {
     /// `summary` in the runner's unit: "7.5 mi · 8:43–9:15/mi".
     public func summary(in units: UnitFormatter) -> String {
         if kind == .rest { return "Rest" }
+        if let runWalk { return runWalk.summary }
         let distance = units.distanceOneDecimal(distanceMeters)
         if paceMinSecPerKm <= 0 { return distance }
         return "\(distance) · \(formattedPaceRange(in: units))"
@@ -314,6 +322,9 @@ public struct TrainingPlan: Codable, Sendable, Equatable, Identifiable {
     /// Where the paces come from, for the plan detail. Nil for a plan saved
     /// before it was recorded.
     public let paceSource: PaceSource?
+    /// Set on a run and walk plan (`RunWalkPlanner`): which week began on
+    /// which day. Its weeks follow the sessions done, not the calendar.
+    public let runWalk: RunWalkProgress?
 
     public init(id: UUID = UUID(),
                 goal: RunningGoal,
@@ -325,7 +336,8 @@ public struct TrainingPlan: Codable, Sendable, Equatable, Identifiable {
                 createdAt: Date = Date(),
                 startDate: Date? = nil,
                 crossTraining: StrengthEquipment? = nil,
-                paceSource: PaceSource? = nil) {
+                paceSource: PaceSource? = nil,
+                runWalk: RunWalkProgress? = nil) {
         self.id = id
         self.goal = goal
         self.tier = tier
@@ -337,12 +349,13 @@ public struct TrainingPlan: Codable, Sendable, Equatable, Identifiable {
         self.startDate = startDate
         self.crossTraining = crossTraining
         self.paceSource = paceSource
+        self.runWalk = runWalk
     }
 
     public var weekCount: Int { weeks.count }
 
     public var displayName: String {
-        "\(tier.displayName) \(goal.displayName) Plan"
+        runWalk?.goal.displayName ?? "\(tier.displayName) \(goal.displayName) Plan"
     }
 
     /// The day week 1 begins.
@@ -378,6 +391,9 @@ public struct TrainingPlan: Codable, Sendable, Equatable, Identifiable {
     /// Which week index (0-based into `weeks`) does `today` fall into?
     /// Returns nil when `today` is before the plan starts or after it ends.
     public func currentWeekIndex(today: Date = Date()) -> Int? {
+        if let runWalk {
+            return runWalk.stage(on: today).flatMap { weeks.indices.contains($0.week) ? $0.week : nil }
+        }
         let cal = Calendar.current
         let startOfPlan = firstDay
         let startOfToday = cal.startOfDay(for: today)

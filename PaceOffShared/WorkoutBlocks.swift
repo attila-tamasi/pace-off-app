@@ -30,15 +30,19 @@ public struct WorkoutStep: Codable, Equatable, Sendable {
     /// The step's time, for a step that ends by time. Its distance is then
     /// an estimate.
     public let durationSeconds: Double?
+    /// A step to walk, not run (`RunWalkSession`).
+    public let isWalk: Bool?
 
     public init(purpose: Purpose, distanceMeters: Double,
                 paceMinSecPerKm: Double? = nil, paceMaxSecPerKm: Double? = nil,
-                durationSeconds: Double? = nil) {
+                durationSeconds: Double? = nil,
+                isWalk: Bool? = nil) {
         self.purpose = purpose
         self.distanceMeters = distanceMeters
         self.paceMinSecPerKm = paceMinSecPerKm
         self.paceMaxSecPerKm = paceMaxSecPerKm
         self.durationSeconds = durationSeconds
+        self.isWalk = isWalk
     }
 }
 
@@ -99,6 +103,7 @@ public struct WorkoutBlocks: Codable, Equatable, Sendable {
     ///     and cool-down (`DayPrescription.easyPaceBand`).
     public static func make(_ workout: Workout, goal: RunningGoal, tier: PlanTier,
                             easyPace: ClosedRange<Double>?) -> WorkoutBlocks? {
+        if let session = workout.runWalk { return session.blocks }
         guard workout.kind != .rest, workout.kind != .race, workout.distanceMeters > 0 else { return nil }
         let band = (min: workout.paceMinSecPerKm > 0 ? workout.paceMinSecPerKm : nil,
                     max: workout.paceMaxSecPerKm > 0 ? workout.paceMaxSecPerKm : nil)

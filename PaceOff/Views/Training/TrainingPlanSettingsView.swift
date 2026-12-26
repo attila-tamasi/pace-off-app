@@ -20,9 +20,13 @@ struct TrainingPlanSettingsView: View {
                     Section("Active plan") {
                         LabeledContent("Name", value: plan.displayName)
                         LabeledContent("Weeks", value: "\(plan.weekCount)")
-                        LabeledContent("Long-run day", value: plan.longRunDay.displayName)
-                        LabeledContent("Cross training", value: plan.crossTraining?.displayName ?? String(localized: "None"))
-                        LabeledContent("VDOT", value: String(format: "%.0f", plan.vdot))
+                        if plan.runWalk != nil {
+                            LabeledContent("Run days", value: RunWalkPlanner.sessionDaysText(anchor: plan.longRunDay))
+                        } else {
+                            LabeledContent("Long-run day", value: plan.longRunDay.displayName)
+                            LabeledContent("Cross training", value: plan.crossTraining?.displayName ?? String(localized: "None"))
+                            LabeledContent("VDOT", value: String(format: "%.0f", plan.vdot))
+                        }
                         LabeledContent(
                             plan.startsLater() ? "Starts" : "Started",
                             value: plan.firstDay.formatted(.dateTime.month().day().year())
@@ -36,7 +40,9 @@ struct TrainingPlanSettingsView: View {
                             Label("End this plan", systemImage: "stop.circle")
                         }
                     } footer: {
-                        Text("To change the long-run day, intensity or cross training, end this plan and pick a new one. Your run history is untouched.")
+                        Text(plan.runWalk != nil
+                             ? "To change the run days, end this plan and pick it again. Your run history is untouched."
+                             : "To change the long-run day, intensity or cross training, end this plan and pick a new one. Your run history is untouched.")
                     }
                 } else {
                     Text("No active plan.")

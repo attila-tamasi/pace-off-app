@@ -111,11 +111,13 @@ public enum RunWindowPlanner {
 
     /// The day's run in minutes, on the long side, so the window doesn't run
     /// short: the plan workout at the slow end of its pace band (a quality
-    /// session at 6:00/km unless its band is slower), or, with no plan
-    /// workout, the target distance at 6:00/km. Nil on a rest day, a planned
-    /// one included, and on race day, whose start is the race's.
+    /// session at 6:00/km unless its band is slower, a run and walk session
+    /// as long as it lasts), or, with no plan workout, the target distance at
+    /// 6:00/km. Nil on a rest day, a planned one included, and on race day,
+    /// whose start is the race's.
     public static func runMinutes(planWorkout: Workout?, targetKm: Double?) -> Double? {
         if let workout = planWorkout {
+            if let session = workout.runWalk { return Double(session.totalSeconds) / 60 }
             guard workout.kind != .rest, workout.kind != .race, workout.distanceMeters > 0 else { return nil }
             let slowEnd = workout.paceMaxSecPerKm
             let pace = workout.kind.isQuality || slowEnd <= 0 ? max(slowEnd, defaultPaceSecPerKm) : slowEnd

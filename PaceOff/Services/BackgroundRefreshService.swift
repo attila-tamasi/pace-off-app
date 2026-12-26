@@ -248,7 +248,8 @@ public final class BackgroundRefreshService {
         let defaults = AppGroup.sharedDefaults
         if !runs.isEmpty { defaults?.set(true, forKey: AppGroup.Keys.hasSeenRun) }
         guard let target = PushTargetEngine().target(
-            inputs, hasRunBefore: defaults?.bool(forKey: AppGroup.Keys.hasSeenRun) ?? false
+            inputs, hasRunBefore: (defaults?.bool(forKey: AppGroup.Keys.hasSeenRun) ?? false)
+                || TrainingPlanStore.shared.activePlan?.runWalk != nil
         ) else {
             NotificationScheduler.shared.clearToday()
             log.info("Background refresh completed: no runs yet, no target")
@@ -263,8 +264,7 @@ public final class BackgroundRefreshService {
         // against the data we just pulled. The voice line needs today's
         // status too.
         if Task.isCancelled { return false }
-        let planStatus = reconcileTrainingPlan(runs: runs, strengthWorkouts: snapshot.strengthWorkoutsOrEmpty,
-                                               vo2Max: vo2, now: now)
+        let planStatus = reconcileTrainingPlan(snapshot, now: now)
 
         let activePlan = TrainingPlanStore.shared.activePlan
         let prescription = DayPrescription.make(
@@ -340,14 +340,20 @@ public final class BackgroundRefreshService {
     /// beginner-default fallback VDOT never overwrites a real anchor. A plan
     /// that hasn't started yet is rebuilt instead, without a push. Only
     /// called with a fresh Health read, so a locked-phone read never retunes.
-    private func reconcileTrainingPlan(runs: [RunRecord], strengthWorkouts: [StrengthWorkout],
-                                       vo2Max: [VO2MaxSnapshot], now: Date) -> PlanDayStatus? {
+    ///
+    /// A run and walk plan has no paces: it moves on by the sessions done.
+    private func reconcileTrainingPlan(_ snapshot: HealthDataSnapshot, now: Date) -> PlanDayStatus? {
+        let runs = snapshot.runs
+        let strengthWorkouts = snapshot.strengthWorkoutsOrEmpty
+        let vo2Max = snapshot.vo2Max
         let store = TrainingPlanStore.shared
         store.load() // re-read disk — the app may have written since our launch
+        store.advanceRunWalk(with: snapshot, now: now)
         guard let plan = store.activePlan else { return nil }
 
         let reconciler = TrainingPlanReconciler()
         let status = reconciler.todayStatus(plan: plan, runs: runs, strengthWorkouts: strengthWorkouts, today: now)
+        if plan.runWalk != nil { return status }
 
         // Resolve the runner's current VDOT the same way the picker does.
         // The PB counts whatever its distance: its VDOT is distance-free.

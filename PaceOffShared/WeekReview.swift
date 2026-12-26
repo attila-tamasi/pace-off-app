@@ -40,6 +40,8 @@ public struct WeekReview: Equatable, Sendable {
             guard let plan, let workout = plan.workout else { return nil }
             if workout.kind == .rest { return .rest }
             if plan.isCompleted { return .done }
+            // A run and walk plan waits for the runner: no day is missed.
+            if workout.runWalk != nil, !isToday { return nil }
             return isToday ? .pending : .missed
         }
     }
@@ -91,10 +93,11 @@ public struct WeekReview: Equatable, Sendable {
     /// Whether any day of the week has a plan workout.
     public var hasPlan: Bool { days.contains { $0.plan != nil } }
 
-    /// The plan's distance over the week, rest days counting zero.
+    /// The plan's distance over the week, rest days and runs by time
+    /// counting zero.
     public var plannedKm: Double {
         days.reduce(0) { total, day in
-            guard let workout = day.plan?.workout, workout.kind != .rest else { return total }
+            guard let workout = day.plan?.workout, workout.kind != .rest, workout.runWalk == nil else { return total }
             return total + workout.distanceKm
         }
     }
@@ -110,7 +113,7 @@ public struct WeekReview: Equatable, Sendable {
 
     /// Plan workouts that ask for a run, and how many a run covered.
     public var plannedSessions: Int {
-        days.filter { $0.planMark != nil && $0.planMark != .rest }.count
+        days.filter { $0.plan?.workout.map { $0.kind != .rest } ?? false }.count
     }
     public var completedSessions: Int {
         days.filter { $0.planMark == .done }.count

@@ -108,6 +108,7 @@ public final class TodayViewModel {
         let sync = await HealthKitService.shared.syncAll()
         // Deleted or signed out while the read ran: show and keep nothing.
         guard AppGroup.isRunnerSetUp, let snapshot = sync.snapshot else { return }
+        if sync.isFresh { TrainingPlanStore.shared.advanceRunWalk(with: snapshot) }
         applySnapshot(snapshot)
         lastSnapshot = (snapshot, sync.isFresh)
 
@@ -174,6 +175,14 @@ public final class TodayViewModel {
     /// `answer`.
     public func setMinimumDay(_ chosen: Bool) async {
         MinimumDay.save(chosen, in: AppGroup.sharedDefaults)
+        guard AppGroup.isRunnerSetUp, let last = lastSnapshot else { return }
+        applySnapshot(last.snapshot)
+        await handOffDay(last.snapshot, isFresh: last.isFresh)
+    }
+
+    /// Works the day out again after the runner chose a plan or another
+    /// week of it, so nothing shows the old one until the next refresh.
+    public func planChanged() async {
         guard AppGroup.isRunnerSetUp, let last = lastSnapshot else { return }
         applySnapshot(last.snapshot)
         await handOffDay(last.snapshot, isFresh: last.isFresh)
@@ -302,10 +311,13 @@ public final class TodayViewModel {
         )
         let defaults = AppGroup.sharedDefaults
         if !runs.isEmpty { defaults?.set(true, forKey: AppGroup.Keys.hasSeenRun) }
-        let computed = engine.target(inputs, hasRunBefore: defaults?.bool(forKey: AppGroup.Keys.hasSeenRun) ?? false)
+        let plan = TrainingPlanStore.shared.activePlan
+        // A run and walk plan is for someone who may never have run: its
+        // sessions don't wait for a first run in Health.
+        let hasRunBefore = defaults?.bool(forKey: AppGroup.Keys.hasSeenRun) ?? false
+        let computed = engine.target(inputs, hasRunBefore: hasRunBefore || plan?.runWalk != nil)
         self.target = computed
         self.needsFirstRun = computed == nil
-        let plan = TrainingPlanStore.shared.activePlan
         let planStatus = plan.map {
             TrainingPlanReconciler().todayStatus(plan: $0, runs: runs,
                                                  strengthWorkouts: snapshot.strengthWorkoutsOrEmpty,
@@ -431,12 +443,13 @@ public final class TodayViewModel {
         vo2Drop: VO2MaxDrop? = nil,
         minimumChosen: Bool = false,
         shortDays: Int = 0,
+        planStatus: PlanDayStatus? = nil,
         window: RunWindow? = nil
     ) -> TodayViewModel {
         let vm = TodayViewModel()
         vm.previewWindow = window
         vm.prescription = DayPrescription.make(
-            planStatus: nil, readiness: readiness?.level, target: target, easyPace: nil,
+            planStatus: planStatus, readiness: readiness?.level, target: target, easyPace: nil,
             longestRunTodayMeters: todayRun?.distanceMeters ?? 0,
             minimumChosen: minimumChosen, longestRunTodaySeconds: todayRun?.durationSeconds ?? 0)
         vm.pastMinimumDays = Set((1..<max(1, shortDays)).compactMap {

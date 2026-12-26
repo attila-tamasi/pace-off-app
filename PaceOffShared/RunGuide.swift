@@ -40,12 +40,17 @@ public struct RunGuide: Equatable, Sendable {
         case step(index: Int, remainingMeters: Double)
         /// On a run by time, with `remainingSeconds` to go.
         case timed(remainingSeconds: Double)
+        /// On step `index` of a run whose steps end by time.
+        case timedStep(index: Int, remainingSeconds: Double)
         /// Past the last step.
         case complete
     }
 
     /// The run's time, when it's a single step that ends by time.
     public var goalSeconds: Double? { steps.count == 1 ? steps[0].durationSeconds : nil }
+
+    /// The run counts time and not distance: every step ends by time.
+    public var isTimed: Bool { !steps.isEmpty && steps.allSatisfy { $0.durationSeconds != nil } }
 
     /// `seconds` is the running time so far, which only a run by time reads.
     public func position(atMeters meters: Double, seconds: Double = 0) -> Position {
@@ -54,6 +59,13 @@ public struct RunGuide: Equatable, Sendable {
             return seconds < goalSeconds ? .timed(remainingSeconds: goalSeconds - max(0, seconds)) : .complete
         }
         var end = 0.0
+        if isTimed {
+            for (index, step) in steps.enumerated() {
+                end += step.durationSeconds ?? 0
+                if seconds < end { return .timedStep(index: index, remainingSeconds: end - max(0, seconds)) }
+            }
+            return .complete
+        }
         for (index, step) in steps.enumerated() {
             end += step.distanceMeters
             if meters < end { return .step(index: index, remainingMeters: end - max(0, meters)) }

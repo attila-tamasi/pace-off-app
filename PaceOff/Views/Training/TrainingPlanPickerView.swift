@@ -19,6 +19,10 @@ struct TrainingPlanPickerView: View {
     @State private var detailPresented: Bool = false
     @State private var vo2Max: Double?
     @State private var recentLongestRunMeters: Double?
+    /// The run and walk plan to lead with, for a runner who is new or has
+    /// been away. Nil puts both under the race plans.
+    @State private var runWalkSuggestion: RunWalkGoal?
+    @State private var longestRunSeconds: Double = 0
     /// The tier cards wait for the Health snapshot, so a plan is never
     /// built before the paces and week 1 can use it.
     @State private var healthLoaded = false
@@ -29,6 +33,7 @@ struct TrainingPlanPickerView: View {
         ScrollView {
             VStack(spacing: 20) {
                 header
+                if runWalkSuggestion != nil { runWalkSection }
                 goalCard
                 longRunDayPicker
                 crossTrainingPicker
@@ -36,6 +41,7 @@ struct TrainingPlanPickerView: View {
                     tierCard(tier)
                         .disabled(!healthLoaded)
                 }
+                if runWalkSuggestion == nil { runWalkSection }
             }
             .padding(20)
         }
@@ -164,6 +170,66 @@ struct TrainingPlanPickerView: View {
         }
     }
 
+    // MARK: - Run and walk plans
+
+    private var runWalkSection: some View {
+        VStack(alignment: .leading, spacing: 12) {
+            Text("NEW OR COMING BACK")
+                .font(.system(.caption, design: .rounded, weight: .semibold))
+                .kerning(1.1)
+                .foregroundStyle(.secondary)
+            HStack {
+                Text("Run days")
+                    .font(.system(.subheadline, design: .rounded))
+                Spacer()
+                Picker("Run days", selection: $longRunDay) {
+                    ForEach(Weekday.allCases) { day in
+                        Text(RunWalkPlanner.sessionDaysText(anchor: day)).tag(day)
+                    }
+                }
+                .pickerStyle(.menu)
+            }
+            ForEach(runWalkSuggestion == .backToRunning ? [.backToRunning, .startRunning] : RunWalkGoal.allCases) { goal in
+                runWalkCard(goal)
+                    .disabled(!healthLoaded)
+            }
+        }
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    private func runWalkCard(_ goal: RunWalkGoal) -> some View {
+        let weeks = RunWalkPlanner.weeks.count - RunWalkPlanner.startWeek(goal, longestRunSeconds: longestRunSeconds)
+        return Button {
+            planForDetail = RunWalkPlanner.plan(goal, anchor: longRunDay, longestRunSeconds: longestRunSeconds)
+            detailPresented = true
+        } label: {
+            VStack(alignment: .leading, spacing: 12) {
+                HStack(alignment: .firstTextBaseline) {
+                    Text(goal.displayName)
+                        .font(.system(.title2, design: .rounded, weight: .bold))
+                    Spacer()
+                    Image(systemName: "chevron.right")
+                        .font(.system(.footnote, weight: .semibold))
+                        .foregroundStyle(.tertiary)
+                }
+                HStack(spacing: 14) {
+                    chip("\(RunWalkPlanner.sessionsPerWeek) runs/wk", icon: "figure.run")
+                    chip("\(weeks) weeks", icon: "calendar")
+                }
+                Text(goal.blurb)
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(.secondary)
+                    .multilineTextAlignment(.leading)
+                    .fixedSize(horizontal: false, vertical: true)
+            }
+            .padding(18)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+            .foregroundStyle(.primary)
+        }
+        .buttonStyle(.plain)
+    }
+
     // MARK: - Tier card
 
     private func tierCard(_ tier: PlanTier) -> some View {
@@ -251,6 +317,9 @@ struct TrainingPlanPickerView: View {
         let cached = await HealthDataCache.shared.load()
         vo2Max = cached?.vo2Max.last?.value
         recentLongestRunMeters = TrainingPlanGenerator.longestRecentRunMeters(in: cached)
+        let runs = cached?.runs ?? []
+        longestRunSeconds = RunWalkPlanner.longestRunSeconds(in: runs)
+        runWalkSuggestion = RunWalkPlanner.suggestion(runs: runs, lastRunBeforeToday: cached?.lastRunBeforeToday)
         healthLoaded = true
     }
 }
