@@ -1,0 +1,60 @@
+name: Shots (temporary)
+on:
+  push:
+    branches: [claude/project-thread-qqz2su]
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 50
+    strategy:
+      fail-fast: false
+      matrix:
+        set: [light, dark, axA, axB]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project PaceOff.xcodeproj -scheme PaceOff -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= | grep -E "error|BUILD"
+      - name: Shoot
+        run: |
+          RT=$(xcrun simctl list runtimes available -j | jq -r '[.runtimes[]|select(.platform=="iOS")]|last|.identifier')
+          xcrun simctl list runtimes available -j | jq -r --arg r "$RT" '.runtimes[]|select(.identifier==$r)|.supportedDeviceTypes[].name' > types.txt
+          grep iPhone types.txt
+          S=$(grep -E 'iPhone SE' types.txt | tail -1); L=$(grep -E 'Pro Max' types.txt | tail -1)
+          SMALL=$(xcrun simctl create small "$S" "$RT"); LARGE=$(xcrun simctl create large "$L" "$RT")
+          for i in $SMALL $LARGE; do xcrun simctl boot $i; xcrun simctl bootstatus $i > /dev/null; xcrun simctl install $i build/Build/Products/Debug-iphonesimulator/PaceOff.app; done
+          shot() { local id=$1 n=$2; shift 2
+            xcrun simctl terminate $id com.paceoff.app >/dev/null 2>&1 || true
+            xcrun simctl launch $id com.paceoff.app "$@" >/dev/null; }
+          snap() { local id=$1 n=$2
+            xcrun simctl io $id screenshot $n.png >/dev/null 2>&1
+            sips -Z 1200 -s format jpeg -s formatOptions 60 $n.png --out $n.jpg >/dev/null
+            echo "SHOT_BEGIN $n"; base64 -b 4000 -i $n.jpg; echo "SHOT_END $n"; }
+          both() { local n=$1; shift
+            shot $SMALL $n "$@"; shot $LARGE $n "$@"; sleep 11; snap $SMALL small-$PFX$n; snap $LARGE large-$PFX$n; }
+          PFX=warm; both up -shots today
+          case "${{ matrix.set }}" in
+          light)
+            PFX=
+            for i in 1 3; do both onb$i -shots onb -step $i; done
+            for m in auth trends run plandetail planended profile; do both $m -shots $m; done
+            both profile-end -shots profile -bottom YES ;;
+          dark)
+            for i in $SMALL $LARGE; do xcrun simctl ui $i appearance dark; done
+            PFX=dark-
+            for m in auth trends run plandetail planended profile; do both $m -shots $m; done ;;
+          axA)
+            for i in $SMALL $LARGE; do xcrun simctl ui $i content_size accessibility-extra-extra-extra-large; done
+            PFX=ax-
+            both auth -shots auth; both auth-end -shots auth -bottom YES
+            for i in 1 3; do both onb$i -shots onb -step $i; done
+            for m in week trends history planended; do both $m -shots $m; done ;;
+          axB)
+            for i in $SMALL $LARGE; do xcrun simctl ui $i content_size accessibility-extra-extra-extra-large; done
+            PFX=ax-
+            for m in run picker plandetail profile; do both $m -shots $m; done
+            for m in run picker profile; do both $m-end -shots $m -bottom YES; done ;;
+          esac
