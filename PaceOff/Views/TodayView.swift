@@ -23,6 +23,7 @@ struct TodayView: View {
     @Environment(AppNavigation.self) private var navigation
 
     @State private var profilePresented = false
+    @State private var reasonsPresented = false
     /// The answer's buttons are open again after "Change".
     @State private var changingFeeling = false
     @Environment(\.openURL) private var openURL
@@ -37,7 +38,7 @@ struct TodayView: View {
                 if todayVM.needsFirstRun {
                     firstRunCard
                 } else {
-                    heroCard
+                    heroButton
                     windowCard
                     minimumCard
                 }
@@ -85,6 +86,7 @@ struct TodayView: View {
                     }
             }
         }
+        .sheet(isPresented: $reasonsPresented) { DayReasonsView(reasons: todayVM.reasons) }
         .navigationDestination(for: TodayDestination.self) { dest in
             switch dest {
             case .vo2Max: VO2MaxDetailView()
@@ -145,6 +147,17 @@ struct TodayView: View {
     }
 
     // MARK: - Hero (today's target)
+
+    /// The hero opens why today's run is what it is.
+    @ViewBuilder
+    private var heroButton: some View {
+        if todayVM.reasons.isEmpty {
+            heroCard
+        } else {
+            Button { reasonsPresented = true } label: { heroCard }
+                .buttonStyle(HeroButtonStyle())
+        }
+    }
 
     private var heroCard: some View {
         VStack(alignment: .leading, spacing: 10) {
@@ -213,7 +226,15 @@ struct TodayView: View {
                     .fixedSize(horizontal: false, vertical: true)
                     .padding(.trailing, 96)
             }
+            if !todayVM.reasons.isEmpty {
+                Label("Why this today", systemImage: "info.circle")
+                    .font(.system(.footnote, design: .rounded, weight: .semibold))
+                    .foregroundStyle(.white)
+                    .padding(.top, 4)
+                    .padding(.trailing, 96)
+            }
         }
+        .multilineTextAlignment(.leading)
         .heroSurface(trackSize: 150)
         .accessibilityElement(children: .combine)
     }
@@ -839,7 +860,9 @@ struct TodayView: View {
                                   ?? (actualKm >= askedKm * 0.95))
         let label: String
         let color: Color
-        if hit {
+        if let note = todayVM.todayNote {
+            label = note.headline; color = note.verdict.color
+        } else if hit {
             label = String(localized: "Target hit"); color = BrandPalette.goodText
         } else if askedKm == 0 {
             label = String(localized: "Logged"); color = .accentColor
@@ -874,6 +897,25 @@ struct TodayView: View {
                     .background(color.opacity(0.15), in: Capsule())
                     .foregroundStyle(color)
                     .padding(.bottom, 2)
+            }
+
+            // The whole note, its tip included, opens with the run.
+            if let note = todayVM.todayNote {
+                VStack(alignment: .leading, spacing: 6) {
+                    Text(note.body)
+                        .font(.system(.subheadline, design: .rounded))
+                        .foregroundStyle(.primary)
+                    if note.isReworded {
+                        Label("Written by Apple Intelligence", systemImage: "sparkles")
+                            .font(.system(.caption, design: .rounded))
+                            .foregroundStyle(.secondary)
+                    }
+                }
+                .multilineTextAlignment(.leading)
+                .fixedSize(horizontal: false, vertical: true)
+                .padding(16)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
             }
 
             if !todayVM.todayRouteCoordinates.isEmpty {
@@ -967,6 +1009,13 @@ private enum TodayDestination: Hashable {
     case readiness
 }
 
+/// The hero as a button: it dims while pressed.
+private struct HeroButtonStyle: ButtonStyle {
+    func makeBody(configuration: Configuration) -> some View {
+        configuration.label.opacity(configuration.isPressed ? 0.85 : 1)
+    }
+}
+
 private extension View {
     /// The hero's surface: the icon's blue gradient with its running track
     /// in the corner, rounded and lifted, as on Today's target card.
@@ -997,6 +1046,14 @@ private extension View {
 #Preview("Today (ran today)") {
     NavigationStack { TodayView() }
         .environment(TodayViewModel.preview(todayRun: .sample, streak: 5))
+        .environment(PreviewProfileStore.populated)
+        .environment(TrainingPlanStore.shared)
+        .environment(AppNavigation())
+}
+
+#Preview("Today (reviewed run)") {
+    NavigationStack { TodayView() }
+        .environment(TodayViewModel.preview(todayRun: .sample, streak: 5, todayNote: .sample))
         .environment(PreviewProfileStore.populated)
         .environment(TrainingPlanStore.shared)
         .environment(AppNavigation())

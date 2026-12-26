@@ -22,6 +22,33 @@ public enum NarrationCheck {
             && numberWords(in: text) == numberWords(in: original)
     }
 
+    /// True when `body` and `tip` may replace the words of a coach's note.
+    /// Stricter than a single line: the numbers keep their order, so what
+    /// was run and what was asked can't trade places; every unit stays; and
+    /// the words don't argue with the verdict or play doctor.
+    public static func accepts(body: String, tip: String, for note: CoachNote) -> Bool {
+        func fits(_ candidate: String, _ original: String) -> Bool {
+            accepts(candidate, for: original, maxLength: original.count * 3 / 2 + 20)
+                && numbersInOrder(candidate) == numbersInOrder(original)
+                && unitSigns(in: candidate) == unitSigns(in: original)
+        }
+        guard fits(body, note.body), fits(tip, note.tip) else { return false }
+        let words = "\(body) \(tip)".lowercased()
+        let original = "\(note.body) \(note.tip)".lowercased()
+        return !(medicalWords + note.verdict.contradictions).contains { words.contains($0) && !original.contains($0) }
+    }
+
+    /// "/km", "%", "km", "min" and the like, as often as they appear.
+    static func unitSigns(in text: String) -> [String] {
+        let percents = text.filter { $0 == "%" }.map(String.init)
+        let words = text.split { !$0.isLetter && $0 != "/" }.map(String.init)
+        return (percents + words.filter { units.contains($0) }).sorted()
+    }
+
+    private static let units: Set<String> = ["km", "mi", "/km", "/mi", "min", "s", "bpm"]
+
+    private static let medicalWords = ["injur", "diagnos", "treat", "medic", "doctor", "disease", "symptom", "cure", "heal"]
+
     /// An em dash anywhere, or an en dash with spaces around it. An en dash
     /// inside a range ("5:25–5:45") is fine.
     static func hasClauseDash(_ text: String) -> Bool {
@@ -31,7 +58,9 @@ public enum NarrationCheck {
     /// Every number written in digits, as written, sorted: "8.0 km ·
     /// 5:25–5:45/km" gives ["5:25", "5:45", "8.0"]. A decimal point or a
     /// colon joins digits into one number; anything else separates them.
-    static func numbers(in text: String) -> [String] {
+    static func numbers(in text: String) -> [String] { numbersInOrder(text).sorted() }
+
+    static func numbersInOrder(_ text: String) -> [String] {
         let chars = Array(text)
         var found: [String] = []
         var i = 0
@@ -50,7 +79,7 @@ public enum NarrationCheck {
             found.append(String(chars[i..<j]))
             i = j
         }
-        return found.sorted()
+        return found
     }
 
     /// Numbers written as English words ("six", "twenty", "second",
@@ -76,4 +105,25 @@ public enum NarrationCheck {
         "sixty", "seventy", "eighty", "ninety", "hundred", "thousand", "dozen",
         "first", "second", "third", "fourth", "fifth", "twice", "double", "triple", "half",
     ]
+}
+
+private extension RunVerdict {
+    /// Words that would say something else than the verdict does. English:
+    /// the model isn't asked in a language this can't check.
+    var contradictions: [String] {
+        let praise = ["perfect", "spot on", "on plan", "on target", "nailed", "well done", "great", "excellent",
+                      "as planned", "as asked", "just right"]
+        let fast = ["too fast", "too hard", "slow down"]
+        let slow = ["too slow", "speed up", "go faster", "pick up the pace"]
+        let short = ["cut short", "too short", "not enough", "missed", "fell short"]
+        let long = ["too long", "too far"]
+        return switch self {
+        case .onPlan: fast + slow + short + long
+        case .tooFast, .easyTooHard: praise + slow + short
+        case .tooSlow: praise + fast + short
+        case .cutShort: praise + long
+        case .wentLong: praise + short
+        case .unplanned: short + ["on plan", "as planned", "as asked"]
+        }
+    }
 }

@@ -30,6 +30,7 @@ public final class NotificationScheduler {
         let plan: TrainingPlan?
         let planStatus: PlanDayStatus?
         let prescription: DayPrescription?
+        let leadReason: DayReason?
         let overrideBody: String?
     }
     @ObservationIgnored private var lastDay: DayInputs?
@@ -67,12 +68,13 @@ public final class NotificationScheduler {
         plan: TrainingPlan?,
         planStatus: PlanDayStatus?,
         prescription: DayPrescription? = nil,
+        leadReason: DayReason? = nil,
         overrideBody: String? = nil
     ) {
         lastDay = DayInputs(day: Calendar.current.startOfDay(for: Date()),
                             target: target, yesterday: yesterday, currentStreak: currentStreak,
                             runs: runs, plan: plan, planStatus: planStatus, prescription: prescription,
-                            overrideBody: overrideBody)
+                            leadReason: leadReason, overrideBody: overrideBody)
         cancelDailyPushes()
 
         let defaults = AppGroup.sharedDefaults
@@ -90,6 +92,7 @@ public final class NotificationScheduler {
             planStatus: planStatus,
             prescription: prescription,
             daysSinceLastRun: target.daysSinceLastRun,
+            leadReason: leadReason,
             schedule: .stored(in: defaults),
             units: .runner
         ))
@@ -108,7 +111,8 @@ public final class NotificationScheduler {
             scheduleDailyPushes(target: day.target, yesterday: day.yesterday,
                                 currentStreak: day.currentStreak, runs: day.runs,
                                 plan: day.plan, planStatus: day.planStatus,
-                                prescription: day.prescription, overrideBody: day.overrideBody)
+                                prescription: day.prescription, leadReason: day.leadReason,
+                                overrideBody: day.overrideBody)
         } else {
             await BackgroundRefreshService.shared.refreshHealthData()
         }
@@ -159,7 +163,7 @@ public final class NotificationScheduler {
             await rescheduleToday()
         } else {
             cancelDailyPushes()
-            center.removePendingNotificationRequests(withIdentifiers: [Self.planRetunedId])
+            center.removePendingNotificationRequests(withIdentifiers: [Self.planRetunedId, Self.runReviewId])
         }
     }
 
@@ -209,6 +213,25 @@ public final class NotificationScheduler {
         center.add(UNNotificationRequest(identifier: "paceoff.bestEffort", content: content, trigger: trigger))
     }
 
+    /// The coach's note after a run, not with the pushes off. A run cut
+    /// short waits a while: it may have been a warm-up logged on its own,
+    /// and the note of the run after it then takes this one's place.
+    public func notifyRunReview(_ note: CoachNote) {
+        guard DailyPushPlanner.pushesEnabled(in: AppGroup.sharedDefaults) else { return }
+        let content = UNMutableNotificationContent()
+        content.title = note.headline
+        content.body = note.body
+        content.sound = .default
+        content.threadIdentifier = "paceoff.review"
+        let trigger = UNTimeIntervalNotificationTrigger(timeInterval: note.verdict == .cutShort ? 20 * 60 : 5, repeats: false)
+        center.add(UNNotificationRequest(identifier: Self.runReviewId, content: content, trigger: trigger))
+    }
+
+    /// The note is on screen: one still waiting has nothing to add.
+    public func cancelRunReview() {
+        center.removePendingNotificationRequests(withIdentifiers: [Self.runReviewId])
+    }
+
     private func schedule(_ push: DailyPush) {
         let content = UNMutableNotificationContent()
         content.title = "Pace Off"
@@ -252,5 +275,6 @@ public final class NotificationScheduler {
     }
 
     private static let dailyIds = DailyPush.Slot.allCases.map { NotificationScheduler.id(for: $0) }
+    nonisolated static let runReviewId = "paceoff.notification.runReview"
     private static let planRetunedId = "paceoff.notification.planRetuned"
 }

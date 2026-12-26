@@ -136,6 +136,9 @@ struct PaceOffApp: App {
             .onReceive(NotificationCenter.default.publisher(for: .paceOffMinimumChosen)) { _ in
                 Task { await todayVM.setMinimumDay(true) }
             }
+            .onReceive(NotificationCenter.default.publisher(for: .paceOffNoteChanged)) { _ in
+                Task { await todayVM.reviewTodaysRun() }
+            }
             .transition(.opacity)
     }
 
@@ -181,6 +184,8 @@ extension Notification.Name {
     /// Posted when the runner switches between kilometres and miles, so
     /// Today works the day out again in the new unit.
     static let paceOffUnitsChanged = Notification.Name("PaceOffUnitsChanged")
+    /// Posted when the runner took the original wording of a coach's note.
+    static let paceOffNoteChanged = Notification.Name("PaceOffNoteChanged")
     /// Posted when the runner chose the ten-minute minimum on a push.
     static let paceOffMinimumChosen = Notification.Name("PaceOffMinimumChosen")
 }
