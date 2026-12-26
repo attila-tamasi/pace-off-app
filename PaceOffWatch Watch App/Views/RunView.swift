@@ -44,7 +44,9 @@ private struct RunNumbers: View {
     let elapsed: (Date) -> TimeInterval
 
     private var units: UnitFormatter { .runner }
-    private var position: RunGuide.Position { guide.position(atMeters: metrics.distanceMeters) }
+    private func position(at date: Date) -> RunGuide.Position {
+        guide.position(atMeters: metrics.distanceMeters, seconds: elapsed(date))
+    }
 
     var body: some View {
         ViewThatFits(in: .vertical) {
@@ -56,7 +58,15 @@ private struct RunNumbers: View {
 
     private var content: some View {
         VStack(alignment: .leading, spacing: 4) {
-            StepLine(position: position, guide: guide, isPaused: isPaused, units: units)
+            // A run by time counts down with the clock; the others move with
+            // the distance.
+            if guide.goalSeconds == nil {
+                StepLine(position: position(at: .now), guide: guide, isPaused: isPaused, units: units)
+            } else {
+                TimelineView(.periodic(from: .now, by: 1)) { context in
+                    StepLine(position: position(at: context.date), guide: guide, isPaused: isPaused, units: units)
+                }
+            }
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
                 Text(metrics.paceSecPerKm.map(units.paceNumber) ?? "-:--")
@@ -91,7 +101,7 @@ private struct RunNumbers: View {
     /// goes.
     private var verdictLine: some View {
         Group {
-            if case .step(let index, _) = position,
+            if case .step(let index, _) = position(at: .now),
                let verdict = RunGuide.verdict(secondsPerKm: metrics.paceSecPerKm, for: guide.steps[index]) {
                 switch verdict {
                 case .tooFast: Label("Slow down", systemImage: "arrow.down").foregroundStyle(.orange)
@@ -140,7 +150,7 @@ enum RunClock {
 }
 
 /// What the runner is on: "Run 2 of 4 · 640 m", "Easy jog · 180 m",
-/// "3.2 km to go", "Goal reached", "Paused".
+/// "3.2 km to go", "8 min to go", "Goal reached", "Paused".
 private struct StepLine: View {
     let position: RunGuide.Position
     let guide: RunGuide
@@ -159,6 +169,8 @@ private struct StepLine: View {
                     Label("Goal reached", systemImage: "checkmark.circle.fill")
                 case .step(let index, let remaining):
                     step(index, left: shown(remaining))
+                case .timed(let remaining):
+                    Text("\(Int((remaining / 60).rounded(.up))) min to go")
                 }
             }
         }

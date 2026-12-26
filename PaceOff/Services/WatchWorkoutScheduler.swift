@@ -127,12 +127,16 @@ public final class WatchWorkoutScheduler {
     }
 
     private static func step(_ step: PaceOff.WorkoutStep) -> WorkoutKit.WorkoutStep {
-        WorkoutKit.WorkoutStep(goal: .distance(step.distanceMeters, .meters), alert: alert(step))
+        WorkoutKit.WorkoutStep(goal: goal(step), alert: alert(step))
+    }
+
+    private static func goal(_ step: PaceOff.WorkoutStep) -> WorkoutGoal {
+        step.durationSeconds.map { .time($0, .seconds) } ?? .distance(step.distanceMeters, .meters)
     }
 
     private static func intervalStep(_ step: PaceOff.WorkoutStep) -> IntervalStep {
         var interval = IntervalStep(step.purpose == .recovery ? .recovery : .work)
-        interval.step.goal = .distance(step.distanceMeters, .meters)
+        interval.step.goal = goal(step)
         interval.step.alert = alert(step)
         return interval
     }

@@ -20,6 +20,7 @@ struct TodayView: View {
     @Environment(TodayViewModel.self) private var todayVM
     @Environment(ProfileStore.self) private var profileStore
     @Environment(TrainingPlanStore.self) private var planStore
+    @Environment(AppNavigation.self) private var navigation
 
     @State private var profilePresented = false
     /// The answer's buttons are open again after "Change".
@@ -37,6 +38,7 @@ struct TodayView: View {
                     firstRunCard
                 } else {
                     heroCard
+                    minimumCard
                 }
 
                 fitnessWarning
@@ -154,7 +156,7 @@ struct TodayView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                if let tone = todayVM.target?.tone {
+                if !todayVM.isMinimumDay, let tone = todayVM.target?.tone {
                     Text(tone.displayName.uppercased())
                         .font(.system(.caption2, design: .rounded, weight: .bold))
                         .kerning(0.8)
@@ -166,14 +168,14 @@ struct TodayView: View {
             }
 
             HStack(alignment: .firstTextBaseline, spacing: 6) {
-                Text(heroDistance ?? (isPlanRestDay ? String(localized: "Rest") : "--"))
+                Text(heroGoal?.number ?? (isPlanRestDay ? String(localized: "Rest") : "--"))
                     .scaledFont(size: 76, weight: .heavy, design: .rounded)
                     .foregroundStyle(.white)
                     .contentTransition(.numericText())
                     .lineLimit(1)
                     .minimumScaleFactor(0.6)
-                if heroDistance != nil {
-                    Text(units.unit.symbol)
+                if let unit = heroGoal?.unit {
+                    Text(unit)
                         .font(.system(.title2, design: .rounded, weight: .semibold))
                         .foregroundStyle(.white.opacity(0.8))
                 }
@@ -206,6 +208,63 @@ struct TodayView: View {
         .heroSurface(trackSize: 150)
         .accessibilityElement(children: .combine)
     }
+
+    // MARK: - Ten-minute minimum
+
+    /// Under the hero, on a day with a run still ahead: swap it for ten easy
+    /// minutes (`MinimumDay`). Once chosen, the way back, and after a few
+    /// short days in a week, the way to an easier plan.
+    @ViewBuilder
+    private var minimumCard: some View {
+        if todayVM.isMinimumDay, todayVM.prescription?.isDone == false {
+            minimumRow(title: "Just 10 minutes today",
+                       text: "They count as today's run. Feeling good out there? Keep going.",
+                       button: "Undo", choosing: false)
+        } else if todayVM.prescription?.canBeMinimum == true {
+            minimumRow(title: "Not feeling it today?",
+                       text: "Run 10 easy minutes instead. The day still counts.",
+                       button: "Just 10 minutes", choosing: true)
+        }
+    }
+
+    private func minimumRow(title: LocalizedStringKey, text: LocalizedStringKey,
+                            button: LocalizedStringKey, choosing: Bool) -> some View {
+        VStack(alignment: .leading, spacing: 10) {
+            VStack(alignment: .leading, spacing: 4) {
+                Text(title)
+                    .font(.system(.headline, design: .rounded))
+                Text(text)
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
+            .fixedSize(horizontal: false, vertical: true)
+            .accessibilityElement(children: .combine)
+
+            Button {
+                Task { await todayVM.setMinimumDay(choosing) }
+            } label: {
+                Text(button)
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+
+            if !choosing, shortDays >= MinimumDay.easierPlanFromDays, planStore.activePlan != nil {
+                Divider()
+                Text("That's \(shortDays) short days in a week. An easier plan may suit you better right now.")
+                    .font(.system(.subheadline, design: .rounded))
+                    .fixedSize(horizontal: false, vertical: true)
+                Button("See plans") { navigation.tab = .plan }
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+        .padding(.top, 12)
+    }
+
+    private var shortDays: Int { MinimumDay.countInLastWeek(todayVM.minimumDays, today: Date()) }
 
     // MARK: - Fitness warning
 
@@ -309,11 +368,17 @@ struct TodayView: View {
         .heroSurface(trackSize: 120)
     }
 
-    /// The day's distance: the prescription's ("8", "10.8"), else the
-    /// target's whole km. Nil on a plan rest day and before any target.
-    private var heroDistance: String? {
-        if let prescription = todayVM.prescription { return prescription.distanceText(in: units) }
-        return todayVM.target.map { "\(units.wholeUnits($0.distanceMeters, capMeters: $0.capMeters))" }
+    /// What the day asks for: the prescription's distance ("8", "10.8") or
+    /// minutes, else the target's whole km. Nil on a plan rest day and
+    /// before any target.
+    private var heroGoal: (number: String, unit: String)? {
+        if let prescription = todayVM.prescription {
+            if let minutes = prescription.minutes { return ("\(minutes)", String(localized: "min")) }
+            return prescription.distanceText(in: units).map { ($0, units.unit.symbol) }
+        }
+        return todayVM.target.map {
+            ("\(units.wholeUnits($0.distanceMeters, capMeters: $0.capMeters))", units.unit.symbol)
+        }
     }
 
     /// The runner's unit (kilometres or miles).
@@ -355,6 +420,7 @@ struct TodayView: View {
         case .cutForRed?: line += String(localized: ", cut to an easy run")
         case .easedAfterBreak?: line += String(localized: ", restarting easy")
         case .restForUnwell?: line += String(localized: ", rest today: you're unwell")
+        case .minimumByChoice?: return line + String(localized: ", just 10 minutes today")
         case nil: break
         }
         if todayVM.prescription?.cappedAtMeters != nil {
@@ -660,7 +726,7 @@ struct TodayView: View {
             askedKm = Double(todayVM.target?.displayedDistanceKm ?? 0)
         }
         let actualKm = run.distanceKm
-        let hit = askedKm > 0 && (todayVM.prescription?.isMet(byRunMeters: run.distanceMeters)
+        let hit = askedKm > 0 && (todayVM.prescription?.isMet(by: run)
                                   ?? (actualKm >= askedKm * 0.95))
         let label: String
         let color: Color
@@ -668,6 +734,9 @@ struct TodayView: View {
             label = String(localized: "Target hit"); color = BrandPalette.goodText
         } else if askedKm == 0 {
             label = String(localized: "Logged"); color = .accentColor
+        } else if let seconds = todayVM.prescription?.durationSeconds {
+            label = String(localized: "Short by \(Int(((seconds - run.durationSeconds) / 60).rounded(.up))) min")
+            color = BrandPalette.cautionText
         } else {
             label = String(localized: "Short by \(units.distanceOneDecimal((askedKm - actualKm) * 1000))")
             color = BrandPalette.cautionText
@@ -819,6 +888,15 @@ private extension View {
 #Preview("Today (ran today)") {
     NavigationStack { TodayView() }
         .environment(TodayViewModel.preview(todayRun: .sample, streak: 5))
+        .environment(PreviewProfileStore.populated)
+        .environment(TrainingPlanStore.shared)
+        .environment(AppNavigation())
+}
+
+#Preview("Today (ten-minute minimum)") {
+    NavigationStack { TodayView() }
+        .environment(TodayViewModel.preview(
+            voiceLine: "10 easy minutes. Getting out the door is the whole job.", minimumChosen: true))
         .environment(PreviewProfileStore.populated)
         .environment(TrainingPlanStore.shared)
         .environment(AppNavigation())

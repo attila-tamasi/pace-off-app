@@ -43,6 +43,10 @@ public enum AppGroup {
         public static let bestEfforts = "paceoff.bestEfforts"
         /// Today's answer to "How do you feel?" (`CheckIn`, JSON).
         public static let checkIn = "paceoff.checkIn"
+        /// When the runner chose today's ten easy minutes (`MinimumDay`).
+        public static let minimumDay = "paceoff.minimumDay"
+        /// The day's run in minutes, set only when it's asked for by time.
+        public static let lastDayMinutes = "paceoff.lastDayMinutes"
         /// Kilometres or miles (`DistanceUnit`); unset follows the locale.
         public static let distanceUnit = "paceoff.distanceUnit"
         /// Whom the VO₂ max range compares with (`ReferenceSex`), picked by

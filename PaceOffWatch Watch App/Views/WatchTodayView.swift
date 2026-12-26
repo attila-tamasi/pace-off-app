@@ -51,15 +51,15 @@ struct WatchTodayView: View {
 
     private func headline(_ day: WatchDay) -> some View {
         VStack(alignment: .leading, spacing: 2) {
-            if let distance = day.distanceMeters {
+            if let goal = day.goal(in: units) {
                 Text(day.title)
                     .font(.headline)
                 HStack(alignment: .firstTextBaseline, spacing: 4) {
-                    Text(units.number(distance))
+                    Text(goal.number)
                         .scaledFont(size: 48, weight: .bold, design: .rounded)
                         .lineLimit(1)
                         .minimumScaleFactor(0.6)
-                    Text(units.unit.symbol)
+                    Text(goal.unit)
                         .font(.title3)
                         .foregroundStyle(.secondary)
                 }

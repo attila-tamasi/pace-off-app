@@ -27,6 +27,10 @@ public enum VoiceState: Sendable, Equatable {
     case raceDay(km: Double)
     /// The runner said they're unwell: rest, whatever the plan said.
     case unwellRest
+    /// The runner chose ten easy minutes (`MinimumDay`).
+    case minimumDay
+    /// And ran them.
+    case minimumDone
 
     /// `target.daysSinceLastRun` counts calendar days back to the last run:
     /// 0 means the runner already ran today, 1 that the last run was
@@ -49,6 +53,10 @@ public enum VoiceState: Sendable, Equatable {
                 prescription: DayPrescription? = nil) {
         if prescription?.adjustment == .restForUnwell {
             self = .unwellRest
+            return
+        }
+        if let prescription, prescription.adjustment == .minimumByChoice {
+            self = prescription.isDone ? .minimumDone : .minimumDay
             return
         }
         let planDay = prescription?.source == .plan ? prescription : nil
@@ -177,6 +185,10 @@ public struct VoiceCopy: Sendable {
             return String(localized: "Race day. \(format(km)) \(units.unit.symbol). Start controlled.")
         case .unwellRest:
             return String(localized: "You said you're unwell. Rest today: getting well comes first.")
+        case .minimumDay:
+            return String(localized: "\(MinimumDay.minutes) easy minutes. Just get out the door.")
+        case .minimumDone:
+            return String(localized: "You went anyway. That counts.")
         }
     }
 
@@ -222,6 +234,10 @@ public struct VoiceCopy: Sendable {
             return String(localized: "Race day: \(format(km)) \(units.unit.symbol). Start controlled and let the taper work.")
         case .unwellRest:
             return String(localized: "You said you're unwell, so no run today. Rest and get well.")
+        case .minimumDay:
+            return String(localized: "\(MinimumDay.minutes) easy minutes. Getting out the door is the whole job.")
+        case .minimumDone:
+            return String(localized: "You didn't feel like it and went anyway. Today counts.")
         }
     }
 

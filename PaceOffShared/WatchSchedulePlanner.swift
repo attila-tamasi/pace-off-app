@@ -41,6 +41,14 @@ public enum WatchSchedulePlanner {
                   // Midday, so the plan's own calendar lands on the same day.
                   let midday = calendar.date(byAdding: .hour, value: 12, to: day)
             else { continue }
+            if offset == 0, let prescription, prescription.source == .plan,
+               let seconds = prescription.durationSeconds, let meters = prescription.distanceMeters {
+                result.append(ScheduledRun(
+                    day: day,
+                    displayName: "\(WorkoutKind.easy.displayName) · \(Int((seconds / 60).rounded())) min",
+                    blocks: .easy(seconds: seconds, estimatedMeters: meters)))
+                continue
+            }
             let workout: Workout?
             if offset == 0, let prescription, prescription.source == .plan {
                 workout = prescription.runWorkout

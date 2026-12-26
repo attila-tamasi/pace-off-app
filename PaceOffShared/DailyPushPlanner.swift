@@ -44,11 +44,14 @@ public struct DailyPush: Equatable, Sendable {
     public let slot: Slot
     public let fireDate: Date
     public let body: String
+    /// The push carries the "Just 10 minutes" button (`MinimumDay`).
+    public let offersMinimum: Bool
 
-    public init(slot: Slot, fireDate: Date, body: String) {
+    public init(slot: Slot, fireDate: Date, body: String, offersMinimum: Bool = false) {
         self.slot = slot
         self.fireDate = fireDate
         self.body = body
+        self.offersMinimum = offersMinimum
     }
 }
 
@@ -150,6 +153,8 @@ public struct DailyPushPlanner: Sendable {
     public func pushes(for inputs: Inputs) -> [DailyPush] {
         // Unwell: a rest day whatever the plan said, with one morning push.
         let unwell = inputs.prescription?.adjustment == .restForUnwell
+        // Ten easy minutes by the runner's own choice, and nothing else.
+        let minimum = inputs.prescription?.adjustment == .minimumByChoice
         let isPlanRestDay = unwell || (inputs.planStatus?.isRestDay ?? false)
         let planWorkout = isPlanRestDay ? nil : inputs.planStatus?.workout
         // The plan's run as the day's prescription has it: eased or cut
@@ -159,7 +164,9 @@ public struct DailyPushPlanner: Sendable {
         // without one, any run counts. A short shakeout doesn't tick off a
         // planned long run.
         let doneToday: Bool
-        if let planRun {
+        if minimum {
+            doneToday = inputs.prescription?.isDone ?? false
+        } else if let planRun {
             doneToday = planRun.isDone
         } else if planWorkout != nil {
             doneToday = inputs.planStatus?.isCompleted ?? false
@@ -168,10 +175,12 @@ public struct DailyPushPlanner: Sendable {
         }
 
         // A session already logged in Health drops out of the pushes.
-        let strength = unwell ? nil : inputs.planStatus?.pendingStrength
+        let strength = unwell || minimum ? nil : inputs.planStatus?.pendingStrength
         let trainingBreak = TrainingBreak(days: inputs.daysSinceLastRun)
         var body = inputs.body
-        if let planRun, let run = planRun.runWorkout {
+        if minimum {
+            // The voice line says it all: no plan workout, no word of a break.
+        } else if let planRun, let run = planRun.runWorkout {
             // The prescription alone, so a push never names two distances.
             body = "\(Self.planLine(run, then: strength, units: inputs.units))."
             if let trainingBreak {
@@ -235,7 +244,8 @@ public struct DailyPushPlanner: Sendable {
             pushes.append(DailyPush(
                 slot: .afternoon,
                 fireDate: time(of: .afternoon, in: inputs.schedule, on: inputs.now),
-                body: "Reminder: \(body)"
+                body: "Reminder: \(body)",
+                offersMinimum: inputs.prescription?.canBeMinimum ?? false
             ))
             if skippedDaysThisWeek(runs: inputs.runs, plan: inputs.plan, now: inputs.now) > 0 {
                 pushes.append(DailyPush(
