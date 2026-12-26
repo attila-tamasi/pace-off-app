@@ -1,0 +1,36 @@
+name: Shots (temporary)
+on:
+  push:
+    branches: [claude/project-thread-1fcjeo]
+jobs:
+  shots:
+    runs-on: macos-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo xcode-select -s "$(ls -d /Applications/Xcode*.app | sort -V | tail -1)"
+      - name: Build
+        run: |
+          set -o pipefail
+          xcodebuild build -project PaceOff.xcodeproj -scheme PaceOff -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build CODE_SIGNING_ALLOWED=NO | grep -E "error|BUILD"
+      - name: Shoot
+        run: |
+          ID=$(xcrun simctl list devices available | grep -E '^ +iPhone' | head -1 | grep -oE '[0-9A-F-]{36}')
+          xcrun simctl boot $ID; xcrun simctl bootstatus $ID
+          xcrun simctl install $ID build/Build/Products/Debug-iphonesimulator/PaceOff.app
+          shot() { n=$1; shift
+            xcrun simctl terminate $ID com.paceoff.app || true
+            xcrun simctl launch $ID com.paceoff.app -shots "$@"; sleep 8
+            xcrun simctl io $ID screenshot $n.png >/dev/null 2>&1
+            sips -Z 1300 -s format jpeg -s formatOptions 65 $n.png --out $n.jpg >/dev/null
+            echo "SHOT_BEGIN $n"; base64 -b 4000 -i $n.jpg; echo "SHOT_END $n"; }
+          shot warm falling
+          shot falling falling
+          shot regular regular
+          shot screen screen
+          xcrun simctl ui $ID appearance dark
+          shot dark falling
+          xcrun simctl ui $ID appearance light
+          xcrun simctl ui $ID content_size accessibility-extra-extra-extra-large
+          shot large falling

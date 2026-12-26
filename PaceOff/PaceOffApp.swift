@@ -59,7 +59,9 @@ struct PaceOffApp: App {
 
     var body: some Scene {
         WindowGroup {
-            content
+            Group {
+                if ProcessInfo.processInfo.arguments.contains("-shots") { ShotHost() } else { content }
+            }
                 .environment(health)
                 .environment(notifications)
                 .environment(todayVM)
@@ -183,4 +185,33 @@ extension Notification.Name {
     static let paceOffUnitsChanged = Notification.Name("PaceOffUnitsChanged")
     /// Posted when the runner chose the ten-minute minimum on a push.
     static let paceOffMinimumChosen = Notification.Name("PaceOffMinimumChosen")
+}
+
+// TEMPORARY: screenshots on CI, removed before review.
+struct ShotHost: View {
+    @State private var ready = false
+    private var mode: String { ProcessInfo.processInfo.arguments.last ?? "" }
+    var body: some View {
+        let regular = mode == "regular"
+        let readings = regular ? VO2MaxSnapshot.samples : VO2MaxSnapshot.samplesFalling
+        let runs = regular ? RunRecord.samplesEvery(2, from: 1) : RunRecord.samplesEvery(3, from: 28)
+        NavigationStack {
+            if mode == "screen" {
+                if ready { VO2MaxDetailView().environment(AppNavigation()) }
+            } else {
+                ScrollView {
+                    if let forecast = VO2MaxForecast(readings: readings, runs: runs, trainingBreak: regular ? nil : TrainingBreak(days: 28),
+                                                     range: .average(age: 44, sex: .male), today: Date()) {
+                        VO2MaxForecastCard(forecast: forecast, readings: readings).padding(20)
+                    }
+                }
+                .background(Color(.systemGroupedBackground))
+            }
+        }
+        .onAppear {
+            VO2MaxDetailView.previewData = (VO2MaxSnapshot.samplesFalling, 44, .male, 28, RunRecord.samplesEvery(3, from: 28))
+            ready = true
+        }
+        .defaultScrollAnchor(mode == "screen" ? .center : nil)
+    }
 }
