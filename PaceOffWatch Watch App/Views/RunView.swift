@@ -59,7 +59,7 @@ private struct RunNumbers: View {
             StepLine(position: position, guide: guide, isPaused: isPaused, units: units)
 
             HStack(alignment: .firstTextBaseline, spacing: 4) {
-                Text(metrics.paceSecPerKm.map(units.paceNumber) ?? "–:––")
+                Text(metrics.paceSecPerKm.map(units.paceNumber) ?? "-:--")
                     .scaledFont(size: 44, weight: .bold, design: .rounded)
                     .monospacedDigit()
                     .lineLimit(1)
@@ -115,7 +115,7 @@ private struct RunNumbers: View {
 
     private var heart: some View {
         Label {
-            Text(metrics.heartRate.map { "\(Int($0.rounded()))" } ?? "––")
+            Text(metrics.heartRate.map { "\(Int($0.rounded()))" } ?? "--")
                 .privacySensitive()
         } icon: {
             Image(systemName: "heart.fill").foregroundStyle(.pink)
@@ -128,10 +128,10 @@ private struct RunNumbers: View {
 }
 
 enum RunClock {
-    /// "42:07", "1:02:07", or "42:––" when the seconds would be stale.
+    /// "42:07", "1:02:07", or "42:--" when the seconds would be stale.
     static func text(_ elapsed: TimeInterval, showsSeconds: Bool) -> String {
         let total = max(0, Int(elapsed))
-        let seconds = showsSeconds ? String(format: "%02d", total % 60) : "––"
+        let seconds = showsSeconds ? String(format: "%02d", total % 60) : "--"
         let minutes = (total % 3_600) / 60
         return total >= 3_600
             ? "\(total / 3_600):\(String(format: "%02d", minutes)):\(seconds)"
@@ -216,7 +216,7 @@ struct FigureRow: View {
             Text(label)
                 .font(.footnote)
                 .foregroundStyle(.secondary)
-            Text(value ?? "–")
+            Text(value ?? "--")
                 .font(.system(.title3, design: .rounded, weight: .semibold))
                 .monospacedDigit()
         }
