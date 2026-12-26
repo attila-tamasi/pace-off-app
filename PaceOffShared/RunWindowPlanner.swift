@@ -41,11 +41,20 @@ public struct RunWindow: Sendable, Equatable {
     /// Over 25 °C feels-like in some hour of the window: go by effort, not
     /// pace.
     public let goByEffort: Bool
+    /// The mean feels-like temperature over the window.
+    public let feelsLikeC: Double
+    /// Some hour of the window is after dark.
+    public let isDark: Bool
     /// "Dry and 12 °C 07:00–09:00; rain from 16:00".
     public let reason: String
 
     /// Said beside a pace band when `goByEffort`.
     public static var effortNote: String { String(localized: "Go by effort, not pace.") }
+    /// Said in the push when `isDark`. Check In is Apple's: it tells a
+    /// contact when the runner is back.
+    public static var darkNote: String {
+        String(localized: "It's dark then: a Check In in Messages lets someone know you're back.")
+    }
     /// Apple's trademark line for data from Apple Weather, with its logo.
     public static let attribution = "\u{F8FF} Weather"
 }
@@ -171,6 +180,8 @@ public enum RunWindowPlanner {
                          end: last.date.addingTimeInterval(3_600),
                          isClear: isClear,
                          goByEffort: best.contains(where: isHot),
+                         feelsLikeC: best.reduce(0) { $0 + $1.feelsLikeC } / Double(best.count),
+                         isDark: best.contains { !$0.isDaylight },
                          reason: reason)
     }
 

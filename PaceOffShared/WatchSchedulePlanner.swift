@@ -50,14 +50,16 @@ public enum WatchSchedulePlanner {
                 continue
             }
             let workout: Workout?
+            var easyPace = DayPrescription.easyPaceBand(in: plan, today: midday)
             if offset == 0, let prescription, prescription.source == .plan {
                 workout = prescription.runWorkout
+                easyPace = prescription.easyPaceBand(in: plan, today: midday)
             } else {
                 workout = plan.todayDay(today: midday)?.workout
             }
             guard let workout,
                   let blocks = WorkoutBlocks.make(workout, goal: plan.goal, tier: plan.tier,
-                                                  easyPace: DayPrescription.easyPaceBand(in: plan, today: midday))
+                                                  easyPace: easyPace)
             else { continue }
             result.append(ScheduledRun(day: day, displayName: displayName(workout), blocks: blocks))
         }

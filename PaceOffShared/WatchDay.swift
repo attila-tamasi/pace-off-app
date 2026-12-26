@@ -95,7 +95,7 @@ public struct WatchDay: Codable, Equatable, Sendable {
         let blocks = plan.flatMap { plan in
             prescription.runWorkout.flatMap {
                 WorkoutBlocks.make($0, goal: plan.goal, tier: plan.tier,
-                                   easyPace: DayPrescription.easyPaceBand(in: plan, today: now))
+                                   easyPace: prescription.easyPaceBand(in: plan, today: now))
             }
         }
         self.init(computedAt: now,
@@ -104,7 +104,8 @@ public struct WatchDay: Codable, Equatable, Sendable {
                   distanceMeters: prescription.distanceMeters,
                   paceMinSecPerKm: prescription.paceMinSecPerKm,
                   paceMaxSecPerKm: prescription.paceMaxSecPerKm,
-                  notes: [prescription.adjustmentNote, prescription.capNote(in: units)].compactMap { $0 },
+                  notes: [prescription.adjustmentNote, prescription.capNote(in: units),
+                          prescription.heat?.note()].compactMap { $0 },
                   voiceLine: voiceLine,
                   strengthSummary: prescription.strength?.summary,
                   isDone: prescription.kind == .strength ? strengthDone : prescription.isDone,

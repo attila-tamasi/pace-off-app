@@ -3,6 +3,7 @@
 
 import Foundation
 import SwiftUI
+import UIKit
 import CoreLocation
 import Observation
 import WidgetKit
@@ -109,6 +110,7 @@ public final class TodayViewModel {
         guard AppGroup.isRunnerSetUp, let snapshot = sync.snapshot else { return }
         if sync.isFresh { TrainingPlanStore.shared.advanceRunWalk(with: snapshot) }
         applySnapshot(snapshot)
+        lastSnapshot = (snapshot, sync.isFresh)
 
         // Today's GPS route — kept out of the cache because it's bulky and
         // only consumed by this view. Re-pulled on every refresh.
@@ -116,12 +118,24 @@ public final class TodayViewModel {
             ? await HealthKitService.shared.fetchTodayRunRoute()
             : []
 
-        lastSnapshot = (snapshot, sync.isFresh)
         await handOffDay(snapshot, isFresh: sync.isFresh)
 
-        // On its own, so a slow forecast doesn't hold the refresh open: the
-        // window card and the pushes follow it when it comes.
+        // On its own, so a slow forecast doesn't hold the refresh open.
+        // Today follows it when it comes (`forecastChanged`).
         Task { await RunWeatherService.shared.refresh(inForeground: true) }
+    }
+
+    /// A new forecast, or none any more: the heat may change today's paces,
+    /// so everything that shows the day follows. Not in the background,
+    /// where `BackgroundRefreshService` does it from its own Health read,
+    /// nor from another day's snapshot: becoming active refreshes both.
+    public func forecastChanged() async {
+        guard AppGroup.isRunnerSetUp, UIApplication.shared.applicationState != .background,
+              let last = lastSnapshot,
+              !last.isFresh || Calendar.current.isDateInToday(last.snapshot.lastSyncedAt)
+        else { return }
+        applySnapshot(last.snapshot)
+        await handOffDay(last.snapshot, isFresh: last.isFresh)
     }
 
     /// When to run today, by the forecast. Nil without a fresh one, once
@@ -131,8 +145,7 @@ public final class TodayViewModel {
         if let previewWindow { return previewWindow }
         #endif
         guard let prescription, !prescription.isDone else { return nil }
-        let start = DailyPushPlanner.Schedule.stored(in: AppGroup.sharedDefaults).windowStart(now: Date())
-        return RunForWeather(prescription)?.window(in: RunWeatherService.shared.forecast, from: start)
+        return prescription.window(in: RunWeatherService.shared.forecast, now: Date())
     }
 
     #if DEBUG
@@ -323,7 +336,7 @@ public final class TodayViewModel {
             minimumChosen: MinimumDay.isChosen(in: defaults, now: now),
             longestRunTodaySeconds: DayPrescription.longestRunSeconds(on: now, in: runs),
             units: .runner
-        )
+        )?.eased(for: RunWeatherService.shared.forecast, now: now)
         self.yesterday = mostRecentRunBefore(today: now, in: runs)
         self.lastRunDate = self.yesterday?.startDate ?? snapshot.lastRunBeforeToday
         self.trainingBreak = self.readiness?.feeling == .unwell

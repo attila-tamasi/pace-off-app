@@ -22,6 +22,8 @@ public struct LedgerPrescription: Codable, Equatable, Sendable {
     public let durationSeconds: Double?
     public let paceMinSecPerKm: Double?
     public let paceMaxSecPerKm: Double?
+    /// The heat the pace band above was eased for, nil when it wasn't.
+    public let heat: HeatEasing?
     /// What readiness did to the plan's workout, nil when nothing.
     public let adjustment: DayPrescription.Adjustment?
     /// The distance the single-run cap kept the run to, when it cut it.
@@ -39,6 +41,7 @@ public struct LedgerPrescription: Codable, Equatable, Sendable {
         durationSeconds = day.durationSeconds
         paceMinSecPerKm = day.paceMinSecPerKm
         paceMaxSecPerKm = day.paceMaxSecPerKm
+        heat = day.heat
         adjustment = day.adjustment
         cappedAtMeters = day.cappedAtMeters
         let planDistance = day.planWorkout?.distanceMeters

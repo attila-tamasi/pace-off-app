@@ -350,6 +350,12 @@
 		F40EDD3E10417286248FD113 /* RunWeatherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = 950D835B6E771233A8FF94BB /* RunWeatherService.swift */; };
 		36B31F1096197BFA1870DC7F /* WeatherSourcesLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 4AD32F50D5C60D728F766E92 /* WeatherSourcesLink.swift */; };
 		FE16DB3D0E8B93AF7C73B278 /* RunForecastTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 25154E53603B86C1981B5432 /* RunForecastTests.swift */; };
+		8612EA8322764D77C15814A8 /* HeatEasing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976C360D58B52FFFAE23E163 /* HeatEasing.swift */; };
+		E6406040E97E4E5DAF20ED78 /* HeatEasing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976C360D58B52FFFAE23E163 /* HeatEasing.swift */; };
+		24957E618E484D1AA3394429 /* HeatEasing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976C360D58B52FFFAE23E163 /* HeatEasing.swift */; };
+		46836E7FEA758DDB810B19C6 /* HeatEasing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976C360D58B52FFFAE23E163 /* HeatEasing.swift */; };
+		0A616A8526D33D3054D9AB06 /* HeatEasing.swift in Sources */ = {isa = PBXBuildFile; fileRef = 976C360D58B52FFFAE23E163 /* HeatEasing.swift */; };
+		55387151F75C3A1D7B410D43 /* HeatEasingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 47979BD1F6EAF41C461B532B /* HeatEasingTests.swift */; };
 		B0F9525DFED97DA77617F4F1 /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
 		BCB8340E0942B300552E959E /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
 		C711AABE7531C27064ED5D46 /* VO2MaxForecast.swift in Sources */ = {isa = PBXBuildFile; fileRef = A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */; };
@@ -597,6 +603,8 @@
 		950D835B6E771233A8FF94BB /* RunWeatherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunWeatherService.swift; sourceTree = "<group>"; };
 		4AD32F50D5C60D728F766E92 /* WeatherSourcesLink.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = WeatherSourcesLink.swift; sourceTree = "<group>"; };
 		25154E53603B86C1981B5432 /* RunForecastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RunForecastTests.swift; sourceTree = "<group>"; };
+		976C360D58B52FFFAE23E163 /* HeatEasing.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeatEasing.swift; sourceTree = "<group>"; };
+		47979BD1F6EAF41C461B532B /* HeatEasingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HeatEasingTests.swift; sourceTree = "<group>"; };
 		A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxForecast.swift; sourceTree = "<group>"; };
 		78A50FBB1B83BFE881993F6B /* VO2MaxForecastCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxForecastCard.swift; sourceTree = "<group>"; };
 		CE89BE0F66FDA9ADF657F77C /* VO2MaxForecastTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxForecastTests.swift; sourceTree = "<group>"; };
@@ -635,6 +643,7 @@
 			isa = PBXGroup;
 			children = (
 				1474EF4A70AA8396D77979A5 /* RunWalk.swift */,
+				976C360D58B52FFFAE23E163 /* HeatEasing.swift */,
 				A91BC1FE2CC6C51947AEF400 /* VO2MaxForecast.swift */,
 				7F0713F6BB3149CF329C60A7 /* RunForecast.swift */,
 				69CA9FC54C51BF35D768B917 /* MinimumDay.swift */,
@@ -688,6 +697,7 @@
 			isa = PBXGroup;
 			children = (
 				C48067061D429458163481FA /* RunWalkTests.swift */,
+				47979BD1F6EAF41C461B532B /* HeatEasingTests.swift */,
 				CE89BE0F66FDA9ADF657F77C /* VO2MaxForecastTests.swift */,
 				25154E53603B86C1981B5432 /* RunForecastTests.swift */,
 				E0359CB22B8F9954E819FA4B /* MinimumDayTests.swift */,
@@ -1160,6 +1170,8 @@
 			files = (
 				8C62E338794140573DD4F361 /* RunWalkTests.swift in Sources */,
 				6C33C0A517D04B14746BA6EB /* RunWalk.swift in Sources */,
+				55387151F75C3A1D7B410D43 /* HeatEasingTests.swift in Sources */,
+				24957E618E484D1AA3394429 /* HeatEasing.swift in Sources */,
 				8DB7B02DC68B0A13804AECED /* VO2MaxForecastTests.swift in Sources */,
 				C711AABE7531C27064ED5D46 /* VO2MaxForecast.swift in Sources */,
 				FE16DB3D0E8B93AF7C73B278 /* RunForecastTests.swift in Sources */,
@@ -1255,6 +1267,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				1186A141482B52D983C05698 /* RunWalk.swift in Sources */,
+				E6406040E97E4E5DAF20ED78 /* HeatEasing.swift in Sources */,
 				BCB8340E0942B300552E959E /* VO2MaxForecast.swift in Sources */,
 				E6D68425D3F8A84FB899A8A0 /* RunForecast.swift in Sources */,
 				88B1A1F71E9276C7A4400E29 /* MinimumDay.swift in Sources */,
@@ -1312,6 +1325,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				142620639CC3C36287651604 /* RunWalk.swift in Sources */,
+				46836E7FEA758DDB810B19C6 /* HeatEasing.swift in Sources */,
 				3BC4ADE2FC99B6E0F3E4D39E /* VO2MaxForecast.swift in Sources */,
 				75CC1FB045DB68D8AF3A0415 /* RunForecast.swift in Sources */,
 				BF36B03998FDA891F0D22055 /* MinimumDay.swift in Sources */,
@@ -1374,6 +1388,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				41FBB36BD05D0D5898023B82 /* RunWalk.swift in Sources */,
+				8612EA8322764D77C15814A8 /* HeatEasing.swift in Sources */,
 				198B0C101843E5CB1627D7D1 /* VO2MaxForecastCard.swift in Sources */,
 				B0F9525DFED97DA77617F4F1 /* VO2MaxForecast.swift in Sources */,
 				36B31F1096197BFA1870DC7F /* WeatherSourcesLink.swift in Sources */,
@@ -1478,6 +1493,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				8CAA2E4EE2C58AE26D7E5C2D /* RunWalk.swift in Sources */,
+				0A616A8526D33D3054D9AB06 /* HeatEasing.swift in Sources */,
 				5BCB58D55FFFE85290254C81 /* VO2MaxForecast.swift in Sources */,
 				1AD2B8C16A405F0D8CE87271 /* RunForecast.swift in Sources */,
 				98168B496A8151F37E915965 /* MinimumDay.swift in Sources */,

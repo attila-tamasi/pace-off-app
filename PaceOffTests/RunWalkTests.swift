@@ -322,9 +322,14 @@ final class RunWalkTests: XCTestCase {
         XCTAssertEqual(fiveK.currentWeekIndex(today: day(8)), 1)
     }
 
-    func testForecastPlacesTheWholeSessionWithoutAPace() {
+    func testForecastPlacesTheWholeSessionAndTheHeatLeavesItAlone() {
         let session = RunWalkPlanner.weeks[3]
-        XCTAssertEqual(RunForWeather(Workout(session)),
-                       RunForWeather(minutes: Double(session.totalSeconds) / 60, hasPace: false))
+        let run = RunForWeather(minutes: Double(session.totalSeconds) / 60)
+        XCTAssertEqual(RunForWeather(Workout(session)), run)
+        let today = DayPrescription.make(planStatus: PlanDayStatus(workout: Workout(session), isCompleted: false),
+                                         readiness: nil, target: nil, easyPace: nil)
+        XCTAssertEqual(today.flatMap { RunForWeather($0) }, run)
+        XCTAssertNotNil(today?.runWalk)
+        XCTAssertEqual(today?.eased(forFeelsLikeC: 30), today, "a session has no pace to slow")
     }
 }
