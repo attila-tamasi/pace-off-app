@@ -21,7 +21,8 @@ struct WeekDetailView: View {
     @State private var balance: (easyShare: Double, notes: [String])?
 
     var body: some View {
-        let week = WeekReview(runs: todayVM.recentRuns, plan: planStore.activePlan)
+        let week = WeekReview(runs: todayVM.recentRuns, plan: planStore.activePlan,
+                              minimumDays: todayVM.minimumDays)
         ScrollView {
             VStack(alignment: .leading, spacing: 20) {
                 summary(week)

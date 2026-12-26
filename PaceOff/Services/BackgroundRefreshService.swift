@@ -268,6 +268,8 @@ public final class BackgroundRefreshService {
             singleRunCapMeters: SingleRunCap.capMeters(runs: runs, today: now),
             unwell: readiness?.feeling == .unwell,
             daysOff: TrainingBreak.daysOff(runs: runs, lastRunBeforeToday: snapshot.lastRunBeforeToday, today: now),
+            minimumChosen: MinimumDay.isChosen(in: AppGroup.sharedDefaults, now: now),
+            longestRunTodaySeconds: DayPrescription.longestRunSeconds(on: now, in: runs),
             units: .runner
         )
 

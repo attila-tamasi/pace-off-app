@@ -45,13 +45,13 @@ struct SummaryView: View {
 
     @ViewBuilder
     private var verdict: some View {
-        if let day, let goal = day.distanceMeters {
-            if day.isMet(byRunMeters: run.distanceMeters) {
+        if let day, let goal = day.goalText(in: units) {
+            if day.isMet(by: run) {
                 Label("Today's run is done", systemImage: "checkmark.circle.fill")
                     .font(.headline)
                     .foregroundStyle(.green)
             } else {
-                Label("Short of today's \(units.distance(goal))", systemImage: "flag")
+                Label("Short of today's \(goal)", systemImage: "flag")
                     .font(.headline)
             }
         }

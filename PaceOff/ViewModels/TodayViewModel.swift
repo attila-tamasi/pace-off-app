@@ -89,6 +89,7 @@ public final class TodayViewModel {
               !snapshot.isEmpty
         else { return }
         lastSnapshot = (snapshot, false)
+        pastMinimumDays = await RunLedger.shared.load().minimumDays
         applySnapshot(snapshot)
     }
 
@@ -136,6 +137,28 @@ public final class TodayViewModel {
         await handOffDay(last.snapshot, isFresh: last.isFresh)
     }
 
+    /// The runner swaps today's run for ten easy minutes (`MinimumDay`), or
+    /// takes that back. Everything that shows the day follows, as with
+    /// `answer`.
+    public func setMinimumDay(_ chosen: Bool) async {
+        MinimumDay.save(chosen, in: AppGroup.sharedDefaults)
+        guard AppGroup.isRunnerSetUp, let last = lastSnapshot else { return }
+        applySnapshot(last.snapshot)
+        await handOffDay(last.snapshot, isFresh: last.isFresh)
+    }
+
+    /// Today is a ten-minute day by the runner's choice.
+    public var isMinimumDay: Bool { prescription?.adjustment == .minimumByChoice }
+
+    /// The days the run ledger holds as ten-minute ones.
+    @ObservationIgnored private var pastMinimumDays: Set<Date> = []
+
+    /// Every ten-minute day, today's as it stands now.
+    public var minimumDays: Set<Date> {
+        let today = Calendar.current.startOfDay(for: Date())
+        return isMinimumDay ? pastMinimumDays.union([today]) : pastMinimumDays.subtracting([today])
+    }
+
     /// Hands the worked-out day to the voice line, the widget, the ledger,
     /// the pushes and the watch. The widget and the ledger take only a
     /// fresh read's day.
@@ -179,6 +202,9 @@ public final class TodayViewModel {
         } else {
             notificationBody = cannedNotif
         }
+        // The runner answered or changed the day while the model was
+        // writing: that change hands the day off itself.
+        guard self.target?.computedAt == target.computedAt else { return }
 
         // Hand the day to the widget in one write, and have it redraw now
         // rather than at its next scheduled entry. Only a fresh read does:
@@ -198,8 +224,9 @@ public final class TodayViewModel {
                         now: target.computedAt))
                 }
             }
-            await RunLedger.shared.record(prescription: prescription, readiness: readiness?.level,
-                                          feeling: readiness?.feeling, runs: snapshot.runs)
+            pastMinimumDays = await RunLedger.shared.record(
+                prescription: prescription, readiness: readiness?.level,
+                feeling: readiness?.feeling, runs: snapshot.runs).minimumDays
         }
 
         // Schedule today's notifications using the (possibly AI-rewritten) body.
@@ -262,6 +289,8 @@ public final class TodayViewModel {
             singleRunCapMeters: SingleRunCap.capMeters(runs: runs, today: now),
             unwell: self.readiness?.feeling == .unwell,
             daysOff: TrainingBreak.daysOff(runs: runs, lastRunBeforeToday: snapshot.lastRunBeforeToday, today: now),
+            minimumChosen: MinimumDay.isChosen(in: defaults, now: now),
+            longestRunTodaySeconds: DayPrescription.longestRunSeconds(on: now, in: runs),
             units: .runner
         )
         self.yesterday = mostRecentRunBefore(today: now, in: runs)
@@ -367,9 +396,18 @@ public final class TodayViewModel {
         needsFirstRun: Bool = false,
         daysOff: Int? = nil,
         sex: ReferenceSex? = .male,
-        vo2Drop: VO2MaxDrop? = nil
+        vo2Drop: VO2MaxDrop? = nil,
+        minimumChosen: Bool = false,
+        shortDays: Int = 0
     ) -> TodayViewModel {
         let vm = TodayViewModel()
+        vm.prescription = DayPrescription.make(
+            planStatus: nil, readiness: readiness?.level, target: target, easyPace: nil,
+            longestRunTodayMeters: todayRun?.distanceMeters ?? 0,
+            minimumChosen: minimumChosen, longestRunTodaySeconds: todayRun?.durationSeconds ?? 0)
+        vm.pastMinimumDays = Set((1..<max(1, shortDays)).compactMap {
+            Calendar.current.date(byAdding: .day, value: -$0, to: Calendar.current.startOfDay(for: Date()))
+        })
         vm.target = target
         vm.needsFirstRun = needsFirstRun
         vm.voiceLine = voiceLine

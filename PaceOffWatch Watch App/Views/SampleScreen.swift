@@ -11,8 +11,8 @@ import WidgetKit
 struct SampleScreen: View {
 
     enum Name: String {
-        case today, easy, rest, done, missing, problem
-        case run, free, paused, summary, short, unsaved
+        case today, easy, minimum, rest, done, missing, problem
+        case run, timed, free, paused, summary, short, unsaved
         case complications
     }
 
@@ -40,11 +40,13 @@ struct SampleScreen: View {
         switch name {
         case .today: today(.threshold)
         case .easy: today(.easedByReadiness)
+        case .minimum: today(.tenMinutes)
         case .rest: today(.rest)
         case .done: today(.done)
         case .missing: today(nil)
         case .problem: today(.threshold, problem: .healthAccess)
         case .run: run(meters: 5_760, pace: 266, guide: RunGuide(day: .threshold))
+        case .timed: run(meters: 520, pace: 392, guide: RunGuide(day: .tenMinutes), seconds: 204)
         case .free: run(meters: 1_240, pace: nil, guide: RunGuide(day: nil))
         case .paused: run(meters: 5_760, pace: nil, guide: RunGuide(day: .threshold), isPaused: true)
         case .summary: summary(meters: 9_040, isSaved: true)
@@ -60,10 +62,11 @@ struct SampleScreen: View {
         }
     }
 
-    private func run(meters: Double, pace: Double?, guide: RunGuide, isPaused: Bool = false) -> some View {
+    private func run(meters: Double, pace: Double?, guide: RunGuide, isPaused: Bool = false,
+                     seconds: TimeInterval = 1_687) -> some View {
         RunView(metrics: RunMetrics(distanceMeters: meters, paceSecPerKm: pace, heartRate: 168,
                                     averageHeartRate: 159, powerWatts: 287, strideMeters: 1.21, cadenceSpm: 178),
-                guide: guide, isPaused: isPaused, elapsed: { _ in 1_687 },
+                guide: guide, isPaused: isPaused, elapsed: { _ in seconds },
                 onPauseResume: {}, onEnd: {}, onDiscard: {})
     }
 
@@ -127,6 +130,13 @@ extension WatchDay {
                  notes: ["Readiness is red, so today's run is cut to an easy one"],
                  strengthSummary: "Kettlebell · 35 min", readinessLevel: .red,
                  readinessSentence: "HRV below your baseline and resting heart rate up.")
+    }
+
+    static var tenMinutes: WatchDay {
+        WatchDay(computedAt: Date(), kind: .run, title: "Easy", distanceMeters: 1_600,
+                 notes: ["You chose 10 easy minutes today, and they count"],
+                 readinessLevel: .green, readinessSentence: "HRV and resting heart rate look normal.",
+                 durationSeconds: MinimumDay.seconds)
     }
 
     static var rest: WatchDay {

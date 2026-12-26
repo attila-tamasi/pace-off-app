@@ -70,8 +70,8 @@ struct PaceOffWidgetView: View {
                     Text(distanceShort)
                         .font(.system(.title3, design: .rounded, weight: .bold))
                         .minimumScaleFactor(0.6)
-                    if today.distanceText(in: units) != nil {
-                        Text(units.unit.symbol)
+                    if let goal = today.goal(in: units) {
+                        Text(goal.unit)
                             .font(.system(.caption2, design: .rounded))
                     }
                 }
@@ -134,16 +134,16 @@ struct PaceOffWidgetView: View {
     /// active.
     private var planLine: String? { today.planLine }
 
-    /// The day's distance ("8", "10.8"), "Rest" on a plan rest day, "--"
+    /// The day's distance ("8", "10.8") or minutes ("10"), "Rest" on a plan rest day, "--"
     /// with nothing for today.
     private var distanceShort: String {
-        if let distance = today.distanceText(in: units) { return distance }
+        if let goal = today.goal(in: units) { return goal.number }
         return today.target == nil ? "--" : "Rest"
     }
 
-    /// "8 km", "5 mi", "Rest" or "--".
+    /// "8 km", "5 mi", "10 min", "Rest" or "--".
     private var distanceLabel: String {
-        today.distanceText(in: units).map { "\($0) \(units.unit.symbol)" } ?? distanceShort
+        today.goal(in: units).map { "\($0.number) \($0.unit)" } ?? distanceShort
     }
 
     /// The runner's unit, read from the App Group as the app saved it.

@@ -18,6 +18,9 @@ public struct WatchDay: Codable, Equatable, Sendable {
     public let title: String
     /// Nil on rest and strength days.
     public let distanceMeters: Double?
+    /// The time to run, when the day asks for time (`MinimumDay`). The
+    /// distance is then an estimate and isn't shown.
+    public let durationSeconds: Double?
     /// Pace band in seconds per km, nil when the run is by feel.
     public let paceMinSecPerKm: Double?
     public let paceMaxSecPerKm: Double?
@@ -50,7 +53,8 @@ public struct WatchDay: Codable, Equatable, Sendable {
                 readinessLevel: ReadinessLevel? = nil,
                 readinessSentence: String? = nil,
                 unit: DistanceUnit = .kilometers,
-                blocks: WorkoutBlocks? = nil) {
+                blocks: WorkoutBlocks? = nil,
+                durationSeconds: Double? = nil) {
         self.computedAt = computedAt
         self.kind = kind
         self.title = title
@@ -66,6 +70,7 @@ public struct WatchDay: Codable, Equatable, Sendable {
         self.readinessSentence = readinessSentence
         self.unit = unit
         self.blocks = blocks
+        self.durationSeconds = durationSeconds
     }
 
     /// The day as a refresh worked it out.
@@ -103,18 +108,33 @@ public struct WatchDay: Codable, Equatable, Sendable {
                   voiceLine: voiceLine,
                   strengthSummary: prescription.strength?.summary,
                   isDone: prescription.kind == .strength ? strengthDone : prescription.isDone,
-                  completionFraction: prescription.source == .plan
-                      ? DayPrescription.planCompletionFraction : DayPrescription.targetCompletionFraction,
+                  completionFraction: prescription.durationSeconds != nil ? MinimumDay.completionFraction
+                      : prescription.source == .plan ? DayPrescription.planCompletionFraction : DayPrescription.targetCompletionFraction,
                   readinessLevel: readiness?.level,
                   readinessSentence: readiness?.sentence,
                   unit: units.unit,
-                  blocks: blocks)
+                  blocks: blocks,
+                  durationSeconds: prescription.durationSeconds)
     }
 
     // MARK: - Reading it
 
     /// Whether the day asks for a run.
     public var isRunDay: Bool { distanceMeters != nil }
+
+    /// What the day asks for, as a number and its unit: "9" and "km", or
+    /// "10" and "min". Nil on rest and strength days.
+    public func goal(in units: UnitFormatter) -> (number: String, unit: String)? {
+        if let durationSeconds {
+            return ("\(Int((durationSeconds / 60).rounded()))", String(localized: "min"))
+        }
+        return distanceMeters.map { (units.number($0), units.unit.symbol) }
+    }
+
+    /// `goal` on one line: "9 km", "10 min".
+    public func goalText(in units: UnitFormatter) -> String? {
+        goal(in: units).map { "\($0.number) \($0.unit)" }
+    }
 
     /// "4:35–4:45/km", nil when the run is by feel.
     public func paceText(in units: UnitFormatter) -> String? {
@@ -127,9 +147,16 @@ public struct WatchDay: Codable, Equatable, Sendable {
         calendar.isDate(computedAt, inSameDayAs: now) ? self : nil
     }
 
-    /// Whether a run of `meters` covers the day, by the phone's rule.
+    /// Whether `run` covers the day, by the phone's rule: its time when the
+    /// day asks for time, else its distance.
+    public func isMet(by run: RunRecord) -> Bool {
+        guard let durationSeconds else { return isMet(byRunMeters: run.distanceMeters) }
+        return run.durationSeconds >= durationSeconds * completionFraction
+    }
+
+    /// Whether a run of `meters` covers a day that asks for distance.
     public func isMet(byRunMeters meters: Double) -> Bool {
-        guard let distanceMeters, distanceMeters > 0 else { return false }
+        guard durationSeconds == nil, let distanceMeters, distanceMeters > 0 else { return false }
         return meters >= distanceMeters * completionFraction
     }
 
@@ -138,7 +165,7 @@ public struct WatchDay: Codable, Equatable, Sendable {
     public func isDone(lastWatchRun run: RunRecord?, calendar: Calendar = .current) -> Bool {
         if isDone { return true }
         guard let run, calendar.isDate(run.startDate, inSameDayAs: computedAt) else { return false }
-        return isMet(byRunMeters: run.distanceMeters)
+        return isMet(by: run)
     }
 
     // MARK: - Between the devices

@@ -27,13 +27,18 @@ public struct WorkoutStep: Codable, Equatable, Sendable {
     /// jog, or a warm-up when the plan has no easy band).
     public let paceMinSecPerKm: Double?
     public let paceMaxSecPerKm: Double?
+    /// The step's time, for a step that ends by time. Its distance is then
+    /// an estimate.
+    public let durationSeconds: Double?
 
     public init(purpose: Purpose, distanceMeters: Double,
-                paceMinSecPerKm: Double? = nil, paceMaxSecPerKm: Double? = nil) {
+                paceMinSecPerKm: Double? = nil, paceMaxSecPerKm: Double? = nil,
+                durationSeconds: Double? = nil) {
         self.purpose = purpose
         self.distanceMeters = distanceMeters
         self.paceMinSecPerKm = paceMinSecPerKm
         self.paceMaxSecPerKm = paceMaxSecPerKm
+        self.durationSeconds = durationSeconds
     }
 }
 
@@ -76,6 +81,13 @@ public struct WorkoutBlocks: Codable, Equatable, Sendable {
         [warmUp].compactMap { $0 }
             + blocks.flatMap { block in (0..<block.iterations).flatMap { _ in block.steps } }
             + [coolDown].compactMap { $0 }
+    }
+
+    /// One easy step that ends by time, run by feel (`MinimumDay`).
+    public static func easy(seconds: Double, estimatedMeters: Double) -> WorkoutBlocks {
+        let step = WorkoutStep(purpose: .work, distanceMeters: estimatedMeters, durationSeconds: seconds)
+        return WorkoutBlocks(kind: .easy, warmUp: nil,
+                             blocks: [WorkoutBlock(iterations: 1, steps: [step])], coolDown: nil)
     }
 
     /// The steps of `workout`, or nil for a rest day and the race, which

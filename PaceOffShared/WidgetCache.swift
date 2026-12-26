@@ -22,6 +22,9 @@ public struct WidgetCache: Equatable, Sendable {
     /// and in a cache written before it existed, where the target's whole
     /// km stand in.
     public var dayDistanceKm: Double?
+    /// The day's run in minutes, when it's asked for by time (`MinimumDay`):
+    /// the widget then shows this and not a distance.
+    public var dayMinutes: Int?
     /// Today's readiness and its sentence, nil when there's none.
     public var readinessLevel: ReadinessLevel?
     public var readinessSentence: String?
@@ -34,6 +37,7 @@ public struct WidgetCache: Equatable, Sendable {
                 strengthSummary: String? = nil,
                 strengthCompletedToday: Bool = false,
                 dayDistanceKm: Double? = nil,
+                dayMinutes: Int? = nil,
                 readinessLevel: ReadinessLevel? = nil,
                 readinessSentence: String? = nil) {
         self.target = target
@@ -44,6 +48,7 @@ public struct WidgetCache: Equatable, Sendable {
         self.strengthSummary = strengthSummary
         self.strengthCompletedToday = strengthSummary != nil && strengthCompletedToday
         self.dayDistanceKm = dayDistanceKm
+        self.dayMinutes = dayMinutes
         self.readinessLevel = readinessLevel
         self.readinessSentence = readinessSentence
     }
@@ -65,15 +70,18 @@ public struct WidgetCache: Equatable, Sendable {
         let planRun = planDay?.kind == .run ? planDay : nil
         // Unwell: the widget shows rest, with or without a plan.
         let unwell = prescription?.adjustment == .restForUnwell
+        // Ten minutes by choice: the plan's strength session goes with the run.
+        let noStrength = unwell || prescription?.adjustment == .minimumByChoice
         self.init(target: target,
                   voiceLine: voiceLine,
                   runCompletedToday: runCompletedToday,
                   planSummary: unwell ? Workout.rest.summary
                       : planRun?.summary(in: units) ?? planStatus?.workout?.headline(in: units),
                   planCompletedToday: unwell ? false : planRun?.isDone ?? planStatus?.isCompleted ?? false,
-                  strengthSummary: unwell ? nil : planStatus?.strength?.summary,
+                  strengthSummary: noStrength ? nil : planStatus?.strength?.summary,
                   strengthCompletedToday: planStatus?.isStrengthCompleted ?? false,
                   dayDistanceKm: prescription?.distanceKm,
+                  dayMinutes: prescription?.minutes,
                   readinessLevel: readiness?.level,
                   readinessSentence: readiness?.sentence)
     }
@@ -88,9 +96,16 @@ public struct WidgetCache: Equatable, Sendable {
 
     /// `distanceText` in the runner's unit.
     public func distanceText(in units: UnitFormatter) -> String? {
-        guard let target, !isPlanRestDay else { return nil }
+        guard let target, !isPlanRestDay, dayMinutes == nil else { return nil }
         if let dayDistanceKm { return units.number(dayDistanceKm * 1000) }
         return "\(units.wholeUnits(target.distanceMeters, capMeters: target.capMeters))"
+    }
+
+    /// What the day asks for, as a number and its unit: "8" and "km", or
+    /// "10" and "min". Nil on a plan rest day and with no target.
+    public func goal(in units: UnitFormatter) -> (number: String, unit: String)? {
+        if target != nil, !isPlanRestDay, let dayMinutes { return ("\(dayMinutes)", String(localized: "min")) }
+        return distanceText(in: units).map { ($0, units.unit.symbol) }
     }
 
     /// A planned day without a run but with a strength session.
@@ -208,6 +223,11 @@ public struct WidgetCache: Equatable, Sendable {
         } else {
             defaults.removeObject(forKey: AppGroup.Keys.lastDayDistanceKm)
         }
+        if let dayMinutes {
+            defaults.set(dayMinutes, forKey: AppGroup.Keys.lastDayMinutes)
+        } else {
+            defaults.removeObject(forKey: AppGroup.Keys.lastDayMinutes)
+        }
         if let readinessLevel, let readinessSentence {
             defaults.set(readinessLevel.rawValue, forKey: AppGroup.Keys.lastReadinessLevel)
             defaults.set(readinessSentence, forKey: AppGroup.Keys.lastReadinessSentence)
@@ -231,6 +251,7 @@ public struct WidgetCache: Equatable, Sendable {
             strengthSummary: defaults.string(forKey: AppGroup.Keys.lastPlanStrengthSummary),
             strengthCompletedToday: defaults.bool(forKey: AppGroup.Keys.strengthCompletedToday),
             dayDistanceKm: defaults.object(forKey: AppGroup.Keys.lastDayDistanceKm) as? Double,
+            dayMinutes: defaults.object(forKey: AppGroup.Keys.lastDayMinutes) as? Int,
             readinessLevel: defaults.string(forKey: AppGroup.Keys.lastReadinessLevel).flatMap(ReadinessLevel.init(rawValue:)),
             readinessSentence: defaults.string(forKey: AppGroup.Keys.lastReadinessSentence)
         )

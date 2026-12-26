@@ -44,6 +44,7 @@ struct PaceOffApp: App {
         // register the handler here, before any scene attaches.
         BackgroundRefreshService.shared.register()
         WatchDaySender.shared.activate()
+        NotificationActions.shared.register()
         // Health observers must be running by the end of launch for iOS to
         // wake the app with a new workout. Before onboarding has asked for
         // Health access they'd only fail, so they start once it's done.
@@ -132,6 +133,9 @@ struct PaceOffApp: App {
                 await todayVM.refresh()
                 await appleSignIn.refreshCredentialState()
             }
+            .onReceive(NotificationCenter.default.publisher(for: .paceOffMinimumChosen)) { _ in
+                Task { await todayVM.setMinimumDay(true) }
+            }
             .transition(.opacity)
     }
 
@@ -177,4 +181,6 @@ extension Notification.Name {
     /// Posted when the runner switches between kilometres and miles, so
     /// Today works the day out again in the new unit.
     static let paceOffUnitsChanged = Notification.Name("PaceOffUnitsChanged")
+    /// Posted when the runner chose the ten-minute minimum on a push.
+    static let paceOffMinimumChosen = Notification.Name("PaceOffMinimumChosen")
 }

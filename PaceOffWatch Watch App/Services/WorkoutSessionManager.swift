@@ -211,13 +211,13 @@ final class WorkoutSessionManager: NSObject {
 
     /// Taps the wrist when a step ends, and once more at the goal.
     private func announceStep() {
-        let position = guide.position(atMeters: metrics.distanceMeters)
+        let position = guide.position(atMeters: metrics.distanceMeters, seconds: elapsedSeconds(at: Date()))
         defer { announced = position }
         guard phase == .running, let announced else { return }
         switch (announced, position) {
         case (.step(let old, _), .step(let new, _)) where new != old:
             WKInterfaceDevice.current().play(.notification)
-        case (.step, .complete):
+        case (.step, .complete), (.timed, .complete):
             WKInterfaceDevice.current().play(.success)
         default:
             break

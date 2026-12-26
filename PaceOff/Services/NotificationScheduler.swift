@@ -189,6 +189,7 @@ public final class NotificationScheduler {
         content.body = push.body
         content.sound = .default
         content.threadIdentifier = "paceoff.daily"
+        if push.offersMinimum { content.categoryIdentifier = NotificationActions.minimumCategory }
 
         // The full date, not just the time of day, and no repeat: the push
         // belongs to today only.

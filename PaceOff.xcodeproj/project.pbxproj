@@ -329,6 +329,13 @@
 		717AAAA8D937AF29E9F1F3EB /* TrainingBreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */; };
 		84184ACCAE4F030E5E255681 /* TrainingBreak.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */; };
 		10757F0ED21BBEBFC2D3F867 /* TrainingBreakTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */; };
+		E5C1B9B768CEDA93F4D5D400 /* MinimumDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CA9FC54C51BF35D768B917 /* MinimumDay.swift */; };
+		88B1A1F71E9276C7A4400E29 /* MinimumDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CA9FC54C51BF35D768B917 /* MinimumDay.swift */; };
+		97D8A66FDC7109960404E953 /* MinimumDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CA9FC54C51BF35D768B917 /* MinimumDay.swift */; };
+		BF36B03998FDA891F0D22055 /* MinimumDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CA9FC54C51BF35D768B917 /* MinimumDay.swift */; };
+		98168B496A8151F37E915965 /* MinimumDay.swift in Sources */ = {isa = PBXBuildFile; fileRef = 69CA9FC54C51BF35D768B917 /* MinimumDay.swift */; };
+		3C1D244565BF417F79B2C630 /* NotificationActions.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7EF591D624A9D4346ED1AD9D /* NotificationActions.swift */; };
+		00AF08301EF5786E5484221F /* MinimumDayTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E0359CB22B8F9954E819FA4B /* MinimumDayTests.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -560,6 +567,9 @@
 		EF69C6030A2D7DCC8199A5E4 /* VO2MaxStandingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = VO2MaxStandingTests.swift; sourceTree = "<group>"; };
 		5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingBreak.swift; sourceTree = "<group>"; };
 		2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TrainingBreakTests.swift; sourceTree = "<group>"; };
+		69CA9FC54C51BF35D768B917 /* MinimumDay.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinimumDay.swift; sourceTree = "<group>"; };
+		7EF591D624A9D4346ED1AD9D /* NotificationActions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NotificationActions.swift; sourceTree = "<group>"; };
+		E0359CB22B8F9954E819FA4B /* MinimumDayTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MinimumDayTests.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -594,6 +604,7 @@
 		109C6A0E735388A83524485D /* PaceOffShared */ = {
 			isa = PBXGroup;
 			children = (
+				69CA9FC54C51BF35D768B917 /* MinimumDay.swift */,
 				5EB7C6F67BF2C551CE951E89 /* TrainingBreak.swift */,
 				77BFE67A07C2DAEAE3F70A29 /* VO2MaxStanding.swift */,
 				493259F971820A35A20349A6 /* RunStatistics.swift */,
@@ -643,6 +654,7 @@
 		1B7540353C08CE299EFD814C /* PaceOffTests */ = {
 			isa = PBXGroup;
 			children = (
+				E0359CB22B8F9954E819FA4B /* MinimumDayTests.swift */,
 				2DECF88AD499254B2C01F8FA /* TrainingBreakTests.swift */,
 				EF69C6030A2D7DCC8199A5E4 /* VO2MaxStandingTests.swift */,
 				093405EBFB9E97CA692D6377 /* CopyStyleTests.swift */,
@@ -704,6 +716,7 @@
 		20A1D8614B0C28D9D51ABD4D /* Services */ = {
 			isa = PBXGroup;
 			children = (
+				7EF591D624A9D4346ED1AD9D /* NotificationActions.swift */,
 				20FC208454673DA88DC50C72 /* StatisticsStore.swift */,
 				76886E52260F618E9C1422CF /* WatchDaySender.swift */,
 				FCADC1E50B454347CF2CF453 /* BestEffortService.swift */,
@@ -1106,6 +1119,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				00AF08301EF5786E5484221F /* MinimumDayTests.swift in Sources */,
+				97D8A66FDC7109960404E953 /* MinimumDay.swift in Sources */,
 				10757F0ED21BBEBFC2D3F867 /* TrainingBreakTests.swift in Sources */,
 				A063C3C2BC0F799F4E767DE1 /* TrainingBreak.swift in Sources */,
 				17F1067559EBD84C76E91DF9 /* VO2MaxStandingTests.swift in Sources */,
@@ -1194,6 +1209,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				88B1A1F71E9276C7A4400E29 /* MinimumDay.swift in Sources */,
 				CC5BD82AD5721967EE3F9753 /* TrainingBreak.swift in Sources */,
 				92F8C9C4EE08CE28BF529AA9 /* VO2MaxStanding.swift in Sources */,
 				5913D84FDC63107CCAEE31D3 /* RunStatistics.swift in Sources */,
@@ -1247,6 +1263,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				BF36B03998FDA891F0D22055 /* MinimumDay.swift in Sources */,
 				717AAAA8D937AF29E9F1F3EB /* TrainingBreak.swift in Sources */,
 				2EA1729D457A82AB9E0830A2 /* VO2MaxStanding.swift in Sources */,
 				90E4E4858F6FA81FC8817837 /* RunStatistics.swift in Sources */,
@@ -1305,6 +1322,8 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				3C1D244565BF417F79B2C630 /* NotificationActions.swift in Sources */,
+				E5C1B9B768CEDA93F4D5D400 /* MinimumDay.swift in Sources */,
 				FFFBE2E8453D31E0120FD305 /* TrainingBreak.swift in Sources */,
 				EBE14F0B2D80806FA53D2709 /* VO2MaxStanding.swift in Sources */,
 				1EC7DD956A7B2647E40A9F38 /* RunStatistics.swift in Sources */,
@@ -1401,6 +1420,7 @@
 			isa = PBXSourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				98168B496A8151F37E915965 /* MinimumDay.swift in Sources */,
 				84184ACCAE4F030E5E255681 /* TrainingBreak.swift in Sources */,
 				82A66EECC9E442FB6D2F71F8 /* VO2MaxStanding.swift in Sources */,
 				733A7A52109DFF8CA1FB8A2D /* RunStatistics.swift in Sources */,

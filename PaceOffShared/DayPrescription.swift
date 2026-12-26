@@ -26,7 +26,7 @@ public struct DayPrescription: Sendable, Equatable {
         case dailyTarget
     }
 
-    /// What readiness did to the plan's workout.
+    /// What changed the day's run: readiness, a break, or the runner.
     public enum Adjustment: String, Codable, Sendable {
         /// Yellow: a quality session run at easy pace, same distance.
         case easedForYellow
@@ -37,6 +37,9 @@ public struct DayPrescription: Sendable, Equatable {
         /// Two weeks or more without a run (`TrainingBreak`): an easy run
         /// of the restart distance, whatever the plan had.
         case easedAfterBreak
+        /// The runner didn't feel like it and chose ten easy minutes
+        /// (`MinimumDay`), with or without a plan.
+        case minimumByChoice
     }
 
     public let kind: Kind
@@ -44,7 +47,8 @@ public struct DayPrescription: Sendable, Equatable {
     /// The kind of run to do: the plan's, or `.easy` once readiness eased
     /// it. Nil on rest and strength days and for the daily target.
     public let workoutKind: WorkoutKind?
-    /// The distance to run. Nil on rest and strength days.
+    /// The distance to run. Nil on rest and strength days. An estimate when
+    /// the run is asked for by time (`durationSeconds`).
     public let distanceMeters: Double?
     /// Pace band in seconds per km, nil when there's none to show: the
     /// daily target, a race, or an eased run on a plan without an easy band.
@@ -64,6 +68,14 @@ public struct DayPrescription: Sendable, Equatable {
     /// to, when it cut it. Nil when it didn't.
     public internal(set) var cappedAtMeters: Double? = nil
 
+    /// The time to run, when the day asks for time and not distance
+    /// (`MinimumDay`). What a runner reads then is the time.
+    public internal(set) var durationSeconds: Double? = nil
+    /// Whether Today and the afternoon push offer the ten-minute minimum:
+    /// a run longer than that still ahead, and no red readiness, where the
+    /// answer is rest.
+    public internal(set) var canBeMinimum: Bool = false
+
     /// Red readiness keeps at most this share of the plan's distance, the
     /// factor a red day already caps the daily target at.
     public static let redDistanceFactor = PushTargetEngine.redReadinessCapFactor
@@ -82,12 +94,17 @@ public struct DayPrescription: Sendable, Equatable {
     public var distanceText: String? { distanceText(in: .metric) }
 
     /// `distanceText` in the runner's unit: "5", "6.2".
-    public func distanceText(in units: UnitFormatter) -> String? { distanceMeters.map(units.number) }
+    public func distanceText(in units: UnitFormatter) -> String? {
+        durationSeconds == nil ? distanceMeters.map(units.number) : nil
+    }
+
+    /// Whole minutes to run, when the day asks for time.
+    public var minutes: Int? { durationSeconds.map { Int(($0 / 60).rounded()) } }
 
     /// The plan run to do, as written or eased, with its pace band. Nil for
-    /// the daily target and on rest and strength days.
+    /// the daily target, a run by time, and on rest and strength days.
     public var runWorkout: Workout? {
-        guard source == .plan, kind == .run || kind == .race, let distanceMeters else { return nil }
+        guard durationSeconds == nil, source == .plan, kind == .run || kind == .race, let distanceMeters else { return nil }
         return Workout(kind: workoutKind ?? .easy, distanceMeters: distanceMeters,
                        paceMinSecPerKm: paceMinSecPerKm ?? 0, paceMaxSecPerKm: paceMaxSecPerKm ?? 0,
                        notes: adjustment == nil ? planWorkout?.notes : nil)
@@ -100,6 +117,7 @@ public struct DayPrescription: Sendable, Equatable {
 
     /// `summary` in the runner's unit.
     public func summary(in units: UnitFormatter) -> String? {
+        if let minutes { return String(localized: "\(minutes) min easy") }
         switch kind {
         case .rest, .strength: return nil
         case .race: return runWorkout?.headline(in: units)
@@ -119,6 +137,8 @@ public struct DayPrescription: Sendable, Equatable {
             return String(localized: "You said you're unwell, so today is rest")
         case .easedAfterBreak:
             return String(localized: "Two weeks or more without a run, so today restarts short and easy")
+        case .minimumByChoice:
+            return String(localized: "You chose \(MinimumDay.minutes) easy minutes today, and they count")
         case nil:
             return nil
         }
@@ -138,11 +158,18 @@ public struct DayPrescription: Sendable, Equatable {
         return tenths == tenths.rounded() ? String(format: "%.0f", tenths) : String(format: "%.1f", tenths)
     }
 
-    /// Whether a run of `meters` (the longest today) meets the day.
+    /// Whether a run of `meters` (the longest today) meets a day that asks
+    /// for distance.
     public func isMet(byRunMeters meters: Double) -> Bool {
-        guard let distanceMeters, distanceMeters > 0 else { return false }
+        guard durationSeconds == nil, let distanceMeters, distanceMeters > 0 else { return false }
         let share = source == .plan ? Self.planCompletionFraction : Self.targetCompletionFraction
         return meters >= distanceMeters * share
+    }
+
+    /// Whether `run` meets the day, by its time when the day asks for time.
+    public func isMet(by run: RunRecord) -> Bool {
+        durationSeconds == nil ? isMet(byRunMeters: run.distanceMeters)
+            : MinimumDay.isMet(bySeconds: run.durationSeconds)
     }
 
     // MARK: - Building it
@@ -165,6 +192,10 @@ public struct DayPrescription: Sendable, Equatable {
     ///     strength day becomes rest; the race is left to the runner.
     ///   - daysOff: `TrainingBreak.daysOff`, today's runs left out so the
     ///     day doesn't grow back once the restart run is done.
+    ///   - minimumChosen: the runner chose ten easy minutes (`MinimumDay`).
+    ///     A run becomes that, and the day's strength session goes; rest,
+    ///     strength days and the race stay as they are.
+    ///   - longestRunTodaySeconds: the longest run recorded today by time.
     ///   - units: the runner's unit. The daily target is a whole number of
     ///     it, rounded up but never above the target's cap.
     public static func make(planStatus: PlanDayStatus?,
@@ -175,6 +206,8 @@ public struct DayPrescription: Sendable, Equatable {
                             singleRunCapMeters: Double? = nil,
                             unwell: Bool = false,
                             daysOff: Int? = nil,
+                            minimumChosen: Bool = false,
+                            longestRunTodaySeconds: Double = 0,
                             units: UnitFormatter = .metric) -> DayPrescription? {
         var day: DayPrescription
         if let status = planStatus, let workout = status.workout {
@@ -210,8 +243,27 @@ public struct DayPrescription: Sendable, Equatable {
                                   paceMinSecPerKm: nil, paceMaxSecPerKm: nil,
                                   adjustment: .restForUnwell, planWorkout: day.planWorkout, strength: nil)
         }
+        if day.kind == .run {
+            let minimumMeters = MinimumDay.estimatedMeters(easyPace: easyPace)
+            if minimumChosen {
+                day = DayPrescription(kind: .run, source: day.source, workoutKind: .easy,
+                                      distanceMeters: minimumMeters,
+                                      paceMinSecPerKm: nil, paceMaxSecPerKm: nil,
+                                      adjustment: .minimumByChoice, planWorkout: day.planWorkout, strength: nil)
+                day.durationSeconds = MinimumDay.seconds
+                day.isDone = MinimumDay.isMet(bySeconds: longestRunTodaySeconds)
+                return day
+            }
+            day.canBeMinimum = readiness != .red && longestRunTodayMeters == 0
+                && (day.distanceMeters ?? 0) > minimumMeters
+        }
         day.isDone = day.isMet(byRunMeters: longestRunTodayMeters)
         return day
+    }
+
+    /// The longest run by time that started on `now`'s day, in seconds.
+    public static func longestRunSeconds(on now: Date, in runs: [RunRecord], calendar: Calendar = .current) -> Double {
+        runs.filter { calendar.isDate($0.startDate, inSameDayAs: now) }.map(\.durationSeconds).max() ?? 0
     }
 
     /// The longest run that started on `now`'s day.

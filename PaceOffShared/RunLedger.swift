@@ -18,6 +18,8 @@ public struct LedgerPrescription: Codable, Equatable, Sendable {
     public let source: DayPrescription.Source
     public let workoutKind: WorkoutKind?
     public let distanceMeters: Double?
+    /// The time asked for, on a day that asked for time (`MinimumDay`).
+    public let durationSeconds: Double?
     public let paceMinSecPerKm: Double?
     public let paceMaxSecPerKm: Double?
     /// What readiness did to the plan's workout, nil when nothing.
@@ -34,6 +36,7 @@ public struct LedgerPrescription: Codable, Equatable, Sendable {
         source = day.source
         workoutKind = day.workoutKind
         distanceMeters = day.distanceMeters
+        durationSeconds = day.durationSeconds
         paceMinSecPerKm = day.paceMinSecPerKm
         paceMaxSecPerKm = day.paceMaxSecPerKm
         adjustment = day.adjustment
@@ -103,6 +106,11 @@ public struct RunLedgerFile: Codable, Equatable, Sendable {
     public func day(_ date: Date, calendar: Calendar = .current) -> LedgerDay? {
         let start = calendar.startOfDay(for: date)
         return days.first { $0.day == start }
+    }
+
+    /// The days the runner chose the ten-minute minimum, by their start.
+    public var minimumDays: Set<Date> {
+        Set(days.filter { $0.prescription?.adjustment == .minimumByChoice }.map(\.day))
     }
 
     /// The runs recorded on `date`'s day.

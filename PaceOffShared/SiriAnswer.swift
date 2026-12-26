@@ -22,7 +22,7 @@ public enum SiriAnswer {
                 : "Strength day: \(strength). No run today."
         }
         if today.isPlanRestDay { return "Rest day today." }
-        let run = today.planSummary ?? today.distanceText(in: units).map { "\($0) \(units.unit.symbol)" } ?? ""
+        let run = today.planSummary ?? today.goal(in: units).map { "\($0.number) \($0.unit)" } ?? ""
         if today.runCompletedToday && (today.planSummary == nil || today.planCompletedToday) {
             return "Today's run is done: \(run)."
         }

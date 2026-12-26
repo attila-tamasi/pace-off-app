@@ -13,8 +13,9 @@ struct ComplicationView: View {
     let family: WidgetFamily
 
     private var units: UnitFormatter { UnitFormatter(unit: day?.unit ?? UnitFormatter.runner.unit) }
-    private var number: String? { day?.distanceMeters.map(units.number) }
-    private var distance: String? { day?.distanceMeters.map(units.distance) }
+    private var goal: (number: String, unit: String)? { day?.goal(in: units) }
+    private var number: String? { goal?.number }
+    private var distance: String? { day?.goalText(in: units) }
 
     var body: some View {
         switch family {
@@ -45,7 +46,7 @@ struct ComplicationView: View {
                         .font(.system(.title2, design: .rounded, weight: .bold))
                         .minimumScaleFactor(0.5)
                         .widgetAccentable()
-                    Text(units.unit.symbol)
+                    Text(goal?.unit ?? "")
                         .font(.caption2)
                 }
                 .lineLimit(1)

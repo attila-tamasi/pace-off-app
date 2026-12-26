@@ -1,5 +1,6 @@
 // RunGuide.swift
-// Where a runner is in today's run, from the distance so far: the step
+// Where a runner is in today's run, from the distance (or, on a run asked
+// for by time, the time) so far: the step
 // they're on, what's left of it, and whether their pace fits its band. The
 // watch shows this and taps the wrist when a step changes. Pure and
 // Sendable.
@@ -23,7 +24,8 @@ public struct RunGuide: Equatable, Sendable {
         } else if let day, let distance = day.distanceMeters {
             self.init(steps: [WorkoutStep(purpose: .work, distanceMeters: distance,
                                           paceMinSecPerKm: day.paceMinSecPerKm,
-                                          paceMaxSecPerKm: day.paceMaxSecPerKm)])
+                                          paceMaxSecPerKm: day.paceMaxSecPerKm,
+                                          durationSeconds: day.durationSeconds)])
         } else {
             self.init(steps: [])
         }
@@ -36,12 +38,21 @@ public struct RunGuide: Equatable, Sendable {
         case free
         /// On step `index`, with `remainingMeters` of it to go.
         case step(index: Int, remainingMeters: Double)
+        /// On a run by time, with `remainingSeconds` to go.
+        case timed(remainingSeconds: Double)
         /// Past the last step.
         case complete
     }
 
-    public func position(atMeters meters: Double) -> Position {
+    /// The run's time, when it's a single step that ends by time.
+    public var goalSeconds: Double? { steps.count == 1 ? steps[0].durationSeconds : nil }
+
+    /// `seconds` is the running time so far, which only a run by time reads.
+    public func position(atMeters meters: Double, seconds: Double = 0) -> Position {
         guard !steps.isEmpty else { return .free }
+        if let goalSeconds {
+            return seconds < goalSeconds ? .timed(remainingSeconds: goalSeconds - max(0, seconds)) : .complete
+        }
         var end = 0.0
         for (index, step) in steps.enumerated() {
             end += step.distanceMeters

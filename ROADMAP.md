@@ -291,6 +291,16 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
     - the note is marked "Written by Apple Intelligence", Profile has a switch for it, and "Report this note" puts the template back;
     - its Visual check line asks the owner to read ten notes on a real phone.
 
+### F-37 · "Not feeling it today": the ten-minute minimum
+- **Status:** done (PR #86)
+- **Size:** M   ·   **Merge:** auto
+- **Problem:** On a day the runner doesn't feel like running, Pace Off asks for the whole run or nothing, and nothing wins.
+- **Done when:**
+  - One tap on Today, or on the afternoon push, swaps the day's run for ten easy minutes on Today, the pushes, the widget, Siri and the watch, and it can be undone the same day.
+  - Ten minutes count as a done day, in the week's review too.
+  - It isn't offered on a rest day, on red readiness, after "Unwell", or once there's a run today.
+  - The run ledger keeps that the runner chose the minimum; after three in seven days Today points to the plans. Easing the running plan itself waits for F-21.
+
 ### F-21 · A plan that adapts
 - **Status:** todo
 - **Size:** L   ·   **Merge:** auto
@@ -995,6 +1005,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
+- [ ] PR #86: the afternoon push's "Just 10 minutes" button (touch and hold the push): it opens Today with the day already changed; after choosing, the Lock Screen widget, Siri, our watch app and Apple's Workout app all say 10 minutes, and Undo brings the day back
 - [ ] VO₂ max and breaks (PR #85): at the largest text sizes, Today's paired cards stacked one under the other; the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
 - [ ] PR #83: on an iPad with real Health data: Statistics (range picker, totals, bars, this year against last, trends; touch and hold a chart for one reading), Runs beside the open run and its sort menu, the avatar's Profile, onboarding (four steps, iPad copy), landscape, a narrow window, the sidebar, ⌘1 / ⌘2 / ⌘R, VoiceOver over the charts, Increase Contrast and Reduce Transparency. On iPhone: run detail's tiles now fit as many columns as the width allows
 - [ ] PR #82 (needs a real iPhone and Apple Watch): today's run reaches the watch after the iPhone app refreshes, and leaves it after Delete My Data; a short run with a pause: GPS route on the iPhone's run detail, pace, heart rate, the tap when a step changes, the summary; the dimmed (Always On) run screen; each complication on a face, a tinted one too, and the Smart Stack widget

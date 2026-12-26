@@ -1,7 +1,8 @@
 // WeekReview.swift
 // The last seven days, day by day, behind Today's "Last 7 days" card:
 // each day's runs and, with a plan active, its plan workout and whether a
-// run covered it. Completion is TrainingPlanReconciler's own rule, so this
+// run covered it. Completion is TrainingPlanReconciler's own rule (and
+// `MinimumDay`'s on a day the runner chose the minimum), so this
 // screen, Today, the widget and the pushes always agree.
 
 import Foundation
@@ -51,6 +52,7 @@ public struct WeekReview: Equatable, Sendable {
 
     public init(runs: [RunRecord],
                 plan: TrainingPlan?,
+                minimumDays: Set<Date> = [],
                 today: Date = Date(),
                 dayCount: Int = 7) {
         let cal = Calendar.current
@@ -66,7 +68,12 @@ public struct WeekReview: Equatable, Sendable {
             let noon = cal.date(byAdding: .hour, value: 12, to: date) ?? date
             let status = plan.flatMap { p -> PlanDayStatus? in
                 guard let planMade, date >= planMade else { return nil }
-                return reconciler.todayStatus(plan: p, runs: dayRuns, today: noon)
+                let status = reconciler.todayStatus(plan: p, runs: dayRuns, today: noon)
+                guard minimumDays.contains(date), !status.isRestDay, status.workout?.kind != .race,
+                      dayRuns.contains(where: { MinimumDay.isMet(bySeconds: $0.durationSeconds) })
+                else { return status }
+                return PlanDayStatus(workout: status.workout, isCompleted: true, strength: status.strength,
+                                     isStrengthCompleted: status.isStrengthCompleted)
             }
             return Day(date: date,
                        isToday: offset == 0,
