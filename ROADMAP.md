@@ -482,6 +482,15 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - History pages back through every year Health holds, fetching older years when they're scrolled to, not at launch.
   - Trends' cards take 3 months, 1 year or all.
   - A year row shows distance, runs and the longest run.
+- **Note (2026-12-26):** iPad has this already. `HealthKitService.fetchRunHistory` and `RunStatistics` do the reading and the ranges; the iPhone screens can use both.
+
+### F-36 · A statistics widget on iPad
+- **Status:** todo
+- **Size:** M   ·   **Merge:** auto
+- **Problem:** iPad shows statistics only, but the widget, the Control Center control and the Siri answers are still the iPhone's. On iPad they have no day to show and always say to open Pace Off.
+- **Done when:**
+  - On iPad the widget shows this week's distance and the year so far, from numbers the app caches.
+  - The control and the "Today's Run" and "Today's Readiness" phrases aren't offered on iPad, or say that the day is on the iPhone.
 
 ### F-33 · The same session on a treadmill
 - **Status:** todo
