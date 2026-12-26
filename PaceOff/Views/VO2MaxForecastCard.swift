@@ -11,6 +11,9 @@ struct VO2MaxForecastCard: View {
     let forecast: VO2MaxForecast
     let readings: [VO2MaxSnapshot]
 
+    /// Room above the chart for the "Today" label.
+    @ScaledMetric(relativeTo: .caption2) private var todayLabelHeight: CGFloat = 14
+
     private let runningColor = BrandPalette.goodText
     private let notRunningColor = BrandPalette.stopText
 
@@ -23,7 +26,16 @@ struct VO2MaxForecastCard: View {
                 .accessibilityAddTraits(.isHeader)
             Text(forecast.sentence)
                 .font(.system(.title3, design: .rounded, weight: .semibold))
-            chart
+            chart.padding(.top, todayLabelHeight)
+            if forecast.range != nil {
+                Label {
+                    Text("Average range for your age")
+                } icon: {
+                    Image(systemName: "square.fill").foregroundStyle(Color.secondary.opacity(0.35))
+                }
+                .font(.system(.footnote, design: .rounded))
+                .foregroundStyle(.secondary)
+            }
             row(forecast.runningTitle, forecast.runningEnd, color: runningColor)
             row(forecast.notRunningTitle, forecast.notRunningEnd, color: notRunningColor)
             Text("An estimate, not a promise. It applies average changes from published studies to your last reading, and the loss was measured in trained people. Yours can be larger or smaller. Not medical advice.")
@@ -36,8 +48,8 @@ struct VO2MaxForecastCard: View {
         .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
     }
 
-    /// The arrow says where the band heads against the last reading, so the
-    /// colour isn't alone in telling the two apart.
+    /// The arrow says where the band heads from today, so the colour isn't
+    /// alone in telling the two apart.
     private func row(_ title: String, _ band: VO2MaxForecast.Band, color: Color) -> some View {
         HStack(alignment: .firstTextBaseline, spacing: 10) {
             Image(systemName: arrow(band))
@@ -56,9 +68,9 @@ struct VO2MaxForecastCard: View {
     }
 
     private func arrow(_ band: VO2MaxForecast.Band) -> String {
-        guard let last = recent.last?.value else { return "arrow.right" }
-        if band.low > last { return "arrow.up.right" }
-        return band.high < last ? "arrow.down.right" : "arrow.right"
+        let today = forecast.running[forecast.running.count - 2]
+        if band.low > today.high { return "arrow.up.right" }
+        return band.high < today.low ? "arrow.down.right" : "arrow.right"
     }
 
     // MARK: - Chart
@@ -77,7 +89,17 @@ struct VO2MaxForecastCard: View {
                 )
                 .foregroundStyle(Color.secondary.opacity(0.14))
             }
-            ForEach(forecast.notRunning, id: \.date) { band in
+            // From an older reading to today, the same for both.
+            ForEach(forecast.running.dropLast(), id: \.date) { band in
+                AreaMark(
+                    x: .value("Date", band.date),
+                    yStart: .value("From", band.low),
+                    yEnd: .value("To", band.high),
+                    series: .value("Future", "sinceReading")
+                )
+                .foregroundStyle(Color.secondary.opacity(0.45))
+            }
+            ForEach(forecast.notRunning.suffix(2), id: \.date) { band in
                 AreaMark(
                     x: .value("Date", band.date),
                     yStart: .value("From", band.low),
@@ -86,7 +108,7 @@ struct VO2MaxForecastCard: View {
                 )
                 .foregroundStyle(notRunningColor.opacity(0.45))
             }
-            ForEach(forecast.running, id: \.date) { band in
+            ForEach(forecast.running.suffix(2), id: \.date) { band in
                 AreaMark(
                     x: .value("Date", band.date),
                     yStart: .value("From", band.low),
