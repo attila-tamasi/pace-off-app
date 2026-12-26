@@ -213,7 +213,7 @@ struct ShotHost: View {
             case "why": Color.clear.sheet(isPresented: .constant(true)) {
                 DayReasonsView(reasons: TodayViewModel.preview(readiness: .sampleRed).reasons) }
             case "profile": ProfileView().defaultScrollAnchor(.center)
-            case "detail": if ready { RunDetailView(run: Self.detailRun).defaultScrollAnchor(.center) }
+            case "detail": if ready { RunDetailView(run: Self.detailRun) }
             default: if ready { HistoryView() }
             }
         }
