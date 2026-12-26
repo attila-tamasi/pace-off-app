@@ -276,7 +276,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - **F-08b · Hungarian** (M): Hungarian added to the project's regions and both catalogs, complete translations, in the informal register a running friend would use. The Apple Intelligence rewrite is skipped when the model doesn't support the app's language (ask `supportsLocale`, don't keep a list).
 
 ### F-19 · The coach's note: how the run went, and why today's is what it is
-- **Status:** todo
+- **Status:** done (PR #NNN)
 - **Size:** L   ·   **Merge:** auto
 - **Problem:** Pace Off never says how a run went against what it was for. The "target hit / missed" copy exists and nothing fills it (`RunRecord.hitTarget`, the History icon); the pacing headline on run detail doesn't know the workout's intent; Today's reasoning doesn't say which signal changed the day. Runna gives a pace verdict after every paced run and Stryd a written recap. Strava and Garmin sell AI summaries that reviewers call thin, because they don't know what the run was for. Pace Off knows: it wrote the prescription.
 - **Approach** (`ARCHITECTURE.md`, "Apple Intelligence"): a pure function builds the facts and the verdict. A template turns them into two or three sentences and one tip, for every runner in every language. On phones with Apple Intelligence the on-device model may rephrase them, checked against the facts, never in the background. This is the app's first real Apple Intelligence feature, and it replaces F-02.
@@ -290,6 +290,18 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
     - an accepted rewrite is cached with its note in the ledger;
     - the note is marked "Written by Apple Intelligence", Profile has a switch for it, and "Report this note" puts the template back;
     - its Visual check line asks the owner to read ten notes on a real phone.
+- **As built** (one PR, by the owner's direct request, 2026-12-26):
+  - A tempo or threshold session's average isn't judged, because it holds the warm-up; its fastest km is. Intervals are judged by distance only.
+  - A run is held against what the day asked for before it: the daily target moves once a run is in Health.
+  - "Report this note" is called "Use the original wording", since nothing is sent anywhere.
+  - Apple Intelligence rewords the note after a run. The "Why this today" list keeps the app's words.
+  - The push after a run is template text, and the readiness lead in the morning push leaves the body's numbers out, since a Lock Screen shows it.
+
+### F-39 · Today's number changes after the run
+- **Status:** todo
+- **Size:** S   ·   **Merge:** auto
+- **Problem:** Without a plan, the daily target is worked out again with today's run counted in, so Today's big number can change right after the run it was for. The coach's note already uses the number from before (`DayPrescription.beforeTodaysRuns`); the hero, the widget and Siri don't.
+- **Done when:** once there's a run today, every surface keeps showing the prescription from before it. Tests.
 
 ### F-37 · "Not feeling it today": the ten-minute minimum
 - **Status:** done (PR #86)
@@ -346,7 +358,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - **F-10b · Forecast in the morning push**, **done (PR #89)** (M, `auto`; it adds the WeatherKit entitlement and a location privacy string, so its PR says so): the Profile switch and location request, WeatherKit in `BackgroundRefreshService` and the foreground refresh, the forecast cached in the App Group, and `DailyPushPlanner`'s morning body leading with the window. Done when the morning push names the window whenever a fresh forecast exists, and reads exactly as today without location or forecast.
 
 ### F-22 · Heat changes the pace, not only the hour
-- **Status:** done (PR #90); its line in the reasoning comes with F-19b
+- **Status:** done (PR #90); its line in the reasoning came with F-19b (PR #NNN)
 - **Size:** M   ·   **Merge:** auto
 - **Problem:** F-10's only word on heat is "go by effort, not pace" above 25 °C. Runna shipped Adapt for Heat in July 2026: pace targets change with the feels-like temperature, the session's length and its type. Running performance is best at 7.5–15 °C WBGT (about 10–17.5 °C in the air) and falls 0.3–0.4% for each degree outside it, more for slower runners, so a 25 °C threshold comes late.
 - **Defaults (the owner can change them here):**
@@ -1016,6 +1028,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
+- [ ] PR #NNN (needs an iPhone with Apple Intelligence, 15 Pro or later): after a run, the notification, Today's run card with the note, and the run's own screen: read ten notes marked "Written by Apple Intelligence" and check that none says something the numbers don't; "Use the original wording"; Profile's "Notes by Apple Intelligence" switch. On any iPhone: Today's hero opens "Why this today"; the morning push on a yellow or red day leads with the reason; History's verdict under each run since the ledger began
 - [ ] PR #87: the plan picker's "New or coming back" cards (first after a month away or with no runs, else last), the run days menu, the plan preview, the Plan tab during the plan (sessions done, Repeat a week, All weeks) and after it ("30 minutes, no walk breaks"), Today on a session day; on a real Apple Watch: the tap when a run turns into a walk with the wrist down, in our app, and "Run" / "Walk" step names in Apple's Workout app
 - [ ] PR #90: on a warm day with weather advice on and a plan run: "Paces eased …" on Today's "When to run" card, the same band in the push, the widget, our watch app and Apple's Workout app
 - [ ] PR #88: the VO₂ max screen's "The next 8 weeks" card with real readings: the two bands, the Today line, the month labels, and the sentence; at the largest text sizes and in Increase Contrast
@@ -1071,6 +1084,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
+- 2026-12-26 · F-19: the coach's note after every run (seven verdicts, on Today, run detail and History, and one notification), why today's run is what it is, and Apple Intelligence's wording within `NarrationCheck` (PR #NNN)
 - 2026-12-26 · F-22: heat in the run's window slows the pace band everywhere it's shown, and a window after dark suggests a Check In (PR #90)
 - 2026-12-26 · F-38: the VO₂ max screen shows two eight-week futures as bands, three runs a week against no change, from published rates (PR #88)
 - 2026-12-26 · F-10b: the morning push says when to run, by Apple Weather's forecast, behind a Profile switch; Today shows the same (PR #89)

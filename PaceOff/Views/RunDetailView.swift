@@ -35,6 +35,9 @@ struct RunDetailView: View {
     @State private var zoneTime: (zones: HeartRateZones, seconds: [TimeInterval])?
     /// "35% of this easy run was in zone 3 or above. …" when it applies.
     @State private var easyNote: String?
+    /// The coach's note, nil until the run's data is in, and for a run
+    /// whose day the ledger doesn't know.
+    @State private var note: CoachNote?
 
     /// Map height as a fraction of the available screen height. Matches the
     /// proportion used on the Today screen so the experience feels consistent.
@@ -50,6 +53,9 @@ struct RunDetailView: View {
 
                     VStack(alignment: .leading, spacing: 24) {
                         header
+                        if let note {
+                            CoachNoteCard(note: note) { keepOriginal(note) }
+                        }
                         summaryGrid
                         if let heartRate, heartRate.points.count >= 2 {
                             heartRateCard(heartRate)
@@ -140,6 +146,8 @@ struct RunDetailView: View {
         heartRate = nil
         elevation = nil
         extras = nil
+        note = nil
+        CoachNarrator.shared.prewarm()
         // Read alongside the route and heart rate, not after them.
         let run = self.run
         let workoutExtras = Task { await HealthKitService.shared.fetchWorkoutExtras(for: run) }
@@ -197,6 +205,24 @@ struct RunDetailView: View {
             .filter { $0.0.verticalAccuracy >= 0 }
             .map { (meters: $0.1.cumulativeMeters, altitude: $0.0.altitude) })
         extras = await workoutExtras.value
+
+        guard let plain = await RunReviewService.shared.note(
+            for: run,
+            measures: RunReviewService.Measures(zoneSeconds: zoneTime?.seconds, splits: splits, efforts: efforts)
+        ), !Task.isCancelled else { return }
+        note = plain
+        if let reworded = await RunReviewService.shared.reworded(plain, for: run), !Task.isCancelled, note == plain {
+            note = reworded
+        }
+    }
+
+    private func keepOriginal(_ shown: CoachNote) {
+        let measures = RunReviewService.Measures(zoneSeconds: zoneTime?.seconds, splits: splits, efforts: efforts)
+        Task {
+            await RunReviewService.shared.keepOriginal(for: run, verdict: shown.verdict)
+            note = await RunReviewService.shared.note(for: run, measures: measures)
+            NotificationCenter.default.post(name: .paceOffNoteChanged, object: nil)
+        }
     }
 
     private func updateCamera(for coords: [CLLocationCoordinate2D]) {
@@ -739,6 +765,7 @@ extension RunDetailView {
     /// simple `RunDetailView(run:)`.
     fileprivate static func previewWithSplits(run: RunRecord, splits: [KilometerSplit]) -> some View {
         var view = RunDetailView(run: run)
+        view._note = State(initialValue: .sampleReworded)
         view._splits = State(initialValue: splits)
         view._isLoadingSplits = State(initialValue: false)
         view._isLoadingRoute = State(initialValue: false)

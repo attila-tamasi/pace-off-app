@@ -306,8 +306,20 @@ public final class BackgroundRefreshService {
                     now: now))
             }
         }
-        await RunLedger.shared.record(prescription: prescription, readiness: readiness?.level,
-                                      feeling: readiness?.feeling, runs: runs)
+        let asked = todayRun == nil ? nil : DayPrescription.beforeTodaysRuns(
+            snapshot: snapshot, planStatus: planStatus, plan: activePlan, readiness: readiness,
+            heat: prescription?.heat, minimumChosen: MinimumDay.isChosen(in: AppGroup.sharedDefaults, now: now),
+            hasRunBefore: true, units: .runner, now: now)
+        await RunLedger.shared.record(prescription: prescription, asked: asked, readiness: readiness?.level,
+                                      feeling: readiness?.feeling, runs: runs, now: now)
+        let reasons = prescription.map {
+            DayReasoning.reasons(
+                for: $0, readiness: readiness, target: target, plan: activePlan,
+                yesterdayMeters: Calendar.current.date(byAdding: .day, value: -1, to: now)
+                    .map { DayPrescription.longestRun(on: $0, in: runs) } ?? 0,
+                daysOff: TrainingBreak.daysOff(runs: runs, lastRunBeforeToday: snapshot.lastRunBeforeToday, today: now),
+                now: now, units: .runner)
+        } ?? []
 
         // Reschedule today's notifications with the freshly enriched body so
         // the user gets the updated copy on the next push.
@@ -319,9 +331,14 @@ public final class BackgroundRefreshService {
             plan: activePlan,
             planStatus: planStatus,
             prescription: prescription,
+            leadReason: DayReasoning.pushLead(reasons),
             overrideBody: notificationLine
         )
         await WatchWorkoutScheduler.shared.sync(prescription: prescription)
+        // On screen, Today shows the note itself.
+        if UIApplication.shared.applicationState != .active {
+            await RunReviewService.shared.announceLatest(of: runs, now: now)
+        }
 
         log.info("Background refresh completed: target=\(target.displayedDistanceKm)km")
         return true

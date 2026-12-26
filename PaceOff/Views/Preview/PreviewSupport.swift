@@ -36,6 +36,21 @@ extension RunWindow {
     }
 }
 
+extension CoachNote {
+    static var sample: CoachNote {
+        CoachNote(verdict: .tooFast, headline: RunVerdict.tooFast.label,
+                  body: "5:00/km on an easy run set at 5:25–5:45/km. Easy runs only work when they're easy. Save the speed for the hard sessions.",
+                  tip: "Next time, start slower than feels right and check your watch early.")
+    }
+
+    static var sampleReworded: CoachNote {
+        sample.reworded(by: Rewording(
+            of: sample,
+            body: "You ran 5:00/km when the easy band was 5:25–5:45/km. Easy only helps if it stays easy, so keep that speed for hard days.",
+            tip: "Hold back early next time, and let the watch keep you honest."))
+    }
+}
+
 extension RunRecord {
     /// A single representative 8 km run with full running-dynamics data.
     static var sample: RunRecord {

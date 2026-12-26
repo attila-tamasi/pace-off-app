@@ -36,6 +36,11 @@ final class NotificationActions: NSObject, UNUserNotificationCenterDelegate, Sen
             NotificationCenter.default.post(name: .paceOffOpenToday, object: nil)
             NotificationCenter.default.post(name: .paceOffMinimumChosen, object: nil)
         }
+        // Today shows the run with its note.
+        if response.actionIdentifier == UNNotificationDefaultActionIdentifier,
+           response.notification.request.identifier == NotificationScheduler.runReviewId {
+            NotificationCenter.default.post(name: .paceOffOpenToday, object: nil)
+        }
         completionHandler()
     }
 }

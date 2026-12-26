@@ -22,6 +22,8 @@ struct ProfileView: View {
 
     @AppStorage(AppGroup.Keys.notificationsEnabled, store: AppGroup.sharedDefaults)
     private var pushesEnabled: Bool = true
+    @AppStorage(AppGroup.Keys.rewordsNotes, store: AppGroup.sharedDefaults)
+    private var rewordsNotes: Bool = true
     @State private var bestEfforts = BestEffortService.shared
     @State private var weather = RunWeatherService.shared
     /// What iOS allows, read when the section appears and after each ask.
@@ -383,6 +385,8 @@ struct ProfileView: View {
                     divider
                     voiceRow
                     divider
+                    notesRow
+                    divider
                     weatherRow
                     divider
                 }
@@ -483,6 +487,27 @@ struct ProfileView: View {
                       color: .purple,
                       title: String(localized: "Voice"),
                       value: String(localized: "Drill Sergeant"))
+    }
+
+    /// Whether Apple Intelligence may reword the coach's notes. Dimmed
+    /// where it can't.
+    private var notesRow: some View {
+        let isAvailable = CoachNarrator.shared.isAvailable
+        return VStack(alignment: .leading, spacing: 8) {
+            Toggle(isOn: $rewordsNotes) {
+                preferenceLabel(icon: "sparkles", color: .indigo,
+                                title: String(localized: "Notes by Apple Intelligence"), value: nil)
+            }
+            .disabled(!isAvailable)
+            Text(isAvailable
+                 ? "The coach's note after a run gets fresh words each time, written on this iPhone. The verdict and the numbers stay Pace Off's."
+                 : "Apple Intelligence isn't available on this iPhone right now, so the coach's notes use Pace Off's own words.")
+                .font(.system(.caption, design: .rounded))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+        }
+        .padding(.horizontal, 16)
+        .padding(.vertical, 12)
     }
 
     /// Off until turned on: that's when iOS asks for the location.

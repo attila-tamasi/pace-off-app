@@ -135,19 +135,28 @@ public struct PaceDecayAnalyser: Sendable {
         return results
     }
 
-    /// The sentence over the splits: where the pace drifted, from the first
-    /// third of the splits to the last (more than 12 s/km slower, or 8 s/km
-    /// faster), said in the runner's unit. Nil under four splits.
-    public static func headline(_ splits: [KilometerSplit], units: UnitFormatter) -> String? {
+    /// A slowdown from here on is worth a word.
+    public static let fadeSeconds = 12.0
+
+    /// Seconds per km the last third of the splits is slower than the first,
+    /// negative when faster. Nil under four splits.
+    public static func drift(_ splits: [KilometerSplit]) -> Double? {
         guard splits.count >= 4 else { return nil }
         let third = max(1, splits.count / 3)
         func average(_ slice: ArraySlice<KilometerSplit>) -> Double {
             slice.map(\.secondsPerKm).reduce(0, +) / Double(slice.count)
         }
-        let delta = average(splits.suffix(third)) - average(splits.prefix(third))  // + = slower at the end
+        return average(splits.suffix(third)) - average(splits.prefix(third))
+    }
+
+    /// The sentence over the splits: where the pace drifted, from the first
+    /// third of the splits to the last (more than 12 s/km slower, or 8 s/km
+    /// faster), said in the runner's unit. Nil under four splits.
+    public static func headline(_ splits: [KilometerSplit], units: UnitFormatter) -> String? {
+        guard let delta = drift(splits) else { return nil }
         let seconds = Int(units.secondsPerUnit(secondsPerKm: abs(delta)).rounded())
         let per = "s/\(units.unit.symbol)"
-        if delta > 12 {
+        if delta > fadeSeconds {
             return "Slowed \(seconds) \(per) in the final third, likely fatigue or an effort dip."
         } else if delta < -8 {
             return "Sped up \(seconds) \(per) toward the end. Strong finish."

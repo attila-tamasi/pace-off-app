@@ -163,6 +163,9 @@ public struct DailyPushPlanner: Sendable {
         /// Calendar days since the last run, 0 with one today. Nil sends
         /// no word about a break.
         public let daysSinceLastRun: Int?
+        /// The strongest thing that changed the day (`DayReasoning.pushLead`),
+        /// which the morning push leads with. Nil on an ordinary day.
+        public let leadReason: DayReason?
         public let schedule: Schedule
         /// The runner's unit for the distances and paces the pushes name.
         public let units: UnitFormatter
@@ -174,6 +177,7 @@ public struct DailyPushPlanner: Sendable {
                     planStatus: PlanDayStatus?,
                     prescription: DayPrescription? = nil,
                     daysSinceLastRun: Int? = nil,
+                    leadReason: DayReason? = nil,
                     schedule: Schedule = .standard,
                     units: UnitFormatter = .metric) {
             self.now = now
@@ -183,6 +187,7 @@ public struct DailyPushPlanner: Sendable {
             self.planStatus = planStatus
             self.prescription = prescription
             self.daysSinceLastRun = daysSinceLastRun
+            self.leadReason = leadReason
             self.schedule = schedule
             self.units = units
         }
@@ -230,6 +235,9 @@ public struct DailyPushPlanner: Sendable {
         let strength = unwell || minimum ? nil : inputs.planStatus?.pendingStrength
         let trainingBreak = TrainingBreak(days: inputs.daysSinceLastRun)
         var body = inputs.body
+        // The morning push says why first; the reminders later say it after.
+        var morningBody: String?
+        let lead = minimum || trainingBreak != nil ? nil : inputs.leadReason?.pushText
         if minimum {
             // The voice line says it all: no plan workout, no word of a break.
         } else if let planRun, let run = planRun.withoutHeat.runWorkout {
@@ -237,14 +245,20 @@ public struct DailyPushPlanner: Sendable {
             // and its paces before the heat: `DailyPush.text` slows them for
             // the hours each push is about.
             body = "\(Self.planLine(run, then: strength, units: inputs.units))."
+            morningBody = lead.map { "\($0) \(body)" }
             if let trainingBreak {
                 body = "\(trainingBreak.headline). \(body)"
             } else if let note = planRun.adjustmentNote {
                 body += " \(note)."
             }
-            if let note = planRun.capNote(in: inputs.units) { body += " \(note)." }
+            if let note = planRun.capNote(in: inputs.units) {
+                body += " \(note)."
+                morningBody = morningBody.map { "\($0) \(note)." }
+            }
         } else if let planWorkout {
             body = "\(Self.planLine(planWorkout, then: strength, units: inputs.units)). \(body)"
+        } else {
+            morningBody = lead.map { "\($0) \(body)" }
         }
 
         var pushes: [DailyPush] = []
@@ -294,7 +308,7 @@ public struct DailyPushPlanner: Sendable {
             pushes.append(DailyPush(
                 slot: .morning,
                 fireDate: time(of: .morning, in: inputs.schedule, on: inputs.now),
-                body: body,
+                body: morningBody ?? body,
                 run: run
             ))
             pushes.append(DailyPush(

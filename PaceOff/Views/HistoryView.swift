@@ -7,6 +7,8 @@ struct HistoryView: View {
 
     @State private var runs: [RunRecord] = []
     @State private var isLoading = false
+    /// How each run went against its day, where the ledger knows the day.
+    @State private var verdicts: [UUID: RunVerdict] = [:]
 
     var body: some View {
         List {
@@ -23,7 +25,7 @@ struct HistoryView: View {
                     Section(header: Text(group.month)) {
                         ForEach(group.runs) { run in
                             NavigationLink(destination: RunDetailView(run: run)) {
-                                RunRow(run: run)
+                                RunRow(run: run, verdict: verdicts[run.id])
                             }
                         }
                     }
@@ -41,12 +43,18 @@ struct HistoryView: View {
         // Render cached runs first so the list isn't blank while HealthKit churns.
         if let cached = await HealthDataCache.shared.load(), !cached.runs.isEmpty {
             self.runs = cached.runs.sorted { $0.startDate > $1.startDate }
+            await loadVerdicts()
         }
         let fetched = await HealthKitService.shared.fetchRuns(daysBack: 365)
         // An empty read over cached runs is more likely a locked or failed
         // read than data gone: keep what's on screen.
         guard !fetched.isEmpty || runs.isEmpty else { return }
         self.runs = fetched.sorted { $0.startDate > $1.startDate }
+        await loadVerdicts()
+    }
+
+    private func loadVerdicts() async {
+        verdicts = RunReviewFacts.verdicts(for: runs, ledger: await RunLedger.shared.load())
     }
 
     private func grouped() -> [(month: String, runs: [RunRecord])] {
@@ -61,6 +69,7 @@ struct HistoryView: View {
 
 private struct RunRow: View {
     let run: RunRecord
+    var verdict: RunVerdict?
 
     var body: some View {
         HStack(spacing: 14) {
@@ -76,15 +85,22 @@ private struct RunRow: View {
                 Text("\(UnitFormatter.runner.distanceTwoDecimals(run.distanceMeters)) · \(run.formattedPace(in: .runner)) · \(run.formattedDuration)")
                     .font(.caption)
                     .foregroundStyle(.secondary)
+                if let verdict {
+                    Text(verdict.label)
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
+                        .foregroundStyle(verdict.color)
+                }
             }
 
             Spacer()
 
-            if let hit = run.hitTarget {
-                Image(systemName: hit ? "checkmark.circle.fill" : "xmark.circle")
-                    .foregroundStyle(hit ? .green : .red)
+            if let hit = verdict?.isHit {
+                Image(systemName: hit ? "checkmark.circle.fill" : "circle.bottomhalf.filled")
+                    .foregroundStyle(hit ? BrandPalette.goodText : BrandPalette.cautionText)
+                    .accessibilityLabel(hit ? Text("Day's run done") : Text("Day's run not finished"))
             }
         }
+        .accessibilityElement(children: .combine)
         .padding(.vertical, 4)
     }
 }
@@ -95,6 +111,12 @@ private struct RunRow: View {
 }
 
 #Preview("Run row") {
-    List { RunRow(run: .sample) }
+    List {
+        RunRow(run: .sample, verdict: .onPlan)
+        RunRow(run: .sample, verdict: .easyTooHard)
+        RunRow(run: .sample, verdict: .cutShort)
+        RunRow(run: .sample, verdict: .unplanned)
+        RunRow(run: .sample)
+    }
 }
 #endif

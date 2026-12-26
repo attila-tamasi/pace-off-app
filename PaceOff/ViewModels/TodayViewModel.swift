@@ -28,6 +28,10 @@ public final class TodayViewModel {
     public private(set) var notificationLine: String = ""
     public private(set) var yesterday: RunRecord?
     public private(set) var todayRun: RunRecord?
+    /// The coach's note on today's run, nil until it's been reviewed.
+    public private(set) var todayNote: CoachNote?
+    /// Why today's prescription is what it is, strongest reason first.
+    public private(set) var reasons: [DayReason] = []
     public private(set) var currentVO2Max: Double?
     public private(set) var currentStreak: Int = 0
     /// A week or more without a run. Nil while running, once today has a
@@ -266,8 +270,14 @@ public final class TodayViewModel {
                 }
             }
             pastMinimumDays = await RunLedger.shared.record(
-                prescription: prescription, readiness: readiness?.level,
-                feeling: readiness?.feeling, runs: snapshot.runs).minimumDays
+                prescription: prescription,
+                asked: todayRun == nil ? nil : DayPrescription.beforeTodaysRuns(
+                    snapshot: snapshot, planStatus: planStatus, plan: plan, readiness: readiness,
+                    heat: prescription?.heat,
+                    minimumChosen: MinimumDay.isChosen(in: AppGroup.sharedDefaults, now: target.computedAt),
+                    hasRunBefore: true, units: .runner, now: target.computedAt),
+                readiness: readiness?.level,
+                feeling: readiness?.feeling, runs: snapshot.runs, now: target.computedAt).minimumDays
         }
 
         // Schedule today's notifications using the (possibly AI-rewritten) body.
@@ -279,10 +289,30 @@ public final class TodayViewModel {
             plan: plan,
             planStatus: planStatus,
             prescription: prescription,
+            leadReason: DayReasoning.pushLead(reasons),
             overrideBody: notificationBody
         )
         await WatchWorkoutScheduler.shared.sync(prescription: prescription)
+        // On its own: the model can take a while.
+        Task { await reviewTodaysRun() }
         await BestEffortService.shared.update(runs: snapshot.runs)
+    }
+
+    /// The coach's note on today's run, first in the app's own words, then
+    /// in Apple Intelligence's where there are any.
+    func reviewTodaysRun() async {
+        guard let run = todayRun, let note = await RunReviewService.shared.note(for: run) else {
+            todayNote = nil
+            return
+        }
+        guard todayRun?.id == run.id else { return }
+        todayNote = note
+        guard UIApplication.shared.applicationState != .background else { return }
+        await RunReviewService.shared.markSeen(run, verdict: note.verdict)
+        if let reworded = await RunReviewService.shared.reworded(note, for: run),
+           todayRun?.id == run.id, todayNote == note {
+            todayNote = reworded
+        }
     }
 
     /// Recompute every derived property from a cached or freshly-synced
@@ -341,7 +371,17 @@ public final class TodayViewModel {
         self.lastRunDate = self.yesterday?.startDate ?? snapshot.lastRunBeforeToday
         self.trainingBreak = self.readiness?.feeling == .unwell
             ? nil : TrainingBreak(days: computed?.daysSinceLastRun)
-        self.todayRun = mostRecentRunOn(day: now, in: runs)
+        let run = mostRecentRunOn(day: now, in: runs)
+        if run?.id != self.todayRun?.id { self.todayNote = nil }
+        self.todayRun = run
+        self.reasons = prescription.map {
+            DayReasoning.reasons(
+                for: $0, readiness: self.readiness, target: computed, plan: plan,
+                yesterdayMeters: Calendar.current.date(byAdding: .day, value: -1, to: now)
+                    .map { DayPrescription.longestRun(on: $0, in: runs) } ?? 0,
+                daysOff: TrainingBreak.daysOff(runs: runs, lastRunBeforeToday: snapshot.lastRunBeforeToday, today: now),
+                now: now, units: .runner)
+        } ?? []
         self.currentVO2Max = vo2.last?.value
         self.currentStreak = RunStreak.current(runs: runs, today: now)
         self.userAge = snapshot.userAge ?? HealthKitService.shared.userAge()
@@ -444,7 +484,8 @@ public final class TodayViewModel {
         minimumChosen: Bool = false,
         shortDays: Int = 0,
         planStatus: PlanDayStatus? = nil,
-        window: RunWindow? = nil
+        window: RunWindow? = nil,
+        todayNote: CoachNote? = nil
     ) -> TodayViewModel {
         let vm = TodayViewModel()
         vm.previewWindow = window
@@ -452,6 +493,10 @@ public final class TodayViewModel {
             planStatus: planStatus, readiness: readiness?.level, target: target, easyPace: nil,
             longestRunTodayMeters: todayRun?.distanceMeters ?? 0,
             minimumChosen: minimumChosen, longestRunTodaySeconds: todayRun?.durationSeconds ?? 0)
+        vm.reasons = vm.prescription.map {
+            DayReasoning.reasons(for: $0, readiness: readiness, target: target, plan: nil, now: Date(), units: .runner)
+        } ?? []
+        vm.todayNote = todayNote
         vm.pastMinimumDays = Set((1..<max(1, shortDays)).compactMap {
             Calendar.current.date(byAdding: .day, value: -$0, to: Calendar.current.startOfDay(for: Date()))
         })
