@@ -1,8 +1,9 @@
 // VO2MaxDetailView.swift
 // What the runner's VO₂ max means and what to do about it, opened from the
 // VO₂ max cards on Today and Trends: where it stands against the average
-// range for their age and sex, a warning when it's falling, how to raise
-// it, and the last 12 months with the range behind them.
+// range for their age and sex, a warning when it's falling, where it's
+// heading in eight weeks, how to raise it, and the last 12 months with the
+// range behind them.
 
 import SwiftUI
 import Charts
@@ -31,6 +32,7 @@ struct VO2MaxDetailView: View {
                 summaryHeader
                 if isFalling { fallingCard }
                 if !snapshots.isEmpty { standingCard }
+                if !isLoading, let forecast { VO2MaxForecastCard(forecast: forecast, readings: snapshots) }
                 if !isLoading { stepsCard }
                 chartCard
                 explanationCard
@@ -112,6 +114,11 @@ struct VO2MaxDetailView: View {
 
     private var standing: VO2MaxStanding? {
         VO2MaxStanding(value: snapshots.last?.value, age: userAge, sex: sex)
+    }
+
+    private var forecast: VO2MaxForecast? {
+        VO2MaxForecast(readings: snapshots, runs: runs, trainingBreak: trainingBreak,
+                       range: standing?.range, today: Date())
     }
 
     private var standingCard: some View {
@@ -394,6 +401,7 @@ struct VO2MaxDetailView: View {
         if let sample = Self.previewData {
             show(sample.snapshots)
             (userAge, healthSex) = (sample.age, sample.sex)
+            runs = sample.runs
             (trainingBreak, isLoading) = (TrainingBreak(days: sample.daysOff), false)
             return
         }
@@ -404,18 +412,25 @@ struct VO2MaxDetailView: View {
         // First paint from cache if available so the chart is never empty.
         let cached = await HealthDataCache.shared.load()
         if let cached {
-            runs = cached.runs
             userAge = cached.userAge ?? health.userAge()
             healthSex = healthSex ?? cached.userSex
-            let ranToday = runs.contains { Calendar.current.isDateInToday($0.startDate) }
-            trainingBreak = ranToday ? nil : TrainingBreak(days: TrainingBreak.daysOff(
-                runs: runs, lastRunBeforeToday: cached.lastRunBeforeToday, today: Date()))
+            show(cached.runs, lastRunBeforeToday: cached.lastRunBeforeToday)
             show(cached.vo2Max)
+        }
+        if runs.isEmpty {
+            show(await health.fetchRuns(daysBack: 90), lastRunBeforeToday: cached?.lastRunBeforeToday)
         }
         let fresh = await health.fetchVO2Max(daysBack: 365)
         if !fresh.isEmpty || snapshots.isEmpty { show(fresh) }
         userAge = health.userAge() ?? userAge
         isLoading = false
+    }
+
+    private func show(_ runs: [RunRecord], lastRunBeforeToday: Date?) {
+        self.runs = runs
+        let ranToday = runs.contains { Calendar.current.isDateInToday($0.startDate) }
+        trainingBreak = ranToday ? nil : TrainingBreak(days: TrainingBreak.daysOff(
+            runs: runs, lastRunBeforeToday: lastRunBeforeToday, today: Date()))
     }
 
     private func show(_ readings: [VO2MaxSnapshot]) {
@@ -426,7 +441,7 @@ struct VO2MaxDetailView: View {
 
     #if DEBUG
     /// Set by previews in place of the Health reads.
-    static var previewData: (snapshots: [VO2MaxSnapshot], age: Int?, sex: ReferenceSex?, daysOff: Int?)?
+    static var previewData: (snapshots: [VO2MaxSnapshot], age: Int?, sex: ReferenceSex?, daysOff: Int?, runs: [RunRecord])?
     #endif
 }
 
@@ -490,19 +505,19 @@ private struct RangeBar: View {
 
 #if DEBUG
 #Preview("VO₂ max (below, falling, 28 days off)") {
-    VO2MaxDetailView.previewData = (VO2MaxSnapshot.samplesFalling, 44, .male, 28)
+    VO2MaxDetailView.previewData = (VO2MaxSnapshot.samplesFalling, 44, .male, 28, RunRecord.samplesEvery(3, from: 28))
     return NavigationStack { VO2MaxDetailView() }
         .environment(AppNavigation())
 }
 
 #Preview("VO₂ max (above)") {
-    VO2MaxDetailView.previewData = (VO2MaxSnapshot.samples, 44, .male, nil)
+    VO2MaxDetailView.previewData = (VO2MaxSnapshot.samples, 44, .male, nil, RunRecord.samplesEvery(2, from: 1))
     return NavigationStack { VO2MaxDetailView() }
         .environment(AppNavigation())
 }
 
 #Preview("VO₂ max (no sex in Health)") {
-    VO2MaxDetailView.previewData = (VO2MaxSnapshot.samples, 44, nil, nil)
+    VO2MaxDetailView.previewData = (VO2MaxSnapshot.samples, 44, nil, nil, RunRecord.samplesEvery(6, from: 2))
     return NavigationStack { VO2MaxDetailView() }
         .environment(AppNavigation())
 }
