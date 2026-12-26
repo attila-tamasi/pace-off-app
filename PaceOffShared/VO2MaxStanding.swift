@@ -105,11 +105,11 @@ public struct VO2MaxDrop: Equatable, Sendable {
 
     public var points: Double { best - current }
 
-    /// "Down 2.8 from your best month, September."
+    /// "Your VO₂ max is down 2.8 from your best month, September."
     public var sentence: String {
         let drop = points.formatted(.number.precision(.fractionLength(1)))
         let month = bestDate.formatted(.dateTime.month(.wide))
-        return String(localized: "Down \(drop) from your best month, \(month).")
+        return String(localized: "Your VO₂ max is down \(drop) from your best month, \(month).")
     }
 
     public init(best: Double, current: Double, bestDate: Date) {

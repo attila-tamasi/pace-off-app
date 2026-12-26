@@ -178,7 +178,7 @@ struct ShotsView: View {
         NavigationStack {
             if has("-today") { TodayView() } else { VO2MaxDetailView() }
         }
-        .defaultScrollAnchor(has("-bottom") ? .bottom : .top)
+        .defaultScrollAnchor(has("-bottom") ? .bottom : has("-mid") ? .center : .top)
         .environment(TodayViewModel.preview(
             target: .sampleRestart, voiceLine: VoiceCopy().todayCard(for: .longBreak(TrainingBreak(days: 28)!, todayKm: 3)),
             vo2Max: 30.6, streak: 0, age: 44, readiness: .sampleGreen, daysOff: 28,

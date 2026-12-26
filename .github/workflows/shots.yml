@@ -27,15 +27,8 @@ jobs:
             echo "SHOT_BEGIN $n"; base64 -b 4000 -i $n.jpg; echo "SHOT_END $n"; }
           shot warm -today
           shot today -today
-          shot today-bottom -today -bottom 1
-          shot below
+          shot below-mid -mid 1
           shot below-bottom -bottom 1
-          shot above -above 1
-          shot nosex -nosex 1
-          xcrun simctl ui $ID appearance dark
-          shot dark
-          shot dark-today -today
-          xcrun simctl ui $ID appearance light
           xcrun simctl ui $ID content_size accessibility-extra-large
-          shot large
-          shot large-today -today
+          shot large-mid -mid 1
+          shot large-today-mid -today -mid 1

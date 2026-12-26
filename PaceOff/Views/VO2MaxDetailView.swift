@@ -234,9 +234,13 @@ struct VO2MaxDetailView: View {
                 } else {
                     chart
                     if standing != nil {
-                        Label("Average range for your age", systemImage: "square.fill")
-                            .font(.system(.footnote, design: .rounded))
-                            .foregroundStyle(.secondary)
+                        Label {
+                            Text("Average range for your age")
+                        } icon: {
+                            Image(systemName: "square.fill").foregroundStyle(Color.secondary.opacity(0.35))
+                        }
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(.secondary)
                     }
                 }
             }
