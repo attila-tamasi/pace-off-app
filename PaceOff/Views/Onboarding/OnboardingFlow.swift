@@ -62,7 +62,7 @@ struct OnboardingFlow: View {
     @Environment(NotificationScheduler.self) private var notifications
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
-    @State private var step: OnboardingStep = .welcome
+    @State private var step: OnboardingStep = ShotHost.step
     @State private var draft: UserProfile = .init()
     @State private var draftPhoto: UIImage?
     @State private var photoItem: PhotosPickerItem?
