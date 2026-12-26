@@ -33,7 +33,7 @@ The items come from two sources: the full code review of 2026-10-18, re-checked 
 
 ## Direction (2026-11-12)
 
-The owner's goal: Pace Off is the runner's alpha and omega. What that can mean without a server, from the research: **the number-one coach for runners with an iPhone and an Apple Watch.** Pace Off owns the start of the day (what to run, and why) and the end (how it went, and what changes because of it). Recording the run stays with Apple's Workout app until the owner decides otherwise (D-10).
+The owner's goal: Pace Off is the runner's alpha and omega. What that can mean without a server, from the research: **the number-one coach for runners with an iPhone and an Apple Watch.** Pace Off owns the start of the day (what to run, and why) and the end (how it went, and what changes because of it). On the watch the run is recorded by Pace Off's own app or by Apple's Workout app, as the runner likes (D-01); recording on the iPhone is still open (D-10).
 
 What the research found, in the order it shapes this file:
 
@@ -66,7 +66,7 @@ What only the owner can do. None of it stops the loop's next item; each holds so
   - after F-12b: how many workouts `WorkoutScheduler` accepts, and whether Workout Buddy speaks during one of ours;
   - any time: whether the on-device model lists Hungarian (`SystemLanguageModel.default.supportedLanguages`).
 - [ ] **App Store Connect:** Health & Fitness apps distributed in the EEA, the UK or the US now declare whether they are a regulated medical device. Pace Off gives training advice, not diagnosis; the declaration is the owner's to make, before the first submission.
-- [ ] **Decisions**, under "Needs a decision". D-01 and D-02 come first: they gate the release.
+- [ ] **Decisions**, under "Needs a decision". D-02 comes first: it gates the release.
 
 ---
 
@@ -535,12 +535,9 @@ Ideas the research raised that aren't worth a slot yet. Each needs a reason to c
 D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 
 ### D-01 · Apple Watch: fix or hide
-- **Status:** decision
-- **Problem:**
-  - The App Group doesn't sync between phone and watch, so a real watch always shows "—".
-  - The post-run screen never appears, and cadence is always empty.
-- **Options:** fix it with WatchConnectivity, the post-run screen and route recording (about a week of work), or hide the broken parts while the watch is deprioritized.
-- **Recommendation (2026-11-12):** hide it. Once F-12b has run on a real watch, leave our watch app out of the release and keep the target building. A watch app of our own comes back only with D-10.
+- **Status:** decided (owner, 2026-12-26): the watch app stays, and is rewritten (PR #82).
+- **What was wrong:** the App Group doesn't sync between phone and watch, so a real watch always showed "—"; the post-run screen never appeared; cadence was always empty.
+- **What replaced it:** the phone sends the day through WatchConnectivity (`WatchDay`), and the watch records the run with its route, shows the plan's steps, ends in a summary and has complications. F-12 stays as it is, for runners who prefer Apple's Workout app.
 
 ### D-02 · Is Sign in with Apple optional?
 - **Status:** decision
@@ -989,6 +986,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
+- [ ] PR #82 (needs a real iPhone and Apple Watch): today's run reaches the watch after the iPhone app refreshes, and leaves it after Delete My Data; a short run with a pause: GPS route on the iPhone's run detail, pace, heart rate, the tap when a step changes, the summary; the dimmed (Always On) run screen; each complication on a face, a tinted one too, and the Smart Stack widget
 - [ ] PR #79: nothing should look different in English: onboarding (every step's title, subtitle and buttons), Profile (PB label, prediction basis line, preference rows), Edit Profile's time wheels, the Plan tab (subtitle, hero, week rows, plan rows), plan detail and the picker's chips, plan settings, sign-in's error line, and the legal screens
 - [ ] PR #78: nothing should look different in English: Today (race countdown, plan line, streak, "Last run", today's run badge), run detail (summary tiles, zones, splits header, dynamics decimals), the week, readiness and the HRV / resting HR / VO₂ max screens' baseline and trend lines; History's month headers
 - [ ] PR #76: in Miles, a threshold or interval day's notes on the Plan tab and in plan detail ("WU 1.9 mi · 5 × 1600 m @ T …"), run detail's "PACE PER MILE" chart, table and headline ("s/mi"), and "Mile" under Best efforts
@@ -1035,6 +1033,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
+- 2026-12-26 · D-01: the Apple Watch app rewritten: the day reaches the watch, Today, run and summary screens, route recording, complications (PR #82)
 - 2026-11-17 · F-08a3: the day's words from `PaceOffShared` reach the String Catalog: voice lines, readiness sentences, adjustment and cap notes, check-in answers, tone names and the run-window reason (PR #80)
 - 2026-11-16 · F-08a2b: onboarding, Profile, the plan screens, sign-in and the legal screens reach the String Catalog; the English legal text is unchanged (PR #79)
 - 2026-11-15 · F-08a2: the daily screens' text reaches the String Catalog (Today, History, Trends, run detail, the week, readiness, HRV, resting HR, VO₂ max), in whole sentences, with locale decimals (PR #78)

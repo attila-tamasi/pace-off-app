@@ -69,9 +69,12 @@ Living spec. Split into **shipped today** (what exists in the codebase now) and 
 - **Heart-rate zones and easy runs** (`HeartRateZones`, `EasyRunCheck`, in `PaceOffShared`, unit-tested): five zones at 50/60/70/80/90% of max HR, the highest heart rate in Health over the last 90 days (read in each sync) or else 208 − 0.7 × age. Run detail shows a "Heart rate zones" card: the run's time in each zone as one bar and a row per zone with its bpm range and minutes. A run meant to be easy (the day's `RunLedger` row: an easy or long plan run, or readiness yellow or red) with more than 20% of its time above zone 2 gets "35% of this easy run was in zone 3 or above. Slow down to keep it easy." The week screen adds "Easy and hard": the week's time in zones 1–2 against zone 3 and above across its runs, with the same note per run
 
 ### 7. Watch app
-- `WatchTodayView` mirrors today's push target
-- Live workout via `HKWorkoutSession` + `HKLiveWorkoutBuilder` (running dynamics: power, stride, vertical oscillation, ground contact, cadence)
-- Post-run summary + write-back to Health
+- **The day** (`WatchDay`, in `PaceOffShared`, unit-tested): every fresh refresh on the iPhone sends the prescription, its steps, the readiness verdict and the runner's unit through WatchConnectivity's application context (`WatchDaySender` → `WatchDayReceiver`). The watch keeps it in its own App Group and never works a day out itself; a day from an earlier date isn't shown. Delete My Data and sign-out clear the watch too
+- `WatchTodayView`: the distance, the pace band, readiness as a symbol and a word, and Start always in reach; below, why the day changed and the run's steps. A rest day and a finished day keep a quieter "Run Anyway"; with nothing sent yet the runner can still run without a goal
+- `RunView`: the step and what's left of it (`RunGuide`, in `PaceOffShared`, unit-tested), pace over the last half minute (`RollingPace`) with "Slow down", "On pace" or "Speed up" against the step's band, distance, time, heart rate; cadence, power and stride under the crown; Pause and End one swipe left. The wrist is tapped when a step changes and at the goal
+- `WorkoutSessionManager`: `HKWorkoutSession` + `HKLiveWorkoutBuilder` with the GPS route, pause, discard, and recovery after a crash. Health and location access are asked at the first Start
+- `SummaryView`: the run against today's goal, its figures, and whether Apple Health saved it
+- Complications and a Smart Stack widget (`PaceOffWatchWidget`): circular, rectangular, corner, inline
 
 ### 8. Widget
 - Lock Screen + Home Screen widget rendering today's target from the shared App Group snapshot
@@ -147,7 +150,6 @@ Shipped as **§11** above (decision: augments the tone display). The follow-up q
 ### F. Notes on scope
 Explicitly **out of scope** for the current milestone unless the user explicitly opens the door:
 - The acute:chronic load ratio as a safety gauge (ROADMAP "Not building"; F-27 describes load without it)
-- watchOS complications
 - Social feed (ROADMAP "Not building")
 - In-app chat (a one-sentence plan change is ROADMAP D-12, the owner's decision)
 - Android client (ROADMAP D-14)
