@@ -127,7 +127,7 @@ public final class WatchWorkoutScheduler {
     }
 
     private static func step(_ step: PaceOff.WorkoutStep) -> WorkoutKit.WorkoutStep {
-        WorkoutKit.WorkoutStep(goal: goal(step), alert: alert(step))
+        WorkoutKit.WorkoutStep(goal: goal(step), alert: alert(step), displayName: name(step))
     }
 
     private static func goal(_ step: PaceOff.WorkoutStep) -> WorkoutGoal {
@@ -138,7 +138,13 @@ public final class WatchWorkoutScheduler {
         var interval = IntervalStep(step.purpose == .recovery ? .recovery : .work)
         interval.step.goal = goal(step)
         interval.step.alert = alert(step)
+        interval.step.displayName = name(step)
         return interval
+    }
+
+    /// "Run" or "Walk" on a run and walk session, else Apple's own name.
+    private static func name(_ step: PaceOff.WorkoutStep) -> String? {
+        step.isWalk.map { $0 ? String(localized: "Walk") : String(localized: "Run") }
     }
 
     /// A current-pace alert over the step's band: the faster end is the

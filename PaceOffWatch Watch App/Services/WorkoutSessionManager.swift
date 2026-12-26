@@ -58,6 +58,9 @@ final class WorkoutSessionManager: NSObject {
     @ObservationIgnored private var rollingPace = RollingPace()
     /// The position the wrist was last tapped for.
     @ObservationIgnored private var announced: RunGuide.Position?
+    /// Checks the steps each second on a run by time: Health's readings
+    /// come too rarely to tap the wrist when a one-minute run ends.
+    @ObservationIgnored private var stepClock: Task<Void, Never>?
     @ObservationIgnored private var locationAnswer: CheckedContinuation<Void, Never>?
 
     private static let bpm = HKUnit.count().unitDivided(by: .minute())
@@ -133,9 +136,19 @@ final class WorkoutSessionManager: NSObject {
         metrics = RunMetrics()
         rollingPace.reset()
         announced = nil
+        stepClock?.cancel()
+        stepClock = guide.isTimed ? Task { [weak self] in
+            while !Task.isCancelled {
+                try? await Task.sleep(for: .seconds(1))
+                guard !Task.isCancelled else { return }
+                self?.announceStep()
+            }
+        } : nil
     }
 
     private func detach() {
+        stepClock?.cancel()
+        stepClock = nil
         locationManager.stopUpdatingLocation()
         session = nil
         builder = nil
@@ -217,7 +230,9 @@ final class WorkoutSessionManager: NSObject {
         switch (announced, position) {
         case (.step(let old, _), .step(let new, _)) where new != old:
             WKInterfaceDevice.current().play(.notification)
-        case (.step, .complete), (.timed, .complete):
+        case (.timedStep(let old, _), .timedStep(let new, _)) where new != old:
+            WKInterfaceDevice.current().play(.notification)
+        case (.step, .complete), (.timed, .complete), (.timedStep, .complete):
             WKInterfaceDevice.current().play(.success)
         default:
             break

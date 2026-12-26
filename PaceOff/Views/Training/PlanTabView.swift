@@ -16,7 +16,11 @@ struct PlanTabView: View {
 
     var body: some View {
         if let plan = planStore.activePlan {
-            ActivePlanView(plan: plan)
+            if plan.isRunWalkFinished {
+                RunWalkFinishedView(plan: plan)
+            } else {
+                ActivePlanView(plan: plan)
+            }
         } else {
             TrainingPlanPickerView()
         }
@@ -27,7 +31,11 @@ private struct ActivePlanView: View {
 
     let plan: TrainingPlan
 
+    @Environment(TrainingPlanStore.self) private var planStore
+    @Environment(TodayViewModel.self) private var todayVM
+
     @State private var settingsPresented = false
+    @State private var changingWeek = false
     @State private var watch = WatchWorkoutScheduler.shared
 
     /// One clock read per render, so every part of the screen agrees on
@@ -47,6 +55,8 @@ private struct ActivePlanView: View {
                     .padding(.bottom, 14)
 
                 todayHero
+
+                if plan.runWalk != nil { runWalkCard }
 
                 if let weekIndex {
                     MetricSectionHeader(title: "This week")
@@ -85,6 +95,75 @@ private struct ActivePlanView: View {
         }
         guard let weekIndex else { return plan.displayName }
         return String(localized: "\(plan.displayName) · Week \(weekIndex + 1) of \(plan.weekCount)")
+    }
+
+    // MARK: - Run and walk
+
+    /// The week's sessions done, what happens next, and the way to do a
+    /// week again. A run and walk plan waits for the runner, so this says
+    /// how many are left and never how many were missed.
+    private var runWalkCard: some View {
+        let done = plan.runWalkDaysDone(runs: todayVM.recentRuns, today: now).count
+        let total = RunWalkPlanner.sessionsPerWeek
+        return VStack(alignment: .leading, spacing: 12) {
+            HStack(spacing: 6) {
+                ForEach(0..<total, id: \.self) { index in
+                    Image(systemName: index < done ? "checkmark.circle.fill" : "circle")
+                        .foregroundStyle(index < done ? BrandPalette.goodText : Color.secondary)
+                }
+                Text("\(done) of \(total) sessions done")
+                    .font(.system(.headline, design: .rounded))
+                    .padding(.leading, 4)
+            }
+            .accessibilityElement(children: .combine)
+
+            Text(runWalkNote(done: done, total: total))
+                .font(.system(.subheadline, design: .rounded))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
+
+            Button { changingWeek = true } label: {
+                Text("Repeat a week")
+                    .font(.system(.subheadline, design: .rounded, weight: .semibold))
+            }
+            .buttonStyle(.bordered)
+            .controlSize(.large)
+            .confirmationDialog("Which week do you want to do again?", isPresented: $changingWeek, titleVisibility: .visible) {
+                ForEach(repeatableWeeks, id: \.self) { week in
+                    Button("Week \(week + 1): \(plan.weeks[week].runWalkStructure ?? "")") { startAgain(week) }
+                }
+                Button("Cancel", role: .cancel) {}
+            } message: {
+                Text("Its three sessions start again. Your runs stay in Health.")
+            }
+        }
+        .padding(16)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+        .padding(.top, 12)
+    }
+
+    private func runWalkNote(done: Int, total: Int) -> String {
+        if let next = plan.runWalkWeek, next != weekIndex {
+            return next > (weekIndex ?? 0)
+                ? String(localized: "Week done. Week \(next + 1) starts with your next session.")
+                : String(localized: "Week \(next + 1) starts again with your next session.")
+        }
+        if done == 0, plan.runWalk?.stage(on: now)?.afterBreak == true {
+            return String(localized: "You were away, so the plan went back a little. Start here and it builds up again.")
+        }
+        return String(localized: "The next week starts when these three are done, however long that takes.")
+    }
+
+    /// This week and every one before it, the latest first.
+    private var repeatableWeeks: [Int] {
+        guard let latest = [plan.runWalkWeek, weekIndex].compactMap({ $0 }).max() else { return [] }
+        return Array((0...latest).reversed())
+    }
+
+    private func startAgain(_ week: Int) {
+        planStore.moveRunWalk(toWeek: week, runs: todayVM.recentRuns)
+        Task { await todayVM.planChanged() }
     }
 
     // MARK: - Today
@@ -249,7 +328,11 @@ private struct ActivePlanView: View {
             Divider().padding(.leading, 16)
             planRow("Runs per week", value: "\(plan.tier.runsPerWeek)")
             Divider().padding(.leading, 16)
-            planRow("Long run", value: plan.longRunDay.displayName)
+            if plan.runWalk != nil {
+                planRow("Run days", value: RunWalkPlanner.sessionDaysText(anchor: plan.longRunDay))
+            } else {
+                planRow("Long run", value: plan.longRunDay.displayName)
+            }
             if let kit = plan.crossTraining {
                 Divider().padding(.leading, 16)
                 planRow("Strength per week",
@@ -276,7 +359,9 @@ private struct ActivePlanView: View {
             ))
             Text(watch.isDenied
                  ? "Pace Off isn't allowed to schedule workouts. You can allow it in Settings."
-                 : "The next seven days' runs appear in the Workout app on your watch, with pace alerts.")
+                 : plan.runWalk == nil
+                 ? "The next seven days' runs appear in the Workout app on your watch, with pace alerts."
+                 : "The next seven days' sessions appear in the Workout app on your watch, which tells you when to run and when to walk.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -305,7 +390,86 @@ private struct ActivePlanView: View {
     }
 }
 
+// MARK: - A run and walk plan done
+
+/// In the active plan's place once its last week is done: the 5K plan,
+/// built from the runs that got the runner here.
+private struct RunWalkFinishedView: View {
+
+    let plan: TrainingPlan
+
+    @Environment(ProfileStore.self) private var profileStore
+    @Environment(TodayViewModel.self) private var todayVM
+
+    var body: some View {
+        ScrollView {
+            VStack(alignment: .leading, spacing: 12) {
+                VStack(alignment: .leading, spacing: 8) {
+                    Text("PLAN DONE")
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
+                        .kerning(1.1)
+                        .foregroundStyle(.white.opacity(0.85))
+                    Text("30 minutes, no walk breaks")
+                        .font(.system(.title, design: .rounded, weight: .heavy))
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    Text("You did every week. Next is 5 km: three runs a week, starting from the runs you just did.")
+                        .font(.system(.body, design: .rounded, weight: .medium))
+                        .foregroundStyle(.white)
+                        .fixedSize(horizontal: false, vertical: true)
+                    NavigationLink {
+                        TrainingPlanDetailView(plan: fiveK)
+                    } label: {
+                        Text("See the 5K plan")
+                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                            .foregroundStyle(BrandPalette.deepBlue)
+                    }
+                    .buttonStyle(.borderedProminent)
+                    .tint(.white)
+                    .controlSize(.large)
+                    .padding(.top, 6)
+                }
+                .padding(20)
+                .frame(maxWidth: .infinity, alignment: .leading)
+                .background(BrandPalette.cardGradient)
+                .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
+
+                NavigationLink {
+                    TrainingPlanPickerView()
+                } label: {
+                    Text("Choose another plan")
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                }
+                .buttonStyle(.bordered)
+                .controlSize(.large)
+            }
+            .padding(.horizontal, 16)
+            .padding(.bottom, 32)
+        }
+        .background(Color(.systemGroupedBackground))
+        .navigationTitle("Plan")
+    }
+
+    private var fiveK: TrainingPlan {
+        TrainingPlanGenerator().generate(TrainingPlanInputs(
+            goal: .fiveK, tier: .easy, longRunDay: plan.longRunDay,
+            vo2Max: todayVM.currentVO2Max, personalBest: profileStore.profile?.personalBest,
+            bestEfforts: BestEffortService.shared.log.bests,
+            recentLongestRunMeters: TrainingPlanGenerator.longestRecentRunMeters(in: todayVM.recentRuns)))
+    }
+}
+
 #if DEBUG
+#Preview("Plan tab — run and walk") {
+    let store = TrainingPlanStore.shared
+    store.setActive(RunWalkPlanner.plan(.backToRunning, anchor: .sunday, longestRunSeconds: 1_800))
+    return NavigationStack { PlanTabView() }
+        .environment(store)
+        .environment(PreviewProfileStore.populated)
+        .environment(HealthKitService.shared)
+        .environment(TodayViewModel.preview(daysOff: 40))
+}
+
 #Preview("Plan tab — active") {
     let store = TrainingPlanStore.shared
     store.setActive(
@@ -322,6 +486,7 @@ private struct ActivePlanView: View {
         .environment(store)
         .environment(PreviewProfileStore.populated)
         .environment(HealthKitService.shared)
+        .environment(TodayViewModel.preview())
 }
 
 #Preview("Plan tab — starts later") {
@@ -341,5 +506,6 @@ private struct ActivePlanView: View {
         .environment(store)
         .environment(PreviewProfileStore.populated)
         .environment(HealthKitService.shared)
+        .environment(TodayViewModel.preview())
 }
 #endif

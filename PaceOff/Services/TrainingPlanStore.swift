@@ -73,6 +73,22 @@ public final class TrainingPlanStore {
         }
     }
 
+    // MARK: - Run and walk plans
+
+    /// Moves a run and walk plan on by the sessions done, or back after a
+    /// break (`TrainingPlan.advancingRunWalk`). Only for a fresh Health read.
+    public func advanceRunWalk(with snapshot: HealthDataSnapshot, now: Date = Date()) {
+        guard let moved = activePlan?.advancingRunWalk(
+            runs: snapshot.runs, lastRunBeforeToday: snapshot.lastRunBeforeToday, today: now) else { return }
+        setActive(moved)
+    }
+
+    /// The runner's own choice of week (0-based).
+    public func moveRunWalk(toWeek week: Int, runs: [RunRecord]) {
+        guard let moved = activePlan?.movingRunWalk(toWeek: week, runs: runs) else { return }
+        setActive(moved)
+    }
+
     // MARK: - Clear
 
     /// Remove the active plan from memory and disk. Called on sign-out and

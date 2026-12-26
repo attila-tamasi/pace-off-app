@@ -41,7 +41,7 @@ public enum WatchSchedulePlanner {
                   // Midday, so the plan's own calendar lands on the same day.
                   let midday = calendar.date(byAdding: .hour, value: 12, to: day)
             else { continue }
-            if offset == 0, let prescription, prescription.source == .plan,
+            if offset == 0, let prescription, prescription.source == .plan, prescription.runWorkout == nil,
                let seconds = prescription.durationSeconds, let meters = prescription.distanceMeters {
                 result.append(ScheduledRun(
                     day: day,
@@ -64,8 +64,11 @@ public enum WatchSchedulePlanner {
         return result
     }
 
-    /// "Threshold · 9 km", "Long · 18.5 km".
+    /// "Threshold · 9 km", "Long · 18.5 km", "Run and walk · 29 min".
     public static func displayName(_ workout: Workout) -> String {
-        "\(workout.kind.displayName) · \(DayPrescription.formatKm(workout.distanceKm)) km"
+        if let session = workout.runWalk {
+            return "\(workout.kind.displayName) · \(Int((Double(session.totalSeconds) / 60).rounded())) min"
+        }
+        return "\(workout.kind.displayName) · \(DayPrescription.formatKm(workout.distanceKm)) km"
     }
 }

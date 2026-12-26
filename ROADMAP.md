@@ -357,13 +357,14 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - Tests cover it.
 
 ### F-23 · A first plan, and a way back
-- **Status:** todo
+- **Status:** in progress (PR #PRNUM)
 - **Size:** L   ·   **Merge:** auto
 - **Problem:** The shortest plan assumes a runner who can already run 5 km: below that the plans start too high (week 1's long run is never under 40% of the plan's peak). Beginners quit mostly through injury, and only 27% finished a Couch-to-5K cohort, blaming injury, the feeling of failure and a progression that wouldn't bend; 64% of that cohort had run before. Runna put its beginner and return plans behind its subscription in June 2026, so a free, forgiving way in has few strong rivals on iPhone.
 - **Defaults (the owner can change them here):**
   - Two more goals in the plan picker: **Start running** (to 30 minutes without a walk break) and **Back to running** (after a month or more away).
   - Three days a week. Sessions are by time, not distance: run and walk steps that lengthen week by week. No pace band: "a pace you can talk at".
-  - Start running takes 9 weeks from 1-minute runs. Back to running starts from the longest run in Health in the last 90 days (from 1-minute runs when there is none) and takes as many weeks as that leaves.
+  - Start running takes 9 weeks from 1-minute runs. Back to running starts from the longest run in Health in the last 90 days (from 1-minute runs when there is none) and takes as many weeks as that leaves. As built: it begins at the week whose running is at most half of that run, and leaves at least four weeks.
+  - As built: two weeks or more without a run take the plan back a week for each week away.
   - Any week can be repeated, and the plan moves on when the week's three sessions are done, not when the calendar says so. A missed week is never called a failure.
   - Finishing offers the 5K plan, starting from what was just run.
 - **Sub-items:**
@@ -1005,6 +1006,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
+- [ ] PR #PRNUM: the plan picker's "New or coming back" cards (first after a month away or with no runs, else last), the run days menu, the plan preview, the Plan tab during the plan (sessions done, Repeat a week, All weeks) and after it ("30 minutes, no walk breaks"), Today on a session day; on a real Apple Watch: the tap when a run turns into a walk with the wrist down, in our app, and "Run" / "Walk" step names in Apple's Workout app
 - [ ] PR #86: the afternoon push's "Just 10 minutes" button (touch and hold the push): it opens Today with the day already changed; after choosing, the Lock Screen widget, Siri, our watch app and Apple's Workout app all say 10 minutes, and Undo brings the day back
 - [ ] VO₂ max and breaks (PR #85): at the largest text sizes, Today's paired cards stacked one under the other; the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
 - [ ] PR #83: on an iPad with real Health data: Statistics (range picker, totals, bars, this year against last, trends; touch and hold a chart for one reading), Runs beside the open run and its sort menu, the avatar's Profile, onboarding (four steps, iPad copy), landscape, a narrow window, the sidebar, ⌘1 / ⌘2 / ⌘R, VoiceOver over the charts, Increase Contrast and Reduce Transparency. On iPhone: run detail's tiles now fit as many columns as the width allows

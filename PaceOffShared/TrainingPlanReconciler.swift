@@ -79,11 +79,13 @@ public struct TrainingPlanReconciler: Sendable {
                                  isStrengthCompleted: strengthDone)
         }
         let cal = Calendar.current
-        let longestToday = runs
-            .filter { cal.isDate($0.startDate, inSameDayAs: today) }
-            .map(\.distanceMeters)
-            .max() ?? 0
-        let done = longestToday >= workout.distanceMeters * Self.completionFraction
+        let todayRuns = runs.filter { cal.isDate($0.startDate, inSameDayAs: today) }
+        let done: Bool
+        if let session = workout.runWalk {
+            done = todayRuns.contains { $0.durationSeconds >= session.doneSeconds }
+        } else {
+            done = (todayRuns.map(\.distanceMeters).max() ?? 0) >= workout.distanceMeters * Self.completionFraction
+        }
         return PlanDayStatus(workout: workout, isCompleted: done, strength: day.strength,
                              isStrengthCompleted: strengthDone)
     }
@@ -163,7 +165,8 @@ public struct TrainingPlanReconciler: Sendable {
                             toVDOT newVDOT: Double,
                             source: PaceSource? = nil,
                             today: Date = Date()) -> TrainingPlan? {
-        guard let currentWeek = plan.currentWeekIndex(today: today) else { return nil }
+        // A run and walk plan has no paces.
+        guard plan.runWalk == nil, let currentWeek = plan.currentWeekIndex(today: today) else { return nil }
         let drift = abs(newVDOT - plan.vdot)
         guard plan.usedBeginnerDefault || drift >= Self.vdotDriftThreshold else { return nil }
 
@@ -202,8 +205,8 @@ public struct TrainingPlanReconciler: Sendable {
         let fraction: Double
         let tolerance: Double
         switch workout.kind {
-        case .rest, .race:
-            // Neither carries a pace band.
+        case .rest, .race, .runWalk:
+            // None carries a pace band.
             return workout
         case .easy, .long, .strides:
             fraction = TrainingIntensity.easy.fractionOfVDOT

@@ -27,6 +27,8 @@ public enum VoiceState: Sendable, Equatable {
     case raceDay(km: Double)
     /// The runner said they're unwell: rest, whatever the plan said.
     case unwellRest
+    /// A run and walk session, by time: "6 × 90 s run, 2 min walk".
+    case runWalk(String)
     /// The runner chose ten easy minutes (`MinimumDay`).
     case minimumDay
     /// And ran them.
@@ -93,6 +95,10 @@ public enum VoiceState: Sendable, Equatable {
             return
         default:
             break
+        }
+        if let session = planDay?.runWalk {
+            self = .runWalk(session.structure)
+            return
         }
         // The engine's tone decides the restart and recovery days; the copy
         // follows it, so the words never fight the badge next to them.
@@ -185,6 +191,8 @@ public struct VoiceCopy: Sendable {
             return String(localized: "Race day. \(format(km)) \(units.unit.symbol). Start controlled.")
         case .unwellRest:
             return String(localized: "You said you're unwell. Rest today: getting well comes first.")
+        case .runWalk(let structure):
+            return String(localized: "\(structure). Slow enough to talk.")
         case .minimumDay:
             return String(localized: "\(MinimumDay.minutes) easy minutes. Just get out the door.")
         case .minimumDone:
@@ -234,6 +242,8 @@ public struct VoiceCopy: Sendable {
             return String(localized: "Race day: \(format(km)) \(units.unit.symbol). Start controlled and let the taper work.")
         case .unwellRest:
             return String(localized: "You said you're unwell, so no run today. Rest and get well.")
+        case .runWalk(let structure):
+            return String(localized: "\(structure). Go slow enough to talk. The walks are part of it.")
         case .minimumDay:
             return String(localized: "\(MinimumDay.minutes) easy minutes. Getting out the door is the whole job.")
         case .minimumDone:

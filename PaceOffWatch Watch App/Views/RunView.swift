@@ -60,11 +60,12 @@ private struct RunNumbers: View {
         VStack(alignment: .leading, spacing: 4) {
             // A run by time counts down with the clock; the others move with
             // the distance.
-            if guide.goalSeconds == nil {
+            if !guide.isTimed {
                 StepLine(position: position(at: .now), guide: guide, isPaused: isPaused, units: units)
             } else {
                 TimelineView(.periodic(from: .now, by: 1)) { context in
-                    StepLine(position: position(at: context.date), guide: guide, isPaused: isPaused, units: units)
+                    StepLine(position: position(at: context.date), guide: guide, isPaused: isPaused, units: units,
+                             showsSeconds: context.cadence <= .seconds)
                 }
             }
 
@@ -150,12 +151,14 @@ enum RunClock {
 }
 
 /// What the runner is on: "Run 2 of 4 · 640 m", "Easy jog · 180 m",
-/// "3.2 km to go", "8 min to go", "Goal reached", "Paused".
+/// "Walk · 1:20", "3.2 km to go", "8 min to go", "Goal reached", "Paused".
 private struct StepLine: View {
     let position: RunGuide.Position
     let guide: RunGuide
     let isPaused: Bool
     let units: UnitFormatter
+    /// False while the dimmed screen redraws once a minute.
+    var showsSeconds = true
 
     var body: some View {
         Group {
@@ -171,6 +174,8 @@ private struct StepLine: View {
                     step(index, left: shown(remaining))
                 case .timed(let remaining):
                     Text("\(Int((remaining / 60).rounded(.up))) min to go")
+                case .timedStep(let index, let remaining):
+                    step(index, left: RunClock.text(remaining.rounded(.up), showsSeconds: showsSeconds))
                 }
             }
         }
@@ -187,7 +192,7 @@ private struct StepLine: View {
         } else if let rep = guide.rep(at: index) {
             Text("Run \(rep.number) of \(rep.count) · \(left)")
         } else {
-            Text("\(Text(guide.steps[index].purpose.label)) · \(left)")
+            Text("\(Text(guide.steps[index].label)) · \(left)")
         }
     }
 

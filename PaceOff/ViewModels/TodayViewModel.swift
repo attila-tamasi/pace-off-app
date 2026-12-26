@@ -107,6 +107,7 @@ public final class TodayViewModel {
         let sync = await HealthKitService.shared.syncAll()
         // Deleted or signed out while the read ran: show and keep nothing.
         guard AppGroup.isRunnerSetUp, let snapshot = sync.snapshot else { return }
+        if sync.isFresh { TrainingPlanStore.shared.advanceRunWalk(with: snapshot) }
         applySnapshot(snapshot)
 
         // Today's GPS route — kept out of the cache because it's bulky and
@@ -142,6 +143,14 @@ public final class TodayViewModel {
     /// `answer`.
     public func setMinimumDay(_ chosen: Bool) async {
         MinimumDay.save(chosen, in: AppGroup.sharedDefaults)
+        guard AppGroup.isRunnerSetUp, let last = lastSnapshot else { return }
+        applySnapshot(last.snapshot)
+        await handOffDay(last.snapshot, isFresh: last.isFresh)
+    }
+
+    /// Works the day out again after the runner chose a plan or another
+    /// week of it, so nothing shows the old one until the next refresh.
+    public func planChanged() async {
         guard AppGroup.isRunnerSetUp, let last = lastSnapshot else { return }
         applySnapshot(last.snapshot)
         await handOffDay(last.snapshot, isFresh: last.isFresh)
@@ -270,10 +279,13 @@ public final class TodayViewModel {
         )
         let defaults = AppGroup.sharedDefaults
         if !runs.isEmpty { defaults?.set(true, forKey: AppGroup.Keys.hasSeenRun) }
-        let computed = engine.target(inputs, hasRunBefore: defaults?.bool(forKey: AppGroup.Keys.hasSeenRun) ?? false)
+        let plan = TrainingPlanStore.shared.activePlan
+        // A run and walk plan is for someone who may never have run: its
+        // sessions don't wait for a first run in Health.
+        let hasRunBefore = defaults?.bool(forKey: AppGroup.Keys.hasSeenRun) ?? false
+        let computed = engine.target(inputs, hasRunBefore: hasRunBefore || plan?.runWalk != nil)
         self.target = computed
         self.needsFirstRun = computed == nil
-        let plan = TrainingPlanStore.shared.activePlan
         let planStatus = plan.map {
             TrainingPlanReconciler().todayStatus(plan: $0, runs: runs,
                                                  strengthWorkouts: snapshot.strengthWorkoutsOrEmpty,

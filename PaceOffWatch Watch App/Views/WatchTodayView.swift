@@ -172,6 +172,7 @@ private struct StepList: View {
     private struct Row: Identifiable {
         let id: Int
         let purpose: WorkoutStep.Purpose
+        let label: LocalizedStringKey
         let detail: String
     }
 
@@ -182,9 +183,9 @@ private struct StepList: View {
         for step in blocks.flattened {
             if rows.contains(where: { $0.purpose == step.purpose }) { continue }
             let count = blocks.flattened.filter { $0.purpose == step.purpose }.count
-            let distance = units.distance(step.distanceMeters)
-            rows.append(Row(id: rows.count, purpose: step.purpose,
-                            detail: count > 1 ? "\(count) × \(distance)" : distance))
+            let length = step.durationSeconds.map { RunWalkSession.text(seconds: Int($0)) } ?? units.distance(step.distanceMeters)
+            rows.append(Row(id: rows.count, purpose: step.purpose, label: step.label,
+                            detail: count > 1 ? "\(count) × \(length)" : length))
         }
         return rows
     }
@@ -194,12 +195,12 @@ private struct StepList: View {
             ForEach(rows) { row in
                 ViewThatFits(in: .horizontal) {
                     HStack {
-                        Text(row.purpose.label)
+                        Text(row.label)
                         Spacer()
                         Text(row.detail).foregroundStyle(.secondary)
                     }
                     VStack(alignment: .leading) {
-                        Text(row.purpose.label)
+                        Text(row.label)
                         Text(row.detail).foregroundStyle(.secondary)
                     }
                 }
@@ -207,6 +208,17 @@ private struct StepList: View {
             }
         }
         .font(.footnote)
+    }
+}
+
+extension WorkoutStep {
+    var label: LocalizedStringKey {
+        guard isWalk == true else { return purpose.label }
+        switch purpose {
+        case .warmUp: return "Warm-up walk"
+        case .coolDown: return "Cool-down walk"
+        case .work, .recovery: return "Walk"
+        }
     }
 }
 

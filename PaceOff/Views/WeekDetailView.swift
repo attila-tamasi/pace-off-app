@@ -153,7 +153,7 @@ struct WeekDetailView: View {
                 )
                 .foregroundStyle(BrandPalette.trackFill)
                 .cornerRadius(CornerRadius.bar)
-                if let workout = day.plan?.workout, workout.kind != .rest {
+                if let workout = day.plan?.workout, workout.kind != .rest, workout.runWalk == nil {
                     RuleMark(
                         xStart: .value("Start", day.date.addingTimeInterval(3 * 3600)),
                         xEnd: .value("End", day.date.addingTimeInterval(21 * 3600)),
@@ -188,7 +188,9 @@ struct WeekDetailView: View {
 
             HStack(alignment: .firstTextBaseline, spacing: 16) {
                 stat(value: "\(week.completedSessions) of \(week.plannedSessions)", label: "sessions done")
-                stat(value: "\(units.numberOneDecimal(week.kmOnPlanDays * 1000)) of \(units.numberOneDecimal(week.plannedKm * 1000))", label: "\(units.unit.symbol) on plan days")
+                if week.plannedKm > 0 {
+                    stat(value: "\(units.numberOneDecimal(week.kmOnPlanDays * 1000)) of \(units.numberOneDecimal(week.plannedKm * 1000))", label: "\(units.unit.symbol) on plan days")
+                }
             }
 
             if week.plannedKm > 0 {

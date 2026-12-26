@@ -108,8 +108,10 @@ public struct WatchDay: Codable, Equatable, Sendable {
                   voiceLine: voiceLine,
                   strengthSummary: prescription.strength?.summary,
                   isDone: prescription.kind == .strength ? strengthDone : prescription.isDone,
-                  completionFraction: prescription.durationSeconds != nil ? MinimumDay.completionFraction
-                      : prescription.source == .plan ? DayPrescription.planCompletionFraction : DayPrescription.targetCompletionFraction,
+                  completionFraction: prescription.durationSeconds.flatMap { asked in
+                      prescription.doneSeconds.map { $0 / asked }
+                  } ?? (prescription.source == .plan ? DayPrescription.planCompletionFraction
+                      : DayPrescription.targetCompletionFraction),
                   readinessLevel: readiness?.level,
                   readinessSentence: readiness?.sentence,
                   unit: units.unit,

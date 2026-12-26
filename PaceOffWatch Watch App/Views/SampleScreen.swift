@@ -11,8 +11,8 @@ import WidgetKit
 struct SampleScreen: View {
 
     enum Name: String {
-        case today, easy, minimum, rest, done, missing, problem
-        case run, timed, free, paused, summary, short, unsaved
+        case today, easy, minimum, runwalk, rest, done, missing, problem
+        case run, timed, walking, free, paused, summary, short, unsaved
         case complications
     }
 
@@ -41,12 +41,14 @@ struct SampleScreen: View {
         case .today: today(.threshold)
         case .easy: today(.easedByReadiness)
         case .minimum: today(.tenMinutes)
+        case .runwalk: today(.runWalk)
         case .rest: today(.rest)
         case .done: today(.done)
         case .missing: today(nil)
         case .problem: today(.threshold, problem: .healthAccess)
         case .run: run(meters: 5_760, pace: 266, guide: RunGuide(day: .threshold))
         case .timed: run(meters: 520, pace: 392, guide: RunGuide(day: .tenMinutes), seconds: 204)
+        case .walking: run(meters: 1_180, pace: 690, guide: RunGuide(day: .runWalk), seconds: 640)
         case .free: run(meters: 1_240, pace: nil, guide: RunGuide(day: nil))
         case .paused: run(meters: 5_760, pace: nil, guide: RunGuide(day: .threshold), isPaused: true)
         case .summary: summary(meters: 9_040, isSaved: true)
@@ -137,6 +139,14 @@ extension WatchDay {
                  notes: ["You chose 10 easy minutes today, and they count"],
                  readinessLevel: .green, readinessSentence: "HRV and resting heart rate look normal.",
                  durationSeconds: MinimumDay.seconds)
+    }
+
+    static var runWalk: WatchDay {
+        let session = RunWalkPlanner.weeks[2]
+        return WatchDay(computedAt: Date(), kind: .run, title: WorkoutKind.runWalk.displayName,
+                        distanceMeters: session.estimatedMeters,
+                        voiceLine: VoiceCopy().todayCard(for: .runWalk(session.structure)),
+                        blocks: session.blocks, durationSeconds: Double(session.totalSeconds))
     }
 
     static var rest: WatchDay {

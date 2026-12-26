@@ -69,8 +69,10 @@ public struct DayPrescription: Sendable, Equatable {
     public internal(set) var cappedAtMeters: Double? = nil
 
     /// The time to run, when the day asks for time and not distance
-    /// (`MinimumDay`). What a runner reads then is the time.
+    /// (`MinimumDay`, or a plan's run and walk session). What a runner reads then is the time.
     public internal(set) var durationSeconds: Double? = nil
+    /// The run and walk steps of a timed plan session, as readiness left it.
+    public internal(set) var runWalk: RunWalkSession? = nil
     /// Whether Today and the afternoon push offer the ten-minute minimum:
     /// a run longer than that still ahead, and no red readiness, where the
     /// answer is rest.
@@ -102,8 +104,9 @@ public struct DayPrescription: Sendable, Equatable {
     public var minutes: Int? { durationSeconds.map { Int(($0 / 60).rounded()) } }
 
     /// The plan run to do, as written or eased, with its pace band. Nil for
-    /// the daily target, a run by time, and on rest and strength days.
+    /// the daily target, the ten-minute minimum, and on rest and strength days.
     public var runWorkout: Workout? {
+        if let runWalk { return Workout(runWalk) }
         guard durationSeconds == nil, source == .plan, kind == .run || kind == .race, let distanceMeters else { return nil }
         return Workout(kind: workoutKind ?? .easy, distanceMeters: distanceMeters,
                        paceMinSecPerKm: paceMinSecPerKm ?? 0, paceMaxSecPerKm: paceMaxSecPerKm ?? 0,
@@ -117,6 +120,7 @@ public struct DayPrescription: Sendable, Equatable {
 
     /// `summary` in the runner's unit.
     public func summary(in units: UnitFormatter) -> String? {
+        if let runWalk { return runWalk.summary }
         if let minutes { return String(localized: "\(minutes) min easy") }
         switch kind {
         case .rest, .strength: return nil
@@ -131,6 +135,8 @@ public struct DayPrescription: Sendable, Equatable {
         case .easedForYellow:
             let kind = planWorkout?.kind.displayName.lowercased() ?? String(localized: "session")
             return String(localized: "Readiness is yellow, so today's \(kind) runs easy")
+        case .cutForRed where runWalk != nil:
+            return String(localized: "Readiness is red, so today's session is shorter")
         case .cutForRed:
             return String(localized: "Readiness is red, so today's run is cut to an easy one")
         case .restForUnwell:
@@ -168,8 +174,12 @@ public struct DayPrescription: Sendable, Equatable {
 
     /// Whether `run` meets the day, by its time when the day asks for time.
     public func isMet(by run: RunRecord) -> Bool {
-        durationSeconds == nil ? isMet(byRunMeters: run.distanceMeters)
-            : MinimumDay.isMet(bySeconds: run.durationSeconds)
+        doneSeconds.map { run.durationSeconds >= $0 } ?? isMet(byRunMeters: run.distanceMeters)
+    }
+
+    /// How long a run has to be to meet a day that asks for time.
+    public var doneSeconds: Double? {
+        runWalk?.doneSeconds ?? durationSeconds.map { $0 * MinimumDay.completionFraction }
     }
 
     // MARK: - Building it
@@ -212,12 +222,14 @@ public struct DayPrescription: Sendable, Equatable {
         var day: DayPrescription
         if let status = planStatus, let workout = status.workout {
             day = fromPlan(workout, strength: status.strength, readiness: readiness, easyPace: easyPace)
-            if day.kind == .run, let daysOff, daysOff >= TrainingBreak.easePlanFromDays, let target,
+            // A run and walk plan goes back by itself after a break
+            // (`advancingRunWalk`), and its steps are its own cap.
+            if day.kind == .run, day.runWalk == nil, let daysOff, daysOff >= TrainingBreak.easePlanFromDays, let target,
                workout.kind.isQuality || workout.distanceMeters > target.distanceMeters {
                 day = eased(workout, to: min(workout.distanceMeters, target.distanceMeters),
                             adjustment: .easedAfterBreak, strength: status.strength, easyPace: easyPace)
             }
-            if day.kind == .run, let cap = singleRunCapMeters, let distance = day.distanceMeters,
+            if day.kind == .run, day.runWalk == nil, let cap = singleRunCapMeters, let distance = day.distanceMeters,
                distance > cap + 1e-6 {
                 // Rounded down to the tenth of a km the plan shows.
                 let kept = ((cap + 1e-6) / 100).rounded(.down) * 100
@@ -255,9 +267,9 @@ public struct DayPrescription: Sendable, Equatable {
                 return day
             }
             day.canBeMinimum = readiness != .red && longestRunTodayMeters == 0
-                && (day.distanceMeters ?? 0) > minimumMeters
+                && (day.durationSeconds.map { $0 > MinimumDay.seconds } ?? ((day.distanceMeters ?? 0) > minimumMeters))
         }
-        day.isDone = day.isMet(byRunMeters: longestRunTodayMeters)
+        day.isDone = day.doneSeconds.map { longestRunTodaySeconds >= $0 } ?? day.isMet(byRunMeters: longestRunTodayMeters)
         return day
     }
 
@@ -288,6 +300,18 @@ public struct DayPrescription: Sendable, Equatable {
                                    adjustment: nil, planWorkout: workout, strength: strength)
         default:
             break
+        }
+
+        if let session = workout.runWalk {
+            let today = readiness == .red ? session.cut(to: redDistanceFactor) : session
+            var day = DayPrescription(kind: .run, source: .plan, workoutKind: workout.kind,
+                                      distanceMeters: today.estimatedMeters,
+                                      paceMinSecPerKm: nil, paceMaxSecPerKm: nil,
+                                      adjustment: today == session ? nil : .cutForRed,
+                                      planWorkout: workout, strength: strength)
+            day.durationSeconds = Double(today.totalSeconds)
+            day.runWalk = today
+            return day
         }
 
         let asWritten = DayPrescription(

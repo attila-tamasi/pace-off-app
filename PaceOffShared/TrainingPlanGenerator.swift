@@ -167,8 +167,8 @@ public enum TrainingIntensity: Sendable {
         case .marathonPace: return .marathon
         case .tempo, .threshold: return .threshold
         case .interval, .strides: return .interval
-        // Neither has a pace band of its own.
-        case .rest, .race: return .easy
+        // None has a pace band of its own.
+        case .rest, .race, .runWalk: return .easy
         }
     }
 }
@@ -668,6 +668,10 @@ public struct TrainingPlanGenerator: Sendable {
         case .race:
             // Templates never hold a race; `placingRace` sets it on its date.
             return raceWorkout(goal: goal)
+
+        case .runWalk:
+            // Only `RunWalkPlanner` makes these.
+            return .rest
         }
     }
 
@@ -694,6 +698,7 @@ public struct TrainingPlanGenerator: Sendable {
     /// the week's distance described the peak session in every week; a
     /// plan made now comes back as it was.
     public func withSessionNotes(_ plan: TrainingPlan) -> TrainingPlan {
+        guard plan.runWalk == nil else { return plan }
         let threshold = thresholdSession(tier: plan.tier, goal: plan.goal)
         let interval = intervalSession(tier: plan.tier, goal: plan.goal)
         let weeks = plan.weeks.map { week in
@@ -1090,6 +1095,7 @@ extension TrainingPlan {
     /// the full build's long run). A beginner's marathon eight weeks out
     /// peaks near 12 km.
     public var buildShortfall: BuildShortfall? {
+        guard runWalk == nil else { return nil }
         let full = fullBuildLongRunMeters
         let line = full * TrainingPlanGenerator.defaultStartFraction - 1
         let longest = longestLongRunMeters

@@ -16,6 +16,7 @@ struct TrainingPlanDetailView: View {
     var showsSelectButton = true
 
     @Environment(TrainingPlanStore.self) private var planStore
+    @Environment(TodayViewModel.self) private var todayVM: TodayViewModel?
     @Environment(\.dismiss) private var dismiss
 
     @State private var confirming = false
@@ -24,8 +25,16 @@ struct TrainingPlanDetailView: View {
         ScrollView {
             VStack(spacing: 20) {
                 header
-                ForEach(plan.weeks) { week in
-                    weekCard(week)
+                if let runWalk = plan.runWalk {
+                    // From the first week the runner has been on: a plan
+                    // that starts later leaves the easier ones out.
+                    ForEach(plan.weeks.dropFirst(runWalk.stages.map(\.week).min() ?? 0)) { week in
+                        runWalkWeekCard(week)
+                    }
+                } else {
+                    ForEach(plan.weeks) { week in
+                        weekCard(week)
+                    }
                 }
                 if showsSelectButton {
                     selectButton
@@ -41,6 +50,7 @@ struct TrainingPlanDetailView: View {
         .alert("Activate this plan?", isPresented: $confirming) {
             Button("Activate", role: .none) {
                 planStore.setActive(plan)
+                if let todayVM { Task { await todayVM.planChanged() } }
                 dismiss()
             }
             Button("Cancel", role: .cancel) {}
@@ -64,7 +74,66 @@ struct TrainingPlanDetailView: View {
             : String(localized: "Paces tailored to VDOT \(vdot).")
     }
 
+    @ViewBuilder
     private var header: some View {
+        if let runWalk = plan.runWalk {
+            runWalkHeader(runWalk)
+        } else {
+            paceHeader
+        }
+    }
+
+    private func runWalkHeader(_ runWalk: RunWalkProgress) -> some View {
+        let first = runWalk.stages.first?.week ?? 0
+        return VStack(alignment: .leading, spacing: 10) {
+            HStack(spacing: 8) {
+                chip("\(plan.weekCount - first) weeks", icon: "calendar")
+                chip("\(RunWalkPlanner.sessionDaysText(anchor: plan.longRunDay))", icon: "figure.run")
+            }
+            Text("Each session goes by time, with no pace to hit: go slow enough to talk. It starts and ends with a 5 min walk.")
+            Text("The next week starts when this one's three sessions are done, not when the calendar says so. You can repeat any week.")
+            if first > 0 {
+                Text("You start at week \(first + 1), from your longest run of the last 90 days.")
+            }
+        }
+        .font(.system(.subheadline, design: .rounded))
+        .foregroundStyle(.secondary)
+        .fixedSize(horizontal: false, vertical: true)
+        .frame(maxWidth: .infinity, alignment: .leading)
+    }
+
+    /// The week's three sessions are the same, so it's one line, not seven.
+    private func runWalkWeekCard(_ week: TrainingWeek) -> some View {
+        let isCurrent = !showsSelectButton && plan.currentWeekIndex() == week.index - 1
+        return VStack(alignment: .leading, spacing: 4) {
+            HStack {
+                Text("Week \(week.index)")
+                    .font(.system(.headline, design: .rounded, weight: .semibold))
+                if isCurrent {
+                    Text("You're here")
+                        .font(.system(.caption, design: .rounded, weight: .semibold))
+                        .foregroundStyle(Color.accentColor)
+                }
+                Spacer()
+                if let minutes = week.runWalkMinutes {
+                    Text("\(week.runCount) × \(minutes) min")
+                        .font(.system(.subheadline, design: .rounded, weight: .medium))
+                        .foregroundStyle(.secondary)
+                }
+            }
+            if let structure = week.runWalkStructure {
+                Text(structure)
+                    .font(.system(.subheadline, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
+        }
+        .padding(18)
+        .frame(maxWidth: .infinity, alignment: .leading)
+        .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous))
+        .accessibilityElement(children: .combine)
+    }
+
+    private var paceHeader: some View {
         VStack(alignment: .leading, spacing: 10) {
             HStack(spacing: 8) {
                 chip("\(plan.weekCount) weeks", icon: "calendar")
@@ -242,6 +311,13 @@ private extension TrainingPlan {
             )
         )
     }
+}
+
+#Preview("Plan detail — back to running") {
+    NavigationStack {
+        TrainingPlanDetailView(plan: RunWalkPlanner.plan(.backToRunning, anchor: .sunday, longestRunSeconds: 1_800))
+    }
+    .environment(TrainingPlanStore.shared)
 }
 
 #Preview("Plan detail — Medium half") {
