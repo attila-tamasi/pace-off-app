@@ -48,7 +48,9 @@ struct PaceOffApp: App {
 
     var body: some Scene {
         WindowGroup {
-            content
+            Group {
+                if ProcessInfo.processInfo.arguments.contains("-shots") { ShotHost() } else { content }
+            }
                 .environment(health)
                 .environment(notifications)
                 .environment(todayVM)
@@ -165,4 +167,24 @@ extension Notification.Name {
     /// Posted when the runner switches between kilometres and miles, so
     /// Today works the day out again in the new unit.
     static let paceOffUnitsChanged = Notification.Name("PaceOffUnitsChanged")
+}
+
+// TEMPORARY: screenshots on CI, removed before review.
+struct ShotHost: View {
+    private var args: [String] { ProcessInfo.processInfo.arguments }
+    private func value(_ key: String) -> String? {
+        args.firstIndex(of: key).flatMap { $0 + 1 < args.count ? args[$0 + 1] : nil }
+    }
+    var body: some View {
+        let width = value("-width").flatMap(Double.init)
+        PadRootView(store: value("-empty") == nil ? .preview : StatisticsStore(runs: [], vo2Max: [], restingHeartRate: [], hrv: []))
+            .environment(\.horizontalSizeClass, width == nil ? .regular : .compact)
+            .frame(maxWidth: width.map { CGFloat($0) } ?? .infinity)
+            .defaultScrollAnchor(value("-bottom") == nil ? nil : .bottom)
+            .task {
+                guard value("-landscape") != nil,
+                      let scene = UIApplication.shared.connectedScenes.first as? UIWindowScene else { return }
+                scene.requestGeometryUpdate(.iOS(interfaceOrientations: .landscapeRight))
+            }
+    }
 }

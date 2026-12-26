@@ -61,6 +61,9 @@ struct PadRootView: View {
         .onAppear {
             navigation.tab = savedTab
             store.range = savedRange
+            let args = ProcessInfo.processInfo.arguments
+            if args.contains("-runs") { navigation.tab = .runs }
+            if let i = args.firstIndex(of: "-range"), let r = StatisticsRange(rawValue: args[i + 1]) { store.range = r }
             navigation.refresh = { [store] in Task { await store.refresh() } }
         }
         .onChange(of: navigation.tab) { _, tab in savedTab = tab }
