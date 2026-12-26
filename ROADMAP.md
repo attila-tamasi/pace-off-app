@@ -302,7 +302,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - The run ledger keeps that the runner chose the minimum; after three in seven days Today points to the plans. Easing the running plan itself waits for F-21.
 
 ### F-38 · Two futures: your VO₂ max in eight weeks
-- **Status:** done (PR #NN)
+- **Status:** done (PR #88)
 - **Size:** M   ·   **Merge:** auto
 - **Problem:** The VO₂ max screen says where the runner stands and how far they've slipped, not where they're heading.
 - **Done when:**
@@ -1015,7 +1015,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
-- [ ] PR #NN: the VO₂ max screen's "The next 8 weeks" card with real readings: the two bands, the Today line, the month labels, and the sentence; at the largest text sizes and in Increase Contrast
+- [ ] PR #88: the VO₂ max screen's "The next 8 weeks" card with real readings: the two bands, the Today line, the month labels, and the sentence; at the largest text sizes and in Increase Contrast
 - [ ] PR #86: the afternoon push's "Just 10 minutes" button (touch and hold the push): it opens Today with the day already changed; after choosing, the Lock Screen widget, Siri, our watch app and Apple's Workout app all say 10 minutes, and Undo brings the day back
 - [ ] VO₂ max and breaks (PR #85): at the largest text sizes, Today's paired cards stacked one under the other; the VO₂ max screen (range bar, "going the wrong way" card, steps, the chart's average band), Today after a week or more without a run (warning card, Running above Recovery), the VO₂ max cards' "Below average" line, the one-time Health sheet asking for sex, and the away nudges on the Lock Screen
 - [ ] PR #83: on an iPad with real Health data: Statistics (range picker, totals, bars, this year against last, trends; touch and hold a chart for one reading), Runs beside the open run and its sort menu, the avatar's Profile, onboarding (four steps, iPad copy), landscape, a narrow window, the sidebar, ⌘1 / ⌘2 / ⌘R, VoiceOver over the charts, Increase Contrast and Reduce Transparency. On iPhone: run detail's tiles now fit as many columns as the width allows
@@ -1067,7 +1067,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
-- 2026-12-26 · F-38: the VO₂ max screen shows two eight-week futures as bands, three runs a week against no change, from published rates (PR #NN)
+- 2026-12-26 · F-38: the VO₂ max screen shows two eight-week futures as bands, three runs a week against no change, from published rates (PR #88)
 - 2026-12-26 · D-01: the Apple Watch app rewritten: the day reaches the watch, Today, run and summary screens, route recording, complications (PR #82)
 - 2026-11-17 · F-08a3: the day's words from `PaceOffShared` reach the String Catalog: voice lines, readiness sentences, adjustment and cap notes, check-in answers, tone names and the run-window reason (PR #80)
 - 2026-11-16 · F-08a2b: onboarding, Profile, the plan screens, sign-in and the legal screens reach the String Catalog; the English legal text is unchanged (PR #79)
