@@ -12,7 +12,7 @@ struct WeatherSourcesLink: View {
                 Text("· Data sources")
             }
             .font(.system(.footnote, design: .rounded))
-            .foregroundStyle(.secondary)
+            .foregroundStyle(Color.accentColor)
             .frame(minHeight: 28)
             .contentShape(Rectangle())
         }

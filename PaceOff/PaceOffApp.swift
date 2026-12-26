@@ -98,15 +98,6 @@ struct PaceOffApp: App {
 
     @ViewBuilder
     private var content: some View {
-        #if DEBUG
-        if let shot = UserDefaults.standard.string(forKey: "shot") { ShotScreen(name: shot) } else { stageContent }
-        #else
-        stageContent
-        #endif
-    }
-
-    @ViewBuilder
-    private var stageContent: some View {
         switch stage {
         case .splash:
             SplashView(onFinished: advanceFromSplash)
@@ -193,26 +184,3 @@ extension Notification.Name {
     /// Posted when the runner chose the ten-minute minimum on a push.
     static let paceOffMinimumChosen = Notification.Name("PaceOffMinimumChosen")
 }
-
-#if DEBUG
-private struct ShotScreen: View {
-    let name: String
-    var body: some View {
-        Group {
-            if name.hasPrefix("today") {
-                NavigationStack { TodayView() }.environment(TodayViewModel.preview(window: .sample))
-            } else {
-                NavigationStack { ProfileView() }.defaultScrollAnchor(.bottom)
-            }
-        }
-        .environment(PreviewProfileStore.populated)
-        .environment(PreviewAppleSignInService.signedIn)
-        .environment(HealthKitService.shared)
-        .environment(NotificationScheduler.shared)
-        .environment(TrainingPlanStore.shared)
-        .environment(AppNavigation())
-        .dynamicTypeSize(name.hasSuffix("big") ? .accessibility3 : .large)
-        .preferredColorScheme(name.hasSuffix("dark") ? .dark : nil)
-    }
-}
-#endif
