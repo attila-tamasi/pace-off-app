@@ -125,7 +125,7 @@ struct TodayView: View {
                 .foregroundStyle(.secondary)
             if let countdown = goalCountdownLabel {
                 Text(" · ")
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
                 Text(countdown)
                     .fontWeight(.semibold)
                     .foregroundStyle(BrandPalette.trackText)

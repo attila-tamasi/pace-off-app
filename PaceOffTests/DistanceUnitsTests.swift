@@ -147,4 +147,10 @@ final class MilesTextTests: XCTestCase {
         XCTAssertEqual(cache.distanceText(in: mi), "6")
         XCTAssertEqual(SiriAnswer.runToday(cache, units: mi, now: t.computedAt), "Today's run: 6 mi.")
     }
+
+    func testElevationIsInMetresOrFeet() {
+        XCTAssertEqual(UnitFormatter.metric.elevation(123.6), "124 m")
+        XCTAssertEqual(mi.elevation(100), "328 ft")
+        XCTAssertEqual(mi.elevationValue(0.3048), 1, accuracy: 1e-9)
+    }
 }

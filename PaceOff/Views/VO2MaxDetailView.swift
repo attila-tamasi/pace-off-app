@@ -59,7 +59,7 @@ struct VO2MaxDetailView: View {
                     .minimumScaleFactor(0.5)
                     .foregroundStyle(.primary)
                     .contentTransition(.numericText())
-                Text("ml/kg·min")
+                Text("ml/kg/min")
                     .font(.system(.body, design: .rounded, weight: .medium))
                     .foregroundStyle(.secondary)
             }

@@ -1,7 +1,7 @@
 // TrainingPlanDetailView.swift
 // Week-by-week view of a TrainingPlan. From the picker it's a preview: the
-// "Select this plan" button at the bottom commits the plan to
-// TrainingPlanStore and pops back. From the Plan tab it shows the active
+// "Select this plan" button, always in reach at the bottom, commits the
+// plan to TrainingPlanStore and pops back. From the Plan tab it shows the active
 // plan, without the button.
 
 import SwiftUI
@@ -36,26 +36,25 @@ struct TrainingPlanDetailView: View {
                         weekCard(week)
                     }
                 }
-                if showsSelectButton {
-                    selectButton
-                        .padding(.top, 8)
-                        .padding(.bottom, 32)
-                }
             }
             .padding(20)
+        }
+        .safeAreaInset(edge: .bottom) {
+            if showsSelectButton {
+                selectButton
+                    .padding(.horizontal, 20)
+                    .padding(.vertical, 12)
+                    .readableColumn(maxWidth: 480)
+            }
         }
         .background(Color(.systemGroupedBackground))
         .navigationTitle(plan.displayName)
         .navigationBarTitleDisplayMode(.inline)
         .alert("Activate this plan?", isPresented: $confirming) {
-            Button("Activate", role: .none) {
-                planStore.setActive(plan)
-                if let todayVM { Task { await todayVM.planChanged() } }
-                dismiss()
-            }
+            Button("Activate", role: .none) { activate() }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("This replaces any plan you already have running.")
+            Text("This replaces the plan you have running.")
         }
     }
 
@@ -86,9 +85,9 @@ struct TrainingPlanDetailView: View {
     private func runWalkHeader(_ runWalk: RunWalkProgress) -> some View {
         let first = runWalk.stages.first?.week ?? 0
         return VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                chip("\(plan.weekCount - first) weeks", icon: "calendar")
-                chip("\(RunWalkPlanner.sessionDaysText(anchor: plan.longRunDay))", icon: "figure.run")
+            ChipRow {
+                PlanChip("\(plan.weekCount - first) weeks", icon: "calendar")
+                PlanChip("\(RunWalkPlanner.sessionDaysText(anchor: plan.longRunDay))", icon: "figure.run")
             }
             Text("Each session goes by time, with no pace to hit: go slow enough to talk. It starts and ends with a 5 min walk.")
             Text("The next week starts when this one's three sessions are done, not when the calendar says so. You can repeat any week.")
@@ -135,12 +134,12 @@ struct TrainingPlanDetailView: View {
 
     private var paceHeader: some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack(spacing: 8) {
-                chip("\(plan.weekCount) weeks", icon: "calendar")
-                chip("\(plan.tier.runsPerWeek) runs/wk", icon: "figure.run")
-                chip("Long: \(plan.longRunDay.shortName)", icon: "flame.fill")
+            ChipRow {
+                PlanChip("\(plan.weekCount) weeks", icon: "calendar")
+                PlanChip("\(plan.tier.runsPerWeek) runs/wk", icon: "figure.run")
+                PlanChip("Long: \(plan.longRunDay.shortName)", icon: "flame.fill")
                 if let kit = plan.crossTraining {
-                    chip("\(kit.displayName)", icon: "dumbbell.fill")
+                    PlanChip("\(kit.displayName)", icon: "dumbbell.fill")
                 }
             }
             HStack(spacing: 6) {
@@ -188,19 +187,6 @@ struct TrainingPlanDetailView: View {
             return String(localized: "Too few weeks to build up from your recent runs: the longest run here is \(longest), where a full plan reaches \(full). A later race date gives it room.")
         }
         return String(localized: "Built up from your recent runs, 10% a week, the longest run here is \(longest), where a full build reaches \(full).")
-    }
-
-    private func chip(_ text: LocalizedStringKey, icon: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(.caption2, weight: .semibold))
-            Text(text)
-                .font(.system(.caption, design: .rounded, weight: .semibold))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(Color.accentColor.opacity(0.12), in: Capsule())
-        .foregroundStyle(Color.accentColor)
     }
 
     // MARK: - Week card
@@ -255,7 +241,7 @@ struct TrainingPlanDetailView: View {
                     if let notes = day.workout.notes(in: units) {
                         Text(notes)
                             .font(.system(.caption, design: .rounded))
-                            .foregroundStyle(.tertiary)
+                            .foregroundStyle(.secondary)
                             .fixedSize(horizontal: false, vertical: true)
                     }
                 }
@@ -273,7 +259,7 @@ struct TrainingPlanDetailView: View {
                     }
                     Text(strength.notes)
                         .font(.system(.caption, design: .rounded))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                         .fixedSize(horizontal: false, vertical: true)
                 }
             }
@@ -286,15 +272,25 @@ struct TrainingPlanDetailView: View {
 
     private var selectButton: some View {
         Button {
-            confirming = true
+            // Only a plan still running is worth a question.
+            if let active = planStore.activePlan, !active.hasEnded(), !active.isRunWalkFinished {
+                confirming = true
+            } else {
+                activate()
+            }
         } label: {
             Label("Select this plan", systemImage: "checkmark.circle.fill")
                 .font(.system(.title3, design: .rounded, weight: .semibold))
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
         }
-        .buttonStyle(.borderedProminent)
+        .buttonStyle(.glassProminent)
         .controlSize(.large)
+    }
+
+    private func activate() {
+        planStore.setActive(plan)
+        if let todayVM { Task { await todayVM.planChanged() } }
+        dismiss()
     }
 }
 

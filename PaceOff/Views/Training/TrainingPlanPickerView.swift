@@ -212,9 +212,9 @@ struct TrainingPlanPickerView: View {
                         .font(.system(.footnote, weight: .semibold))
                         .foregroundStyle(.tertiary)
                 }
-                HStack(spacing: 14) {
-                    chip("\(RunWalkPlanner.sessionsPerWeek) runs/wk", icon: "figure.run")
-                    chip("\(weeks) weeks", icon: "calendar")
+                ChipRow {
+                    PlanChip("\(RunWalkPlanner.sessionsPerWeek) runs/wk", icon: "figure.run")
+                    PlanChip("\(weeks) weeks", icon: "calendar")
                 }
                 Text(goal.blurb)
                     .font(.system(.subheadline, design: .rounded))
@@ -265,26 +265,13 @@ struct TrainingPlanPickerView: View {
     }
 
     private func summaryLine(_ tier: PlanTier) -> some View {
-        HStack(spacing: 14) {
-            chip("\(tier.runsPerWeek) runs/wk", icon: "figure.run")
+        ChipRow {
+            PlanChip("\(tier.runsPerWeek) runs/wk", icon: "figure.run")
             if crossTraining != nil {
-                chip("\(TrainingPlanGenerator.strengthSessionsPerWeek(tier: tier)) strength/wk", icon: "dumbbell.fill")
+                PlanChip("\(TrainingPlanGenerator.strengthSessionsPerWeek(tier: tier)) strength/wk", icon: "dumbbell.fill")
             }
-            chip("\(weeksFor(goal)) weeks", icon: "calendar")
+            PlanChip("\(weeksFor(goal)) weeks", icon: "calendar")
         }
-    }
-
-    private func chip(_ text: LocalizedStringKey, icon: String) -> some View {
-        HStack(spacing: 4) {
-            Image(systemName: icon)
-                .font(.system(.caption2, weight: .semibold))
-            Text(text)
-                .font(.system(.caption, design: .rounded, weight: .semibold))
-        }
-        .padding(.horizontal, 10)
-        .padding(.vertical, 5)
-        .background(Color.accentColor.opacity(0.12), in: Capsule())
-        .foregroundStyle(Color.accentColor)
     }
 
     // MARK: - Helpers

@@ -368,6 +368,12 @@ public struct TrainingPlan: Codable, Sendable, Equatable, Identifiable {
         Calendar.current.date(byAdding: .day, value: weeks.count * 7 - 1, to: firstDay) ?? firstDay
     }
 
+    /// Its last day is behind us. A run and walk plan goes by sessions, not
+    /// dates (`isRunWalkFinished`), so it never ends this way.
+    public func hasEnded(today: Date = Date()) -> Bool {
+        runWalk == nil && Calendar.current.startOfDay(for: today) > lastDay
+    }
+
     /// The first day for display: "3 Mar", or "Tuesday, 3 March" with
     /// `long`. The year is added when it isn't `today`'s, so a start more
     /// than a year out can't pass for a nearer one.

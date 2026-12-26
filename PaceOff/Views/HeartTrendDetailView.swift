@@ -310,7 +310,7 @@ struct HeartTrendDetailView: View {
             }
             Text("Pace Off is not a medical app. See a doctor about readings that worry you.")
                 .font(.system(.footnote, design: .rounded))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
         }
         .padding(20)
         .frame(maxWidth: .infinity, alignment: .leading)

@@ -341,6 +341,11 @@ struct PersonalBestEditor: View {
                 wheel(value: $seconds, range: 0...59, label: "sec")
             }
             .frame(maxWidth: .infinity)
+            if total == 0 {
+                Text("Set your time to save it.")
+                    .font(.system(.footnote, design: .rounded))
+                    .foregroundStyle(.secondary)
+            }
 
             Picker("Year", selection: $year) {
                 ForEach(yearRange, id: \.self) { y in
@@ -380,9 +385,15 @@ struct PersonalBestEditor: View {
             personalBest = nil
             return
         }
-        let total = Double(hours * 3600 + minutes * 60 + seconds)
-        personalBest = PersonalBest(durationSeconds: total, year: year, distance: distance)
+        // Turning the toggle on isn't a time yet, and 0:00:00 isn't a PB.
+        guard total > 0 else {
+            personalBest = nil
+            return
+        }
+        personalBest = PersonalBest(durationSeconds: Double(total), year: year, distance: distance)
     }
+
+    private var total: Int { hours * 3600 + minutes * 60 + seconds }
 }
 
 #if DEBUG

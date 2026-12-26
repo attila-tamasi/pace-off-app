@@ -63,6 +63,10 @@ struct OnboardingStepScaffold<Content: View>: View {
     /// If set, shows a back chevron in the top bar that calls this closure.
     let onBack: (() -> Void)?
 
+    /// The `.id` of the step's text field, kept in view when the keyboard
+    /// takes part of the screen.
+    let focusedField: String?
+
     init(
         progress: Double,
         title: LocalizedStringKey,
@@ -73,6 +77,7 @@ struct OnboardingStepScaffold<Content: View>: View {
         secondaryTitle: LocalizedStringKey? = nil,
         onSecondary: (() -> Void)? = nil,
         onBack: (() -> Void)? = nil,
+        focusedField: String? = nil,
         @ViewBuilder content: @escaping () -> Content
     ) {
         self.progress = progress
@@ -84,6 +89,7 @@ struct OnboardingStepScaffold<Content: View>: View {
         self.secondaryTitle = secondaryTitle
         self.onSecondary = onSecondary
         self.onBack = onBack
+        self.focusedField = focusedField
         self.content = content
     }
 
@@ -93,21 +99,28 @@ struct OnboardingStepScaffold<Content: View>: View {
                 .padding(.horizontal, 20)
                 .padding(.top, 8)
 
-            ScrollView {
-                VStack(alignment: .leading, spacing: 24) {
-                    titleBlock
-                    content()
+            ScrollViewReader { proxy in
+                ScrollView {
+                    VStack(alignment: .leading, spacing: 24) {
+                        titleBlock
+                        content()
+                    }
+                    .padding(.horizontal, 24)
+                    .padding(.top, 28)
+                    .padding(.bottom, 32)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .readableColumn(maxWidth: 600)
                 }
-                .padding(.horizontal, 24)
-                .padding(.top, 28)
-                .padding(.bottom, 32)
-                .frame(maxWidth: .infinity, alignment: .leading)
-                .readableColumn(maxWidth: 600)
+                .scrollDismissesKeyboard(.interactively)
+                .onGeometryChange(for: CGFloat.self) { $0.size.height } action: { old, new in
+                    guard let focusedField, new < old else { return }
+                    withAnimation { proxy.scrollTo(focusedField, anchor: .bottom) }
+                }
             }
-            .scrollDismissesKeyboard(.interactively)
 
             footer
                 .padding(.horizontal, 24)
+                .padding(.top, 8)
                 .padding(.bottom, 24)
                 .readableColumn(maxWidth: 600)
         }
@@ -162,7 +175,6 @@ struct OnboardingStepScaffold<Content: View>: View {
                     Text(primaryTitle)
                         .font(.system(.title3, design: .rounded, weight: .semibold))
                         .frame(maxWidth: .infinity)
-                        .padding(.vertical, 14)
                 }
                 .buttonStyle(.glassProminent)
                 .controlSize(.large)
@@ -173,8 +185,8 @@ struct OnboardingStepScaffold<Content: View>: View {
                     Text(secondaryTitle)
                         .font(.system(.subheadline, design: .rounded, weight: .medium))
                         .foregroundStyle(.secondary)
-                        .frame(maxWidth: .infinity)
-                        .padding(.vertical, 8)
+                        .frame(maxWidth: .infinity, minHeight: 44)
+                        .contentShape(Rectangle())
                 }
                 .buttonStyle(.plain)
             }

@@ -1016,4 +1016,18 @@ final class TrainingPlanGeneratorTests: XCTestCase {
         XCTAssertTrue(w.summary.contains("5:00"))
         XCTAssertTrue(w.summary.contains("5:30"))
     }
+
+    func test_plan_hasEnded_onlyAfterItsLastDay() {
+        let start = Date()
+        let plan = TrainingPlanGenerator().generate(TrainingPlanInputs(goal: .tenK, tier: .medium, vo2Max: 49.2, today: start))
+        let cal = Calendar.current
+        XCTAssertFalse(plan.hasEnded(today: start))
+        XCTAssertFalse(plan.hasEnded(today: plan.lastDay))
+        XCTAssertTrue(plan.hasEnded(today: cal.date(byAdding: .day, value: 1, to: plan.lastDay)!))
+    }
+
+    func test_runWalkPlan_neverEndsByDate() {
+        let plan = RunWalkPlanner.plan(.backToRunning, anchor: .sunday, longestRunSeconds: 0)
+        XCTAssertFalse(plan.hasEnded(today: Date().addingTimeInterval(400 * 86_400)))
+    }
 }

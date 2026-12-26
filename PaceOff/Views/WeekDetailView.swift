@@ -10,6 +10,7 @@ import Charts
 struct WeekDetailView: View {
 
     @Environment(TodayViewModel.self) private var todayVM
+    @Environment(\.dynamicTypeSize) private var typeSize
     @Environment(TrainingPlanStore.self) private var planStore
     @Environment(AppNavigation.self) private var navigation
 
@@ -166,7 +167,7 @@ struct WeekDetailView: View {
         }
         .chartXAxis {
             AxisMarks(values: .stride(by: .day)) { _ in
-                AxisValueLabel(format: .dateTime.weekday(.abbreviated), centered: true)
+                AxisValueLabel(format: .dateTime.weekday(typeSize.isAccessibilitySize ? .narrow : .abbreviated), centered: true)
             }
         }
         .chartYAxis {
@@ -251,7 +252,7 @@ struct WeekDetailView: View {
                 if day.planMark != .rest {
                     Text(day.isToday ? "No run yet" : "No run")
                         .font(.system(.subheadline, design: .rounded))
-                        .foregroundStyle(.tertiary)
+                        .foregroundStyle(.secondary)
                 }
             } else {
                 ForEach(day.runs) { run in

@@ -1,8 +1,7 @@
 // ProfileView.swift
 // Profile, presented as a sheet from the avatar on Today (as in the Health
-// app) — identity hero up top, goal & prediction in the middle, and a
-// single Settings-app-style grouped list for everything else. The training
-// plan has its own tab.
+// app): a grouped list with the identity hero up top, goal and prediction
+// under it, then the settings. The training plan has its own tab.
 
 import SwiftUI
 
@@ -29,6 +28,7 @@ struct ProfileView: View {
     /// What iOS allows, read when the section appears and after each ask.
     @State private var pushPermission: NotificationScheduler.Permission?
     @Environment(\.openURL) private var openURL
+    @Environment(\.dynamicTypeSize) private var typeSize
 
     /// Kilometres or miles (`DistanceUnit`); the locale's until chosen.
     @AppStorage(AppGroup.Keys.distanceUnit, store: AppGroup.sharedDefaults)
@@ -45,22 +45,41 @@ struct ProfileView: View {
     @State private var prediction: GoalPrediction?
 
     var body: some View {
-        ScrollView {
-            VStack(spacing: 20) {
+        List {
+            Section {
                 identityHero
-                goalAndPredictionCard
-                if !bestEfforts.log.bests.isEmpty { bestEffortsCard }
-                preferencesList
-                if profileStore.profile?.appleUserID != nil {
-                    signOutButton
-                        .padding(.top, 4)
+                    .listRowInsets(EdgeInsets())
+                    .listRowBackground(Color.clear)
+            }
+            Section { goalAndPredictionCard }
+            if !bestEfforts.log.bests.isEmpty {
+                Section { bestEffortsCard }
+            }
+            Section("Preferences") {
+                // The pushes belong to the iPhone app.
+                if !AppDevice.isStatisticsOnly {
+                    notificationRow
+                    notesRow
+                    weatherRow
                 }
+                unitsRow
+                healthRow
+            }
+            Section("About") {
+                ForEach(LegalDocument.allCases) { legalRow($0) }
+                aboutRow
+            }
+            Section {
+                if profileStore.profile?.appleUserID != nil { signOutButton }
                 deleteDataButton
             }
-            .padding(20)
         }
+        .listStyle(.insetGrouped)
+        .onChange(of: morningHour) { _, _ in Task { await notifications.rescheduleToday() } }
+        .onChange(of: afternoonHour) { _, _ in Task { await notifications.rescheduleToday() } }
+        .onChange(of: eveningHour) { _, _ in Task { await notifications.rescheduleToday() } }
+        .task { pushPermission = await notifications.permission() }
         .task(id: predictionKey) { await refreshPrediction() }
-        .background(Color(.systemGroupedBackground))
         .navigationTitle("Profile")
         .navigationBarTitleDisplayMode(.inline)
         .toolbar {
@@ -166,7 +185,7 @@ struct ProfileView: View {
     /// Age only: the goal, PB and race day each have their one place, in
     /// the goal card below.
     private var identitySubtitle: String? {
-        profileStore.profile?.age().map { String(localized: "\($0) yrs") }
+        (profileStore.profile?.age() ?? health.userAge()).map { String(localized: "\($0) yrs") }
     }
 
     /// Everything the prediction depends on. When any of it changes,
@@ -207,88 +226,95 @@ struct ProfileView: View {
         let goal = profileStore.profile?.goal ?? .tenK
         let pb = profileStore.profile?.personalBest
 
-        return card {
-            VStack(alignment: .leading, spacing: 16) {
+        return VStack(alignment: .leading, spacing: 16) {
 
-                // Header
-                HStack {
-                    cardLabel("GOAL", systemImage: "target")
-                    Spacer()
-                    if let countdown = GoalPrediction.countdown(to: profileStore.profile?.goalDate) {
-                        Text(countdown == "today" ? "RACE TODAY" : "RACE IN \(countdown.uppercased())")
-                            .font(.system(.caption2, design: .rounded, weight: .bold))
-                            .kerning(0.8)
-                            .padding(.horizontal, 8)
-                            .padding(.vertical, 4)
-                            .background(Capsule().fill(Color.accentColor.opacity(0.15)))
-                            .foregroundStyle(Color.accentColor)
-                    }
-                }
-
-                HStack(alignment: .firstTextBaseline, spacing: 8) {
-                    Text(goal.displayName)
-                        .scaledFont(size: 30, weight: .bold, design: .rounded)
-                        .lineLimit(1)
-                        .minimumScaleFactor(0.5)
-                    Text(UnitFormatter.runner.distanceOneDecimal(goal.distanceMeters))
-                        .font(.system(.subheadline, design: .rounded, weight: .medium))
-                        .foregroundStyle(.secondary)
-                }
-
-                Divider()
-
-                // PB
-                if let pb {
-                    HStack(alignment: .firstTextBaseline) {
-                        if let distance = pb.distance {
-                            cardLabel("PB · \(distance.shortName)", systemImage: "trophy.fill")
-                        } else {
-                            cardLabel("PB", systemImage: "trophy.fill")
-                        }
-                        Spacer()
-                        Text(pb.distance == nil
-                             ? "\(pb.formattedTime) · set its distance in Edit"
-                             : "\(pb.formattedTime) · \(String(pb.year))")
-                            .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                            .foregroundStyle(.secondary)
-                    }
-                } else {
-                    HStack {
-                        cardLabel("PB", systemImage: "trophy.fill")
-                        Spacer()
-                        Text("Not logged")
-                            .font(.system(.subheadline, design: .rounded))
-                            .foregroundStyle(.tertiary)
-                    }
-                }
-
-                // Projection
-                if let prediction {
-                    Divider()
-                    predictionInline(prediction)
+            // Header
+            row {
+                cardLabel("GOAL", systemImage: "target")
+                Spacer()
+                if let countdown = GoalPrediction.countdown(to: profileStore.profile?.goalDate) {
+                    Text(countdown == "today" ? "RACE TODAY" : "RACE IN \(countdown.uppercased())")
+                        .font(.system(.caption2, design: .rounded, weight: .bold))
+                        .kerning(0.8)
+                        .padding(.horizontal, 8)
+                        .padding(.vertical, 4)
+                        .background(Capsule().fill(Color.accentColor.opacity(0.15)))
+                        .foregroundStyle(Color.accentColor)
                 }
             }
+
+            row {
+                Text(goal.displayName)
+                    .scaledFont(size: 30, weight: .bold, design: .rounded)
+                    .lineLimit(typeSize.isAccessibilitySize ? 2 : 1)
+                    .minimumScaleFactor(0.5)
+                Text(UnitFormatter.runner.distanceOneDecimal(goal.distanceMeters))
+                    .font(.system(.subheadline, design: .rounded, weight: .medium))
+                    .foregroundStyle(.secondary)
+            }
+
+            Divider()
+
+            // PB
+            if let pb {
+                row {
+                    if let distance = pb.distance {
+                        cardLabel("PB · \(distance.shortName)", systemImage: "trophy.fill")
+                    } else {
+                        cardLabel("PB", systemImage: "trophy.fill")
+                    }
+                    Spacer()
+                    Text(pb.distance == nil
+                         ? "\(pb.formattedTime) · set its distance in Edit"
+                         : "\(pb.formattedTime) · \(String(pb.year))")
+                        .font(.system(.subheadline, design: .rounded, weight: .semibold))
+                        .foregroundStyle(.secondary)
+                }
+            } else {
+                row {
+                    cardLabel("PB", systemImage: "trophy.fill")
+                    Spacer()
+                    Text("Not logged")
+                        .font(.system(.subheadline, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
+            }
+
+            // Projection
+            if let prediction {
+                Divider()
+                predictionInline(prediction)
+            }
         }
+        .padding(.vertical, 6)
+    }
+
+    /// Side by side, or one under the other at the accessibility sizes.
+    private func row<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
+        let layout = typeSize.isAccessibilitySize
+            ? AnyLayout(VStackLayout(alignment: .leading, spacing: 4))
+            : AnyLayout(HStackLayout(alignment: .firstTextBaseline, spacing: 8))
+        return layout { content() }
     }
 
     @ViewBuilder
     private func predictionInline(_ p: GoalPrediction) -> some View {
         VStack(alignment: .leading, spacing: 10) {
-            HStack {
+            row {
                 cardLabel("PROJECTED", systemImage: "wand.and.stars")
                 Spacer()
                 Text("Confidence: \(p.confidence.displayName)")
                     .font(.system(.caption2, design: .rounded, weight: .semibold))
-                    .foregroundStyle(.tertiary)
+                    .foregroundStyle(.secondary)
             }
 
-            HStack(alignment: .firstTextBaseline, spacing: 8) {
+            row {
                 Text(p.formattedProjectedTime)
                     .scaledFont(size: 38, weight: .bold, design: .rounded)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
                     .contentTransition(.numericText())
-                Text(p.formattedProjectedPace)
+                Text(p.formattedProjectedPace(in: .runner))
                     .font(.system(.subheadline, design: .rounded, weight: .medium))
                     .foregroundStyle(.secondary)
             }
@@ -319,7 +345,7 @@ struct ProfileView: View {
 
             Text(predictionBasisDescription(p.basis))
                 .font(.system(.caption2, design: .rounded))
-                .foregroundStyle(.tertiary)
+                .foregroundStyle(.secondary)
                 .padding(.top, 2)
         }
     }
@@ -372,121 +398,52 @@ struct ProfileView: View {
         )
     }
 
-    // MARK: - Account
-    // MARK: - Preferences (collapsed Settings)
-
-    private var preferencesList: some View {
-        VStack(spacing: 0) {
-            preferenceSectionHeader("PREFERENCES")
-            VStack(spacing: 0) {
-                // The pushes and their voice belong to the iPhone app.
-                if !AppDevice.isStatisticsOnly {
-                    notificationRow
-                    divider
-                    voiceRow
-                    divider
-                    notesRow
-                    divider
-                    weatherRow
-                    divider
-                }
-                unitsRow
-                divider
-                healthRow
-                divider
-                ForEach(LegalDocument.allCases) { doc in
-                    legalRow(doc)
-                    if doc != LegalDocument.allCases.last { divider }
-                }
-                divider
-                aboutRow
-            }
-            .background(
-                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .fill(Color(.secondarySystemGroupedBackground))
-                    .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
-            )
-        }
-    }
-
-    private func preferenceSectionHeader(_ text: LocalizedStringKey) -> some View {
-        HStack {
-            Text(text)
-                .font(.system(.caption, design: .rounded, weight: .semibold))
-                .kerning(1.1)
-                .foregroundStyle(.secondary)
-            Spacer()
-        }
-        .padding(.horizontal, 4)
-        .padding(.bottom, 8)
-    }
-
-    private var divider: some View {
-        Divider().padding(.leading, 56)
-    }
+    // MARK: - Settings
 
     private var notificationRow: some View {
         DisclosureGroup {
-            VStack(spacing: 10) {
-                Toggle("Daily pushes", isOn: $pushesEnabled)
-                    .font(.system(.subheadline, design: .rounded, weight: .medium))
-                    .onChange(of: pushesEnabled) { _, on in
-                        Task {
-                            await notifications.pushesSwitched(on: on)
-                            pushPermission = await notifications.permission()
-                        }
+            Toggle("Daily pushes", isOn: $pushesEnabled)
+                .font(.system(.subheadline, design: .rounded, weight: .medium))
+                .onChange(of: pushesEnabled) { _, on in
+                    Task {
+                        await notifications.pushesSwitched(on: on)
+                        pushPermission = await notifications.permission()
                     }
-                // iOS asks once: switching on asks if it never has. Once
-                // it's been told no, only Settings can change it.
-                if pushesEnabled, pushPermission == .denied {
-                    Button {
-                        if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
-                    } label: {
-                        Label("Notifications are off for Pace Off in iOS. Open Settings", systemImage: "bell.slash")
-                            .font(.system(.footnote, design: .rounded, weight: .medium))
-                            .frame(maxWidth: .infinity, alignment: .leading)
-                    }
-                    .buttonStyle(.plain)
-                    .foregroundStyle(Color.accentColor)
                 }
-                Group {
-                    Stepper("Morning push: \(formatTime(of: .morning))",
-                            value: $morningHour, in: 5...11)
-                    Stepper("Afternoon: \(formatTime(of: .afternoon))",
-                            value: $afternoonHour, in: 12...19)
-                    Stepper("Evening last call: \(formatTime(of: .evening))",
-                            value: $eveningHour, in: 19...23)
+            // iOS asks once: switching on asks if it never has. Once
+            // it's been told no, only Settings can change it.
+            if pushesEnabled, pushPermission == .denied {
+                Button {
+                    if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
+                } label: {
+                    Label("Notifications are off for Pace Off in iOS. Open Settings", systemImage: "bell.slash")
+                        .font(.system(.footnote, design: .rounded, weight: .medium))
+                        .frame(maxWidth: .infinity, alignment: .leading)
                 }
-                .disabled(!pushesEnabled)
-                Text("Evening only fires if you've skipped at least one day this week.")
-                    .font(.system(.caption, design: .rounded))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
-                Text("Where Apple Intelligence is available, it may reword a push on this iPhone. The numbers stay Pace Off's own.")
-                    .font(.system(.caption, design: .rounded))
-                    .foregroundStyle(.secondary)
-                    .frame(maxWidth: .infinity, alignment: .leading)
             }
-            .padding(.top, 8)
-            .onChange(of: morningHour) { _, _ in Task { await notifications.rescheduleToday() } }
-            .onChange(of: afternoonHour) { _, _ in Task { await notifications.rescheduleToday() } }
-            .onChange(of: eveningHour) { _, _ in Task { await notifications.rescheduleToday() } }
-            .task { pushPermission = await notifications.permission() }
+            Group {
+                Stepper("Morning push: \(formatTime(of: .morning))",
+                        value: $morningHour, in: 5...11)
+                Stepper("Afternoon: \(formatTime(of: .afternoon))",
+                        value: $afternoonHour, in: 12...19)
+                Stepper("Evening last call: \(formatTime(of: .evening))",
+                        value: $eveningHour, in: 19...23)
+            }
+            .disabled(!pushesEnabled)
+            Text("Evening only fires if you've skipped at least one day this week.")
+                .font(.system(.caption, design: .rounded))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
+            Text("Where Apple Intelligence is available, it may reword a push on this iPhone. The numbers stay Pace Off's own.")
+                .font(.system(.caption, design: .rounded))
+                .foregroundStyle(.secondary)
+                .frame(maxWidth: .infinity, alignment: .leading)
         } label: {
             preferenceLabel(icon: "bell.badge.fill",
                             color: .red,
                             title: String(localized: "Notifications"),
-                            value: String(localized: "Daily pushes"))
+                            value: pushesEnabled ? String(localized: "On") : String(localized: "Off"))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
-    }
-
-    private var voiceRow: some View {
-        preferenceRow(icon: "waveform",
-                      color: .purple,
-                      title: String(localized: "Voice"),
-                      value: String(localized: "Drill Sergeant"))
     }
 
     /// Whether Apple Intelligence may reword the coach's notes. Dimmed
@@ -506,8 +463,7 @@ struct ProfileView: View {
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 4)
     }
 
     /// Off until turned on: that's when iOS asks for the location.
@@ -533,10 +489,11 @@ struct ProfileView: View {
                 .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
+            // Borderless, so only the link opens it, not the whole row.
             WeatherSourcesLink()
+                .buttonStyle(.borderless)
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
+        .padding(.vertical, 4)
         .onAppear { weather.checkPermission() }
         .onReceive(NotificationCenter.default.publisher(for: UIApplication.didBecomeActiveNotification)) { _ in
             weather.checkPermission()
@@ -545,35 +502,27 @@ struct ProfileView: View {
 
     private var healthRow: some View {
         DisclosureGroup {
-            VStack(alignment: .leading, spacing: 10) {
-                Button {
-                    Task { await health.requestAuthorization() }
-                } label: {
-                    Label("Re-request Health permissions", systemImage: "arrow.clockwise")
-                        .font(.system(.subheadline, design: .rounded, weight: .medium))
-                }
-                .buttonStyle(.plain)
-                .foregroundStyle(Color.accentColor)
-
-                Link(destination: URL(string: "x-apple-health://")!) {
-                    Label("Manage in the Health app", systemImage: "arrow.up.right.square")
-                        .font(.system(.subheadline, design: .rounded, weight: .medium))
-                }
-                .foregroundStyle(Color.accentColor)
-
-                Text("Age is read from Apple Health. Open Health → tap your profile → Health Details to set or change your date of birth.")
-                    .font(.system(.caption, design: .rounded))
-                    .foregroundStyle(.secondary)
+            Button {
+                Task { await health.requestAuthorization() }
+            } label: {
+                Label("Re-request Health permissions", systemImage: "arrow.clockwise")
+                    .font(.system(.subheadline, design: .rounded, weight: .medium))
             }
-            .padding(.top, 8)
+
+            Link(destination: URL(string: "x-apple-health://")!) {
+                Label("Manage in the Health app", systemImage: "arrow.up.right.square")
+                    .font(.system(.subheadline, design: .rounded, weight: .medium))
+            }
+
+            Text("Age is read from Apple Health. Open Health → tap your profile → Health Details to set or change your date of birth.")
+                .font(.system(.caption, design: .rounded))
+                .foregroundStyle(.secondary)
         } label: {
             preferenceLabel(icon: "heart.text.square.fill",
                             color: .pink,
                             title: String(localized: "Health"),
                             value: health.userAge().map { String(localized: "Age \($0)") } ?? String(localized: "Set in Health"))
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 12)
     }
 
     private func legalRow(_ doc: LegalDocument) -> some View {
@@ -583,73 +532,69 @@ struct ProfileView: View {
                             title: doc.title,
                             value: nil,
                             showsChevron: true)
-                .padding(.horizontal, 16)
-                .padding(.vertical, 14)
+                .contentShape(Rectangle())
         }
         .buttonStyle(.plain)
     }
 
     /// Kilometres or miles for every distance, pace and speed in the app.
     private var unitsRow: some View {
-        HStack {
+        Picker(selection: $distanceUnit) {
+            Text("Kilometres").tag(DistanceUnit.kilometers)
+            Text("Miles").tag(DistanceUnit.miles)
+        } label: {
             preferenceLabel(icon: "ruler", color: .orange, title: String(localized: "Units"), value: nil)
-            Picker("Units", selection: $distanceUnit) {
-                Text("Kilometres").tag(DistanceUnit.kilometers)
-                Text("Miles").tag(DistanceUnit.miles)
-            }
-            .pickerStyle(.menu)
-            .labelsHidden()
         }
-        .padding(.horizontal, 16)
-        .padding(.vertical, 8)
+        .pickerStyle(.menu)
         .onChange(of: distanceUnit) {
             NotificationCenter.default.post(name: .paceOffUnitsChanged, object: nil)
         }
     }
 
     private var aboutRow: some View {
-        preferenceRow(icon: "info.circle",
-                      color: .blue,
-                      title: String(localized: "About"),
-                      value: "v\(appVersion) (\(buildNumber))")
+        preferenceLabel(icon: "info.circle",
+                        color: .blue,
+                        title: String(localized: "Version"),
+                        value: "\(appVersion) (\(buildNumber))")
     }
 
-    /// A static (non-tappable) row — same chrome as DisclosureGroup labels.
-    private func preferenceRow(icon: String, color: Color, title: String, value: String?) -> some View {
-        preferenceLabel(icon: icon, color: color, title: title, value: value)
-            .padding(.horizontal, 16)
-            .padding(.vertical, 14)
-    }
-
-    /// The shared visual treatment for every settings row — icon tile + title + trailing value.
+    /// The shared visual treatment for every settings row: icon tile, title
+    /// and trailing value, which goes under the title at the accessibility
+    /// sizes.
     private func preferenceLabel(icon: String, color: Color, title: String,
                                  value: String?, showsChevron: Bool = false) -> some View {
         HStack(spacing: 14) {
-            ZStack {
-                RoundedRectangle(cornerRadius: CornerRadius.inset, style: .continuous)
-                    .fill(color.opacity(0.18))
-                Image(systemName: icon)
-                    .scaledFont(size: 14, weight: .semibold)
-                    .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
-                    .foregroundStyle(color)
+            if !typeSize.isAccessibilitySize {
+                ZStack {
+                    RoundedRectangle(cornerRadius: CornerRadius.inset, style: .continuous)
+                        .fill(color.opacity(0.18))
+                    Image(systemName: icon)
+                        .scaledFont(size: 14, weight: .semibold)
+                        .dynamicTypeSize(...DynamicTypeSize.xxxLarge)
+                        .foregroundStyle(color)
+                }
+                .frame(width: 30, height: 30)
+                .accessibilityHidden(true)
             }
-            .frame(width: 30, height: 30)
 
-            Text(title)
-                .font(.system(.body, design: .rounded, weight: .medium))
-                .foregroundStyle(.primary)
-
-            Spacer(minLength: 8)
-
-            if let value {
-                Text(value)
-                    .font(.system(.subheadline, design: .rounded))
-                    .foregroundStyle(.secondary)
+            row {
+                Text(title)
+                    .font(.system(.body, design: .rounded, weight: .medium))
+                    .foregroundStyle(.primary)
+                if !typeSize.isAccessibilitySize { Spacer(minLength: 8) }
+                if let value {
+                    Text(value)
+                        .font(.system(.subheadline, design: .rounded))
+                        .foregroundStyle(.secondary)
+                }
             }
+            .frame(maxWidth: .infinity, alignment: .leading)
+
             if showsChevron {
                 Image(systemName: "chevron.right")
                     .font(.system(.caption, weight: .semibold))
                     .foregroundStyle(.tertiary)
+                    .accessibilityHidden(true)
             }
         }
     }
@@ -657,71 +602,40 @@ struct ProfileView: View {
     // MARK: - Sign out and delete
 
     private var deleteDataButton: some View {
-        Button(role: .destructive) {
-            confirmingDelete = true
-        } label: {
-            Text("Delete My Data")
-                .font(.system(.subheadline, design: .rounded, weight: .medium))
-                .frame(maxWidth: .infinity)
-        }
-        .buttonStyle(.borderless)
-        .tint(.red)
-        .padding(.bottom, 8)
+        Button("Delete My Data", systemImage: "trash", role: .destructive) { confirmingDelete = true }
+            .foregroundStyle(.red)
     }
 
     private var signOutButton: some View {
-        Button(role: .destructive) {
-            confirmingSignOut = true
-        } label: {
-            Label("Sign Out", systemImage: "rectangle.portrait.and.arrow.right")
-                .font(.system(.body, design: .rounded, weight: .semibold))
-                .frame(maxWidth: .infinity)
-                .padding(.vertical, 14)
-        }
-        .buttonStyle(.bordered)
-        .tint(.red)
-        .controlSize(.large)
+        Button("Sign Out", systemImage: "rectangle.portrait.and.arrow.right", role: .destructive) { confirmingSignOut = true }
+            .foregroundStyle(.red)
     }
 
     // MARK: - Helpers
 
-    private func card<Content: View>(@ViewBuilder _ content: () -> Content) -> some View {
-        content()
-            .padding(18)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background {
-                RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
-                    .fill(Color(.secondarySystemGroupedBackground))
-                    .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
-            }
-    }
-
-    /// The runner's fastest 1 km, 5 km, 10 km and half, found inside their
-    /// runs (`BestEffortService`), each with its date.
     private var bestEffortsCard: some View {
-        card {
-            VStack(alignment: .leading, spacing: 12) {
-                cardLabel("BEST EFFORTS", systemImage: "trophy.fill")
-                ForEach(bestEfforts.log.bests, id: \.distance) { effort in
-                    HStack(alignment: .firstTextBaseline) {
-                        Text(effort.distance.displayName)
-                            .font(.system(.body, design: .rounded))
-                        Spacer()
-                        Text(effort.runStart.formatted(.dateTime.day().month(.abbreviated).year()))
-                            .font(.system(.footnote, design: .rounded))
-                            .foregroundStyle(.secondary)
-                        Text(BestEffortLog.formatTime(effort.seconds))
-                            .font(.system(.body, design: .rounded, weight: .semibold))
-                            .monospacedDigit()
-                    }
-                    .accessibilityElement(children: .combine)
+        VStack(alignment: .leading, spacing: 12) {
+            cardLabel("BEST EFFORTS", systemImage: "trophy.fill")
+            ForEach(bestEfforts.log.bests, id: \.distance) { effort in
+                row {
+                    Text(effort.distance.displayName)
+                        .font(.system(.body, design: .rounded))
+                    Spacer()
+                    Text(effort.runStart.formatted(.dateTime.day().month(.abbreviated).year()))
+                        .font(.system(.footnote, design: .rounded))
+                        .foregroundStyle(.secondary)
+                    Text(BestEffortLog.formatTime(effort.seconds))
+                        .font(.system(.body, design: .rounded, weight: .semibold))
+                        .monospacedDigit()
                 }
-                Text("Found inside your runs from their GPS routes, the last 90 days at first.")
-                    .font(.system(.caption, design: .rounded))
-                    .foregroundStyle(.secondary)
-                    .fixedSize(horizontal: false, vertical: true)
+                .accessibilityElement(children: .combine)
             }
+            Text("Found inside your runs from their GPS routes, the last 90 days at first.")
+                .font(.system(.caption, design: .rounded))
+                .foregroundStyle(.secondary)
+                .fixedSize(horizontal: false, vertical: true)
         }
+        .padding(.vertical, 6)
     }
 
     private func cardLabel(_ text: LocalizedStringKey, systemImage: String) -> some View {

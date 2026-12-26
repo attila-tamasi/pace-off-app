@@ -9,6 +9,7 @@ import SwiftUI
 struct TrainingPlanSettingsView: View {
 
     @Environment(TrainingPlanStore.self) private var planStore
+    @Environment(TodayViewModel.self) private var todayVM: TodayViewModel?
     @Environment(\.dismiss) private var dismiss
 
     @State private var confirmingEnd = false
@@ -61,6 +62,7 @@ struct TrainingPlanSettingsView: View {
                                 titleVisibility: .visible) {
                 Button("End Plan", role: .destructive) {
                     planStore.clear()
+                    if let todayVM { Task { await todayVM.planChanged() } }
                     dismiss()
                 }
                 Button("Cancel", role: .cancel) {}

@@ -107,8 +107,11 @@ struct TrendsView: View {
     }
 
     private var vo2MaxChart: some View {
-        Chart(recentVO2) { snap in
-            AreaMark(x: .value("Date", snap.date), y: .value("VO₂ max", snap.value))
+        let domain = vo2MaxDomain
+        return Chart(recentVO2) { snap in
+            AreaMark(x: .value("Date", snap.date),
+                     yStart: .value("Base", domain.lowerBound),
+                     yEnd: .value("VO₂ max", snap.value))
                 .foregroundStyle(LinearGradient(colors: [Color.accentColor.opacity(0.25), .clear],
                                                 startPoint: .top, endPoint: .bottom))
                 .interpolationMethod(.catmullRom)
@@ -117,8 +120,17 @@ struct TrendsView: View {
                 .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                 .interpolationMethod(.catmullRom)
         }
-        .chartYScale(domain: .automatic(includesZero: false))
+        .chartYScale(domain: domain)
         .chartYAxis { AxisMarks(position: .trailing) }
+    }
+
+    /// The readings with a unit of room on each side, so a change of one
+    /// or two shows and the shading ends at the bottom of the chart.
+    private var vo2MaxDomain: ClosedRange<Double> {
+        let values = recentVO2.map(\.value)
+        let low = (values.min() ?? 0) - 1
+        let high = (values.max() ?? 0) + 1
+        return low.rounded(.down)...high.rounded(.up)
     }
 
     // MARK: - Weekly distance
