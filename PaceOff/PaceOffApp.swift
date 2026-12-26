@@ -225,7 +225,6 @@ struct ShotScreen: View {
             default: PlanTabView()
             }
         }
-        .preferredColorScheme(name.hasSuffix("dark") ? .dark : .light)
         .dynamicTypeSize(name.hasSuffix("big") ? .accessibility2 : .large)
         .environment(vm).environment(store).environment(PreviewProfileStore.populated)
         .environment(HealthKitService.shared).environment(AppNavigation())

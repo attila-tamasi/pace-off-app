@@ -16,11 +16,15 @@ jobs:
           APP=$(find b/Build/Products -maxdepth 2 -name 'PaceOff.app' | head -1)
           ID=$(xcrun simctl list devices available | grep -E '^ +iPhone' | grep -v SE | head -1 | sed -E 's/.*\(([0-9A-F-]{36})\).*/\1/')
           xcrun simctl bootstatus $ID -b; xcrun simctl install $ID "$APP"
-          for S in today todaydark todaybig away plan plandark planbig done detail picker; do
-            xcrun simctl launch --terminate-running-process $ID com.paceoff.app -shot $S; sleep 6
+          for S in away picker away todaydark plandark; do
+            case $S in *dark) xcrun simctl ui $ID appearance dark;; *) xcrun simctl ui $ID appearance light;; esac
+            xcrun simctl launch --terminate-running-process $ID com.paceoff.app -shot $S; sleep 15
+            xcrun simctl spawn $ID launchctl list | grep paceoff || echo "NOT RUNNING"
             xcrun simctl io $ID screenshot s.png; sips -s format jpeg -s formatOptions 60 -Z 1300 s.png --out s.jpg >/dev/null
             echo "@@BEGIN $S"; base64 -i s.jpg | fold -w 4000; echo "@@END"
           done
+          sleep 10; ls ~/Library/Logs/DiagnosticReports | grep -i pace || echo "no crash reports"
+          for f in ~/Library/Logs/DiagnosticReports/PaceOff*; do head -c 9000 "$f"; done || true
   watch:
     runs-on: macos-latest
     timeout-minutes: 45
