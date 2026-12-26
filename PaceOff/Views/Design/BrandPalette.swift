@@ -5,6 +5,7 @@
 // icon read as one piece.
 
 import SwiftUI
+import UIKit
 
 enum BrandPalette {
 
@@ -26,6 +27,41 @@ enum BrandPalette {
     /// The track's deep orange, where the bend starts at the bottom.
     static let trackDeep = Color(red: 0.94, green: 0.31, blue: 0.10)
 
+    // MARK: - Text colours
+
+    // The bright colours above, and the system's green, orange, red and
+    // teal, are too light for small text on a light card. Text takes these
+    // instead: at least 4.5:1 on the grouped backgrounds, 7:1 with
+    // Increase Contrast. Fills, bars and lines keep the bright ones.
+
+    /// Running, as text.
+    static let trackText = adaptive(light: (0.66, 0.22, 0.01), dark: (1.00, 0.60, 0.30),
+                                    lightHigh: (0.52, 0.17, 0.00), darkHigh: (1.00, 0.72, 0.48))
+    /// Good news: done, faster, on track.
+    static let goodText = adaptive(light: (0.05, 0.45, 0.17), dark: (0.35, 0.85, 0.45),
+                                   lightHigh: (0.02, 0.32, 0.11), darkHigh: (0.55, 0.93, 0.62))
+    /// Worth a look: short of the target, ease off.
+    static let cautionText = adaptive(light: (0.62, 0.33, 0.00), dark: (1.00, 0.68, 0.25),
+                                      lightHigh: (0.44, 0.23, 0.00), darkHigh: (1.00, 0.80, 0.48))
+    /// Stop or rest.
+    static let stopText = adaptive(light: (0.78, 0.08, 0.10), dark: (1.00, 0.50, 0.47),
+                                   lightHigh: (0.58, 0.03, 0.05), darkHigh: (1.00, 0.68, 0.66))
+    /// Sleep and pace.
+    static let tealText = adaptive(light: (0.02, 0.43, 0.49), dark: (0.35, 0.80, 0.88),
+                                   lightHigh: (0.01, 0.30, 0.35), darkHigh: (0.60, 0.90, 0.95))
+
+    private typealias RGB = (red: CGFloat, green: CGFloat, blue: CGFloat)
+
+    /// A colour with light, dark and increased-contrast variants.
+    private static func adaptive(light: RGB, dark: RGB, lightHigh: RGB, darkHigh: RGB) -> Color {
+        Color(uiColor: UIColor { traits in
+            let isDark = traits.userInterfaceStyle == .dark
+            let isHigh = traits.accessibilityContrast == .high
+            let rgb = isDark ? (isHigh ? darkHigh : dark) : (isHigh ? lightHigh : light)
+            return UIColor(red: rgb.red, green: rgb.green, blue: rgb.blue, alpha: 1)
+        })
+    }
+
     // MARK: - Gradients
 
     /// Full-bleed hero background: sky at the top to navy at the bottom,
@@ -38,11 +74,12 @@ enum BrandPalette {
         )
     }
 
-    /// Card-sized hero gradient. Stops at deep blue so a card stays bright
-    /// enough for white type without turning heavy.
+    /// Card-sized hero gradient. Starts below the icon's sky blue, which is
+    /// too light for small white text, and stops at deep blue so the card
+    /// doesn't turn heavy.
     static var cardGradient: LinearGradient {
         LinearGradient(
-            colors: [sky, blue, deepBlue],
+            colors: [Color(red: 0.06, green: 0.36, blue: 0.90), deepBlue],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
@@ -63,6 +100,22 @@ enum BrandPalette {
             .frame(width: size, height: size)
             .blur(radius: size * 0.45)
     }
+}
+
+// MARK: - Corner radii
+
+/// The app's corner radii, one per kind of surface.
+enum CornerRadius {
+    /// The blue hero on Today and Plan, and Profile's identity card.
+    static let hero: CGFloat = 26
+    /// Every content card.
+    static let card: CGFloat = 20
+    /// Fields, choice tiles, banners and small standalone tiles.
+    static let control: CGFloat = 14
+    /// A surface or icon tile inside a card.
+    static let inset: CGFloat = 8
+    /// Chart bars and split bars.
+    static let bar: CGFloat = 4
 }
 
 // MARK: - Brand mark

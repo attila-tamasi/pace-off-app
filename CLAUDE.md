@@ -41,7 +41,7 @@ The app icon is one opaque 1024×1024 PNG, the same file in the iOS, widget and 
 - Support Dark Mode from day one; respect safe areas
 - Minimal UI: one screen = one job. Don't stuff dashboards with stats.
 - Accessibility: VoiceOver labels on interactive elements, sensible Dynamic Type behavior
-- Brand colors/gradients are centralized in `PaceOff/Views/Design/`: `BrandPalette` (the icon's blues and track oranges, `BrandMark`), `TrackBend` (the icon's running track, drawn, plus the full-screen `BrandBackdrop`) and `BrandHero`. Reuse them, don't hardcode hex values in views
+- Brand colors/gradients are centralized in `PaceOff/Views/Design/`: `BrandPalette` (the icon's blues and track oranges, `BrandMark`), `TrackBend` (the icon's running track, drawn, plus the full-screen `BrandBackdrop`) and `BrandHero`. Reuse them, don't hardcode hex values in views. Small coloured text takes `BrandPalette`'s text colours (`trackText`, `goodText`, `cautionText`, `stopText`, `tealText`), which meet the contrast minimums; the bright ones are for fills and lines. Corner radii come from `CornerRadius`, no numbers in views
 
 ## Architecture
 - Tabs: Today · History · Trends · Plan. Profile opens as a sheet from the avatar on Today, as in Health. The selected tab lives in `AppNavigation` (`@Observable`, in `RootView.swift`, injected with `.environment`), so a screen inside one tab can switch to another

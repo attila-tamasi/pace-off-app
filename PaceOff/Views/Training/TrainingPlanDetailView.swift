@@ -98,7 +98,7 @@ struct TrainingPlanDetailView: View {
                 HStack(alignment: .firstTextBaseline, spacing: 6) {
                     Image(systemName: shortfall.laterRaceDateHelps ? "exclamationmark.triangle.fill" : "info.circle")
                         .font(.system(.caption, weight: .semibold))
-                        .foregroundStyle(shortfall.laterRaceDateHelps ? Color.orange : Color.secondary)
+                        .foregroundStyle(shortfall.laterRaceDateHelps ? BrandPalette.cautionText : Color.secondary)
                     Text(Self.shortfallText(shortfall))
                         .font(.system(.caption, design: .rounded))
                         .foregroundStyle(.secondary)
@@ -155,7 +155,7 @@ struct TrainingPlanDetailView: View {
         .padding(18)
         .frame(maxWidth: .infinity, alignment: .leading)
         .background {
-            RoundedRectangle(cornerRadius: 22, style: .continuous)
+            RoundedRectangle(cornerRadius: CornerRadius.card, style: .continuous)
                 .fill(Color(.secondarySystemGroupedBackground))
                 .shadow(color: .black.opacity(0.05), radius: 8, x: 0, y: 2)
         }
@@ -224,7 +224,7 @@ struct TrainingPlanDetailView: View {
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, 14)
         }
-        .buttonStyle(.glassProminent)
+        .buttonStyle(.borderedProminent)
         .controlSize(.large)
     }
 }

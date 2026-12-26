@@ -66,7 +66,7 @@ What only the owner can do. None of it stops the loop's next item; each holds so
   - after F-12b: how many workouts `WorkoutScheduler` accepts, and whether Workout Buddy speaks during one of ours;
   - any time: whether the on-device model lists Hungarian (`SystemLanguageModel.default.supportedLanguages`).
 - [ ] **App Store Connect:** Health & Fitness apps distributed in the EEA, the UK or the US now declare whether they are a regulated medical device. Pace Off gives training advice, not diagnosis; the declaration is the owner's to make, before the first submission.
-- [ ] **Decisions**, under "Needs a decision". D-02 comes first: it gates the release.
+- [ ] **Decisions**, under "Needs a decision".
 
 ---
 
@@ -540,7 +540,7 @@ D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 - **What replaced it:** the phone sends the day through WatchConnectivity (`WatchDay`), and the watch records the run with its route, shows the plan's steps, ends in a summary and has complications. F-12 stays as it is, for runners who prefer Apple's Workout app.
 
 ### D-02 · Is Sign in with Apple optional?
-- **Status:** decision
+- **Status:** done (PR #81): optional, by the owner's go-ahead of 2026-12-26
 - **Problem:** CLAUDE.md and SPEC say it's optional, but the code has no way past it, and the next screen says "No accounts".
 - **Options:** add a "Continue without an account" path, or make the docs say it's required.
 - **Recommendation (2026-11-12):** optional. App Review expects an app without significant account-based features to work without a login, and nothing in Pace Off uses the account.
@@ -987,6 +987,7 @@ All done.
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
 - [ ] PR #82 (needs a real iPhone and Apple Watch): today's run reaches the watch after the iPhone app refreshes, and leaves it after Delete My Data; a short run with a pause: GPS route on the iPhone's run detail, pace, heart rate, the tap when a step changes, the summary; the dimmed (Always On) run screen; each complication on a face, a tinted one too, and the Smart Stack widget
+- [ ] PR #81: "Continue without an account" on the sign-in screen, and Profile without Sign Out after it; a cold launch opening straight on Today with no splash; Today's hero and the Plan hero in the deeper blue, with the solid tone pill and the white Open Health button; the darker orange, green, amber and teal text in light, dark and Increase Contrast; the widget's status symbols on the Lock Screen and in a tinted Home Screen; "Reworded by Apple Intelligence" under the voice line; Edit Profile's "Discard your changes?" on Cancel, and no swipe-to-dismiss with changes; onboarding's glass Back button
 - [ ] PR #79: nothing should look different in English: onboarding (every step's title, subtitle and buttons), Profile (PB label, prediction basis line, preference rows), Edit Profile's time wheels, the Plan tab (subtitle, hero, week rows, plan rows), plan detail and the picker's chips, plan settings, sign-in's error line, and the legal screens
 - [ ] PR #78: nothing should look different in English: Today (race countdown, plan line, streak, "Last run", today's run badge), run detail (summary tiles, zones, splits header, dynamics decimals), the week, readiness and the HRV / resting HR / VO₂ max screens' baseline and trend lines; History's month headers
 - [ ] PR #76: in Miles, a threshold or interval day's notes on the Plan tab and in plan detail ("WU 1.9 mi · 5 × 1600 m @ T …"), run detail's "PACE PER MILE" chart, table and headline ("s/mi"), and "Mile" under Best efforts

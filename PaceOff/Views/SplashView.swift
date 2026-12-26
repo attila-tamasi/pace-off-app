@@ -1,5 +1,5 @@
 // SplashView.swift
-// First view shown on cold launch. The icon's track draws itself in across
+// First view shown on a first launch. The icon's track draws itself in across
 // the hero gradient, the runner lights up on it, and the brand mark and
 // wordmark settle in. Then it hands off to whatever flow stage comes next
 // via `onFinished`. The auth gate uses the same backdrop, so that hand-off
@@ -72,7 +72,7 @@ struct SplashView: View {
             }
         }
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.3) {
+        DispatchQueue.main.asyncAfter(deadline: .now() + (reduceMotion ? 0.4 : 1.1)) {
             onFinished()
         }
     }

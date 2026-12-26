@@ -22,6 +22,8 @@ public final class TodayViewModel {
     /// A strength workout in Health already covered today's plan session.
     public private(set) var strengthDoneToday: Bool = false
     public private(set) var voiceLine: String = "Sync with Apple Health to compute your push."
+    /// The voice line on screen is the on-device model's wording.
+    public private(set) var voiceLineIsReworded: Bool = false
     public private(set) var notificationLine: String = ""
     public private(set) var yesterday: RunRecord?
     public private(set) var todayRun: RunRecord?
@@ -149,12 +151,14 @@ public final class TodayViewModel {
         let cannedCard = voice.todayCard(for: state)
         let cannedNotif = voice.notification(for: state)
         self.voiceLine = cannedCard
+        self.voiceLineIsReworded = false
         self.notificationLine = cannedNotif
 
         // Try Apple Intelligence for a creative rewrite. Returns nil on
         // unsupported devices or when the model is busy — fall back silently.
         if let aiCard = await AppleIntelligenceCopy.shared.rewrite(cannedCard, kind: .todayCard) {
             self.voiceLine = aiCard
+            self.voiceLineIsReworded = true
         }
         let notificationBody: String
         if let aiNotif = await AppleIntelligenceCopy.shared.rewrite(cannedNotif, kind: .notification) {

@@ -1,5 +1,5 @@
 // PaceOffWidget.swift
-// Lock Screen widget — today's target distance + status dot.
+// Lock Screen widget — today's target distance + status symbol.
 // PRD §9.3.
 
 import WidgetKit
@@ -78,9 +78,7 @@ struct PaceOffWidgetView: View {
             }
         case .accessoryRectangular:
             HStack(spacing: 8) {
-                Circle()
-                    .fill(statusColor)
-                    .frame(width: 10, height: 10)
+                statusMark
                 VStack(alignment: .leading, spacing: 2) {
                     Text(distanceLabel)
                         .font(.system(.headline, design: .rounded, weight: .bold))
@@ -95,7 +93,7 @@ struct PaceOffWidgetView: View {
         default:
             VStack(alignment: .leading, spacing: 8) {
                 HStack {
-                    Circle().fill(statusColor).frame(width: 10, height: 10)
+                    statusMark
                     Text("TODAY")
                         .font(.system(.caption2, design: .rounded, weight: .bold))
                         .kerning(0.8)
@@ -154,6 +152,33 @@ struct PaceOffWidgetView: View {
     private var inlineText: String {
         guard today.target != nil else { return "Open Pace Off" }
         return "Pace Off: \(distanceLabel)"
+    }
+
+    /// The day's state as a symbol, since the Lock Screen and tinted Home
+    /// Screens draw the widget in one colour.
+    private var statusMark: some View {
+        Image(systemName: statusSymbol)
+            .font(.system(.footnote, weight: .bold))
+            .foregroundStyle(statusColor)
+            .accessibilityLabel(statusLabel)
+    }
+
+    private var statusSymbol: String {
+        switch entry.dot {
+        case .neutral: return "circle.dashed"
+        case .green: return "checkmark.circle.fill"
+        case .orange: return "circle"
+        case .red: return "exclamationmark.circle.fill"
+        }
+    }
+
+    private var statusLabel: LocalizedStringKey {
+        switch entry.dot {
+        case .neutral: return "No target yet"
+        case .green: return "Nothing left to do today"
+        case .orange: return "Still to do today"
+        case .red: return "Still to do, and it's past noon"
+        }
     }
 
     /// Green once today is done or on a planned rest day (never the
