@@ -1,15 +1,16 @@
 #!/usr/bin/env python3
-"""Add or remove a Swift file or a String Catalog in PaceOff.xcodeproj without XcodeGen.
+"""Add or remove a Swift file, a String Catalog or a privacy manifest in PaceOff.xcodeproj without XcodeGen.
 
 XcodeGen (`xcodegen generate`) is the normal way to update the project, but
 cloud sessions have no XcodeGen or Xcode. This script makes the same edits
 XcodeGen would for a single source file: a file reference in the group that
 matches the file's folder, and a build file in each named target's Sources
-phase (a `.xcstrings` String Catalog goes in the Resources phase instead). Running `xcodegen generate` later gives an equivalent project.
+phase (a `.xcstrings` String Catalog or a `.xcprivacy` privacy manifest goes in
+the Resources phase instead). Running `xcodegen generate` later gives an equivalent project.
 
 usage:
-  python3 scripts/pbxproj.py add    <path/to/File.swift|Localizable.xcstrings> <target> [<target> ...]
-  python3 scripts/pbxproj.py remove <path/to/File.swift|Localizable.xcstrings>
+  python3 scripts/pbxproj.py add    <path/to/File.swift|Localizable.xcstrings|PrivacyInfo.xcprivacy> <target> [<target> ...]
+  python3 scripts/pbxproj.py remove <path/to/File.swift|Localizable.xcstrings|PrivacyInfo.xcprivacy>
 
 <path> is relative to the repository root and its folder must already be a
 group in the project. Targets are named as in project.yml: PaceOff,
@@ -70,6 +71,7 @@ def find_group(text: str, folder: str) -> str:
 KINDS = {
     ".swift": ("sourcecode.swift", "Sources", "PBXSourcesBuildPhase"),
     ".xcstrings": ("text.json.xcstrings", "Resources", "PBXResourcesBuildPhase"),
+    ".xcprivacy": ("text.xml", "Resources", "PBXResourcesBuildPhase"),
 }
 
 
@@ -89,13 +91,13 @@ def add(path: str, targets: list[str]) -> None:
     folder, name = os.path.split(path)
     kind = KINDS.get(os.path.splitext(name)[1])
     if kind is None:
-        sys.exit("only .swift files and .xcstrings catalogs are supported")
+        sys.exit("only .swift files, .xcstrings catalogs and .xcprivacy manifests are supported")
     file_type, phase_name, phase_isa = kind
     if not os.path.exists(os.path.join(REPO, path)):
         sys.exit(f"{path} does not exist; write the file first")
     ref = new_id("ref:" + path)
-    # Swift file names are unique in the project; catalogs share theirs
-    # (one Localizable.xcstrings per target), so those are told apart by path.
+    # Swift file names are unique in the project; catalogs and manifests share
+    # theirs (one per target), so those are told apart by path.
     if ref in text or (name.endswith(".swift") and f"/* {name} */ = {{isa = PBXFileReference" in text):
         sys.exit(f"{path} is already in the project")
     if not targets:
