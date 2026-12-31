@@ -386,6 +386,10 @@
 		9175237925A1DEB38BF25F29 /* DayReasonsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = AF92CAAE788CC70343A4264E /* DayReasonsView.swift */; };
 		2B88E4E96B6D9DA3B55CB09D /* ChipRow.swift in Sources */ = {isa = PBXBuildFile; fileRef = B1419C576D51BD647CC3693C /* ChipRow.swift */; };
 		3CC71423E31866302830812F /* StoreScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = E700E445CD219A5477F09101 /* StoreScreen.swift */; };
+		CD0F3CE1772C0D8ECCB26EC1 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 5977D2D58386497E61716B92 /* PrivacyInfo.xcprivacy */; };
+		19A53C982BD3424F648C604C /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1DD9DA40628001E61260B439 /* PrivacyInfo.xcprivacy */; };
+		2204645291546D38D2377A35 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = 1BA0EFF955915C6B35526DF3 /* PrivacyInfo.xcprivacy */; };
+		D686474734858B0BF408049B /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = EFD33B5D6119322E910FDC61 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXContainerItemProxy section */
@@ -642,6 +646,10 @@
 		AF92CAAE788CC70343A4264E /* DayReasonsView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DayReasonsView.swift; sourceTree = "<group>"; };
 		B1419C576D51BD647CC3693C /* ChipRow.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChipRow.swift; sourceTree = "<group>"; };
 		E700E445CD219A5477F09101 /* StoreScreen.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoreScreen.swift; sourceTree = "<group>"; };
+		5977D2D58386497E61716B92 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1DD9DA40628001E61260B439 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		1BA0EFF955915C6B35526DF3 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		EFD33B5D6119322E910FDC61 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXGroup section */
@@ -657,6 +665,7 @@
 		0AACCF2E51B871D7096A57CA /* PaceOff */ = {
 			isa = PBXGroup;
 			children = (
+				5977D2D58386497E61716B92 /* PrivacyInfo.xcprivacy */,
 				29E0075758C8D171914BAE14 /* Localizable.xcstrings */,
 				F1B2D33F1382A76C81D8BD64 /* OpenTodayIntent.swift */,
 				8644F8050B7955181460970D /* PaceOffIntents.swift */,
@@ -787,6 +796,7 @@
 		1F1278B4CF7FB36126749BB5 /* PaceOffWidget */ = {
 			isa = PBXGroup;
 			children = (
+				1DD9DA40628001E61260B439 /* PrivacyInfo.xcprivacy */,
 				BDFEB08775AF2ED3B064BA7B /* Localizable.xcstrings */,
 				E2D53CC5A4839B7F294FF9DC /* TodayControl.swift */,
 				310F400FCDB9C97C8B925691 /* Resources */,
@@ -989,6 +999,7 @@
 		DEF4FB3FE9C39FC0F7C8C73F /* PaceOffWatch Watch App */ = {
 			isa = PBXGroup;
 			children = (
+				1BA0EFF955915C6B35526DF3 /* PrivacyInfo.xcprivacy */,
 				3E01956D3572E456B1C2AB92 /* Localizable.xcstrings */,
 				8E8CAA9AEFB0EFFB30AC58A7 /* Resources */,
 				30910B409EDD279C4A378D04 /* Services */,
@@ -1012,6 +1023,7 @@
 		AB6A14CD96C216F04A0716D6 /* PaceOffWatchWidget */ = {
 			isa = PBXGroup;
 			children = (
+				EFD33B5D6119322E910FDC61 /* PrivacyInfo.xcprivacy */,
 				FDB35F9939326D06E75094BE /* Localizable.xcstrings */,
 				2AEDE8AC79BB00AF0E5A3FB8 /* PaceOffWatchWidget.swift */,
 				CDEB5597DCA488EF15B44959 /* ComplicationView.swift */,
@@ -1174,6 +1186,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				CD0F3CE1772C0D8ECCB26EC1 /* PrivacyInfo.xcprivacy in Resources */,
 				ECF5EF12FE316E58B2098E92 /* Localizable.xcstrings in Resources */,
 				025D334D3521CD59D588F3C6 /* Assets.xcassets in Resources */,
 				3FC0C17165F24F90C6983A91 /* Preview Assets.xcassets in Resources */,
@@ -1184,6 +1197,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				19A53C982BD3424F648C604C /* PrivacyInfo.xcprivacy in Resources */,
 				20D6DDF734B5527AD54484FB /* Localizable.xcstrings in Resources */,
 				05198CE9E2F4B2EC20E5A128 /* Assets.xcassets in Resources */,
 			);
@@ -1193,6 +1207,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				2204645291546D38D2377A35 /* PrivacyInfo.xcprivacy in Resources */,
 				FDFC818E3357D424CB3B95AC /* Localizable.xcstrings in Resources */,
 				DB90626366A8FB5E24001DC4 /* Assets.xcassets in Resources */,
 			);
@@ -1202,6 +1217,7 @@
 			isa = PBXResourcesBuildPhase;
 			buildActionMask = 2147483647;
 			files = (
+				D686474734858B0BF408049B /* PrivacyInfo.xcprivacy in Resources */,
 				100F724B5C9A1CB75FB0A155 /* Localizable.xcstrings in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
