@@ -37,6 +37,11 @@ public final class HealthKitService {
 
     @ObservationIgnored private let store = HKHealthStore()
 
+    #if DEBUG
+    /// The one run `StoreScreen` shows, read in place of Health's.
+    @ObservationIgnored var sampleRecording: RunRecording?
+    #endif
+
     public private(set) var isAuthorized: Bool = false
     public private(set) var lastError: String?
 
@@ -696,6 +701,9 @@ public final class HealthKitService {
     /// matching logic as `fetchRunRoute` but returns the raw `CLLocation`
     /// values so callers can compute per-km splits from timestamps + coords.
     public func fetchRunLocations(for record: RunRecord) async -> [CLLocation] {
+        #if DEBUG
+        if let sampleRecording, sampleRecording.run.id == record.id { return sampleRecording.locations }
+        #endif
         guard let workout = await matchingWorkout(for: record) else { return [] }
         return await routeLocations(for: workout)
     }
@@ -711,6 +719,9 @@ public final class HealthKitService {
     /// its own elevation gain, the weather, steps and average METs. Nil when
     /// the workout can't be found; each value is nil when it isn't stored.
     public func fetchWorkoutExtras(for record: RunRecord) async -> WorkoutExtras? {
+        #if DEBUG
+        if let sampleRecording, sampleRecording.run.id == record.id { return sampleRecording.extras }
+        #endif
         guard let workout = await matchingWorkout(for: record) else { return nil }
         let metadata = workout.metadata ?? [:]
 
@@ -823,6 +834,9 @@ public final class HealthKitService {
     public func fetchHeartRateSamples(from startDate: Date, to endDate: Date)
         async -> [(date: Date, bpm: Double)]
     {
+        #if DEBUG
+        if let sampleRecording, sampleRecording.run.startDate == startDate { return sampleRecording.heartRate }
+        #endif
         guard let type = HKQuantityType.quantityType(forIdentifier: .heartRate) else { return [] }
         let predicate = HKQuery.predicateForSamples(withStart: startDate, end: endDate, options: [])
         let unit = HKUnit.count().unitDivided(by: .minute())

@@ -1,0 +1,129 @@
+# Store screenshots: photographs the app's real screens with a sample
+# runner's data (`StoreScreen`, and `SampleScreen` on the watch) at the
+# sizes App Store Connect takes, and puts the captions of
+# `AppStore/screenshots.tsv` over them. The pictures are the run's
+# "store-screenshots" artifact; the ones in `AppStore/en-US/` came from
+# here. Nothing here gates a merge; CI does.
+
+name: Store screenshots
+
+on:
+  pull_request:
+    paths:
+      - AppStore/screenshots.tsv
+      - PaceOff/Views/Preview/StoreScreen.swift
+      - scripts/frame-screenshots.swift
+      - .github/workflows/store-screenshots.yml
+  workflow_dispatch:
+
+concurrency:
+  group: store-screenshots-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  screenshots:
+    name: Store screenshots (${{ matrix.device }})
+    runs-on: macos-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # App Store Connect's sizes: the large iPhone, the medium one, the
+        # 13-inch iPad, and the largest Apple Watch.
+        include:
+          - { device: iphone-large, kind: iphone, size: 1320x2868 }
+          - { device: iphone-medium, kind: iphone, size: 1206x2622 }
+          - { device: ipad, kind: ipad, size: 2064x2752 }
+          - { device: watch, kind: watch, size: 422x514 }
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Select newest Xcode on the image
+        run: |
+          XCODE=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          sudo xcode-select -s "$XCODE"
+          xcodebuild -version
+
+      # Signed to run locally: without it the app has no App Group.
+      - name: Build
+        run: |
+          set -o pipefail
+          if [ "${{ matrix.kind }}" = watch ]; then SCHEME="PaceOff Watch App"; PLATFORM=watchOS; else SCHEME=PaceOff; PLATFORM=iOS; fi
+          xcodebuild build -project PaceOff.xcodeproj -scheme "$SCHEME" -configuration Debug \
+            -destination "generic/platform=$PLATFORM Simulator" -derivedDataPath build \
+            CODE_SIGN_IDENTITY=- CODE_SIGNING_REQUIRED=NO CODE_SIGNING_ALLOWED=YES \
+            DEVELOPMENT_TEAM= PROVISIONING_PROFILE_SPECIFIER= | grep -E "error:|BUILD"
+          mkdir -p shots
+
+      - name: Start a simulator with the right screen
+        run: |
+          case "${{ matrix.device }}" in
+            iphone-large)  PLATFORM=iOS;     TYPES='iPhone.*Pro Max' ;;
+            iphone-medium) PLATFORM=iOS;     TYPES='iPhone [0-9]+ Pro$' ;;
+            ipad)          PLATFORM=iOS;     TYPES='iPad (Pro|Air) 13' ;;
+            watch)         PLATFORM=watchOS; TYPES='Ultra' ;;
+          esac
+          RUNTIME=$(xcrun simctl list runtimes available -j | jq -r --arg p "$PLATFORM" '[.runtimes[] | select(.platform == $p)] | last | .identifier')
+          xcrun simctl list runtimes available -j \
+            | jq -r --arg r "$RUNTIME" '.runtimes[] | select(.identifier == $r) | .supportedDeviceTypes[].name' > types.txt
+          grep -E "$TYPES" types.txt | sort -rV | while read -r TYPE; do
+            ID=$(xcrun simctl create "Store $TYPE" "$TYPE" "$RUNTIME")
+            xcrun simctl bootstatus "$ID" -b > /dev/null
+            xcrun simctl io "$ID" screenshot probe.png > /dev/null 2>&1
+            SIZE=$(sips -g pixelWidth -g pixelHeight probe.png | awk '/pixel/ { print $2 }' | paste -sd x -)
+            echo "$TYPE: $SIZE"
+            if [ "$SIZE" = "${{ matrix.size }}" ]; then echo "SIMULATOR=$ID" >> "$GITHUB_ENV"; break; fi
+            xcrun simctl shutdown "$ID"
+          done
+          grep -q SIMULATOR "$GITHUB_ENV"
+
+      # The next Tuesday, 9:41: the sample plan's hard session is on
+      # Tuesdays, and the watch shows the Mac's clock.
+      - name: Photograph the screens
+        run: |
+          sudo systemsetup -setusingnetworktime off > /dev/null 2>&1 || true
+          NOW=$(date +%s)
+          sudo date "$(date -v+tue -v9H -v41M +%m%d%H%M%Y)" > /dev/null
+          if [ "${{ matrix.kind }}" = watch ]; then
+            xcrun simctl install "$SIMULATOR" "$(find build/Build/Products -maxdepth 2 -name 'PaceOff Watch App.app' | head -1)"
+            # An Irish locale: English, in kilometres like the phone's pictures.
+            N=0
+            for SCREEN in run rest walking summary; do
+              N=$((N + 1))
+              xcrun simctl launch --terminate-running-process "$SIMULATOR" com.paceoff.app.watchkitapp -sampleScreen "$SCREEN" -AppleLocale en_IE > /dev/null
+              sleep 8
+              xcrun simctl io "$SIMULATOR" screenshot raw.png > /dev/null 2>&1
+              # Through JPEG, because App Store Connect refuses an alpha channel.
+              sips -s format jpeg -s formatOptions 100 raw.png --out "shots/0$N-$SCREEN.jpg" > /dev/null
+            done
+          else
+            swiftc -O scripts/frame-screenshots.swift -o frame
+            xcrun simctl install "$SIMULATOR" build/Build/Products/Debug-iphonesimulator/PaceOff.app
+            xcrun simctl status_bar "$SIMULATOR" override --time 9:41 --batteryState charged --batteryLevel 100 --wifiBars 3 --cellularBars 4
+            # Warms up the app and the map; its picture isn't kept.
+            xcrun simctl launch "$SIMULATOR" com.paceoff.app -storeScreen coach > /dev/null
+            sleep 40
+            while IFS=$'\t' read -r -u 3 FILE KIND SCREEN APPEARANCE CAPTION; do
+              [ "$KIND" = "${{ matrix.kind }}" ] || continue
+              xcrun simctl ui "$SIMULATOR" appearance "$APPEARANCE"
+              xcrun simctl launch --terminate-running-process "$SIMULATOR" com.paceoff.app -storeScreen "$SCREEN" > /dev/null
+              # The map's tiles come over the network.
+              case "$SCREEN" in coach|runs) sleep 60 ;; *) sleep 20 ;; esac
+              xcrun simctl io "$SIMULATOR" screenshot raw.png > /dev/null 2>&1
+              ./frame raw.png "shots/$FILE.png" "$CAPTION"
+            done 3< AppStore/screenshots.tsv
+          fi
+          sudo date -f %s "$NOW" > /dev/null 2>&1 || true
+          sudo sntp -sS time.apple.com > /dev/null 2>&1 || true
+          sips -g pixelWidth -g pixelHeight -g hasAlpha shots/*
+
+      - name: Upload the pictures
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: store-screenshots-${{ matrix.device }}
+          path: shots
+          if-no-files-found: warn

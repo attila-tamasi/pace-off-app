@@ -92,6 +92,8 @@ Every push to `main` also runs `.github/workflows/testflight.yml`: a Release dev
 
 **Cloud sessions have no Xcode, XcodeGen or Swift toolchain.** GitHub Actions CI (`.github/workflows/ci.yml`: build + `PaceOffTests` on a macOS runner) is the compiler there, so re-read a diff for build errors before pushing; `LOOP.md` § 4 has the checklist. Add a new Swift file (or a `.xcstrings` catalog or `.xcprivacy` manifest) to the project with `python3 scripts/pbxproj.py add <path> <target>…`, which makes the same edits XcodeGen would.
 
+The App Store listing (texts, screenshots, their rules) is in `AppStore/`. The screenshots are the app's own screens with sample data (`StoreScreen`, debug builds only), made by `.github/workflows/store-screenshots.yml`; a PR that changes what they or the description show updates them too.
+
 Do not run `xcodebuild test` in ad-hoc automation — it hangs on host device discovery in some environments. Run tests from Xcode (the `PaceOff` scheme's test action runs `PaceOffTests`). Test files compile `PaceOffShared` sources directly, so engine tests need no simulator-hosted app state.
 
 ## Scope discipline

@@ -59,7 +59,7 @@ struct PaceOffApp: App {
 
     var body: some Scene {
         WindowGroup {
-            content
+            root
                 .environment(health)
                 .environment(notifications)
                 .environment(todayVM)
@@ -94,6 +94,20 @@ struct PaceOffApp: App {
                 break
             }
         }
+    }
+
+    /// The app, or in a debug build the one screen asked for at launch.
+    @ViewBuilder
+    private var root: some View {
+        #if DEBUG
+        if let screen = StoreScreen.requested {
+            screen
+        } else {
+            content
+        }
+        #else
+        content
+        #endif
     }
 
     @ViewBuilder

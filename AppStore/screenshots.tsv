@@ -1,0 +1,10 @@
+# The App Store screenshots, in listing order: file name, device (iphone, ipad), `StoreScreen` name, appearance, caption.
+01-today	iphone	today	light	Know what to run today
+02-readiness	iphone	rest	light	Push or rest? Your body decides
+03-plan	iphone	plan	light	A plan that ends on race day
+04-coach	iphone	coach	light	Honest feedback after every run
+05-fitness	iphone	fitness	dark	See where your fitness is heading
+06-start	iphone	start	light	New or coming back? Start here
+01-statistics	ipad	statistics	light	Your running, year by year
+02-runs	ipad	runs	light	Every run in full detail
+03-trends	ipad	trends	dark	Fitness and recovery together
