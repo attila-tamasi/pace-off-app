@@ -1,25 +1,26 @@
 # App Store listing
 
-What goes into App Store Connect for the first release, in English (U.S.). Nothing here is submitted by itself: copy it over by hand.
+What goes into App Store Connect for the first release, in English (U.S.). `listing.md` has the texts, `screenshots/` the pictures, and [asc-push](https://github.com/attila-tamasi/asc-push) sends both to the version being prepared. It never submits the app for review with these commands:
 
-## Texts (`en-US/`)
+```bash
+cd AppStore
+asc-push validate                        # the texts alone, no key needed
+asc-push check                           # the key, the app and the version
+asc-push metadata                        # what it would send; --apply sends it
+asc-push screenshots --replace           # the same for the pictures
+```
 
-| File | Field | Limit |
-|---|---|---|
-| `name.txt` | App name | 30 characters |
-| `subtitle.txt` | Subtitle | 30 characters |
-| `promotional_text.txt` | Promotional text; can change without a new version | 170 characters |
-| `description.txt` | Description | 4,000 characters |
-| `keywords.txt` | Keywords, commas without spaces | 100 bytes |
-| `release_notes.txt` | What's New | 4,000 characters |
+It needs an App Store Connect API key with the App Manager role in `~/.appstoreconnect/private_keys/`, and `ASC_KEY_ID` and `ASC_ISSUER_ID` in the environment (asc-push's README). The key never goes into this repository.
 
-App Store Connect has no What's New field for an app's first version. Until the second one, `release_notes.txt` is for TestFlight.
+## Texts
+
+App Store Connect has no What's New field for an app's first version. Until the second one, asc-push leaves that field out, and the text is for TestFlight.
 
 Category: Health & Fitness, with Sports as the second one.
 
 Rules for a change: only what the shipped app does; no price; no medical claim, and the closing note stays; no em dash; no other company's app or brand among the keywords.
 
-## Screenshots (`en-US/screenshots/`)
+## Screenshots (`screenshots/en-US/`)
 
 | Folder | Size | App Store Connect |
 |---|---|---|
@@ -33,9 +34,5 @@ They are the app's real screens with a sample runner's data: `StoreScreen` on iP
 ## Still the owner's
 
 - The price (roadmap D-11).
-- Turning on the privacy policy and support pages (D-03): repository Settings → Pages → Deploy from a branch → `main`, `/docs`. Then App Store Connect gets `https://attila-tamasi.github.io/pace-off-app/privacy.html` and `https://attila-tamasi.github.io/pace-off-app/support.html`. The privacy page says the same as the app's Legal screen (`LegalView`): change the two together.
+- Turning on the privacy policy and support pages (D-03): repository Settings → Pages → Deploy from a branch → `main`, `/docs`. They have to answer before the app is submitted; `listing.md` already has the addresses `https://attila-tamasi.github.io/pace-off-app/privacy.html` and `https://attila-tamasi.github.io/pace-off-app/support.html`. The privacy page says the same as the app's Legal screen (`LegalView`): change the two together.
 - The copyright line, the App Review contact, the age rating, and the declaration on regulated medical devices.
-
-## Notes for App Review
-
-> Pace Off needs no login: choose "Continue without an account". It reads running, heart and sleep data from Apple Health, so on a device without any runs it shows how to log a first one, and the "Start running" plan on the Plan tab works without earlier data. The app has no server. If the user turns on weather-aware advice, the approximate location is used for an Apple Weather forecast. Suggestions are for general training, not medical advice.
