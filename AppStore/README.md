@@ -36,8 +36,9 @@ They are the app's real screens with a sample runner's data: `StoreScreen` on iP
 
 `universal.png` (5244 × 2950, no alpha) fills both places on App Store Connect's "Header and Search Results" tab. It is the first iPhone screenshot's Today screen on the brand's blue with the track behind it, with the target card inside the area Apple never crops. `universal.html` is its source; render it again when that screenshot changes.
 
+The support page (https://nextcute.com/pace-off/) and the privacy policy (https://nextcute.com/pace-off/privacy.html) are on the owner's website, not in this repository. The privacy page says the same as the app's Legal screen (`LegalView`): change the two together.
+
 ## Still the owner's
 
 - The price (roadmap D-11).
-- Turning on the privacy policy and support pages (D-03): repository Settings → Pages → Deploy from a branch → `main`, `/docs`. They have to answer before the app is submitted; `listing.md` already has the addresses `https://attila-tamasi.github.io/pace-off-app/privacy.html` and `https://attila-tamasi.github.io/pace-off-app/support.html`. The privacy page says the same as the app's Legal screen (`LegalView`): change the two together.
 - The copyright line, the App Review contact, the age rating, and the declaration on regulated medical devices.

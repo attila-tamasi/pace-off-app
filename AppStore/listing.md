@@ -90,13 +90,13 @@ The first version of Pace Off.
 **Support URL**
 
 ```
-https://attila-tamasi.github.io/pace-off-app/support.html
+https://nextcute.com/pace-off/
 ```
 
 **Privacy Policy URL**
 
 ```
-https://attila-tamasi.github.io/pace-off-app/privacy.html
+https://nextcute.com/pace-off/privacy.html
 ```
 
 ## App
