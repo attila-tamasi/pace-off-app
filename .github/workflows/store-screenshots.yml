@@ -110,7 +110,8 @@ jobs:
               [ "$KIND" = "${{ matrix.kind }}" ] || continue
               xcrun simctl ui "$SIMULATOR" appearance "$APPEARANCE"
               xcrun simctl launch --terminate-running-process "$SIMULATOR" com.paceoff.app -storeScreen "$SCREEN" > /dev/null
-              sleep 20
+              # The map's tiles come over the network.
+              case "$SCREEN" in coach|runs) sleep 60 ;; *) sleep 20 ;; esac
               xcrun simctl io "$SIMULATOR" screenshot raw.png > /dev/null 2>&1
               ./frame raw.png "shots/$FILE.png" "$CAPTION"
             done 3< AppStore/screenshots.tsv
@@ -126,8 +127,3 @@ jobs:
           name: store-screenshots-${{ matrix.device }}
           path: shots
           if-no-files-found: warn
-
-      - name: TEMPORARY print the pictures
-        if: always()
-        run: |
-          for F in shots/*; do echo "SHOT_BEGIN $(basename "$F")"; base64 -b 4000 -i "$F"; echo "SHOT_END"; done

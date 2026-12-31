@@ -28,7 +28,7 @@ Rules for a change: only what the shipped app does; no price; no medical claim, 
 | `ipad` | 2064 × 2752 | iPad, 13-inch |
 | `watch` | 422 × 514 | Apple Watch Ultra 3; smaller watches use these scaled |
 
-They are the app's real screens with a sample runner's data: `StoreScreen` on iPhone and iPad, `SampleScreen` on the watch. The order and the captions are in `screenshots.tsv`. A PR that changes one of those (or a manual run of the "Store screenshots" workflow) makes them again, as the run's `store-screenshots-…` artifacts.
+They are the app's real screens with a sample runner's data: `StoreScreen` on iPhone and iPad, `SampleScreen` on the watch. The order and the captions are in `screenshots.tsv`. A PR that changes one of those (or a manual run of the "Store screenshots" workflow) makes them again, as the run's `store-screenshots-…` artifacts. Look at each picture before it goes into this folder: a map can come out without its tiles.
 
 ## Still the owner's
 
