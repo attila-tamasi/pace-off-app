@@ -1,8 +1,6 @@
 // LegalView.swift
-// Enum-driven scrollable long-form legal screens. The copy below is honest
-// placeholder text aligned with Pace Off's privacy stance (Data Not Collected,
-// HealthKit-sourced, on-device-only). It MUST be reviewed and replaced by
-// counsel before App Store submission.
+// Enum-driven scrollable long-form legal screens. The privacy policy says the
+// same as the public page, `docs/privacy.html`: change the two together.
 
 import SwiftUI
 
@@ -38,8 +36,6 @@ struct LegalView: View {
         NavigationStack {
             ScrollView {
                 VStack(alignment: .leading, spacing: 16) {
-                    placeholderBanner
-
                     Text(document.title)
                         .font(.system(.largeTitle, design: .rounded, weight: .bold))
 
@@ -64,17 +60,6 @@ struct LegalView: View {
         }
     }
 
-    private var placeholderBanner: some View {
-        Label("Placeholder copy. Replace with counsel-reviewed text before App Store submission.",
-              systemImage: "exclamationmark.triangle.fill")
-            .font(.system(.caption, design: .rounded, weight: .medium))
-            .foregroundStyle(BrandPalette.cautionText)
-            .padding(12)
-            .frame(maxWidth: .infinity, alignment: .leading)
-            .background(Color.orange.opacity(0.12),
-                        in: RoundedRectangle(cornerRadius: CornerRadius.control, style: .continuous))
-    }
-
     @ViewBuilder
     private func body(for document: LegalDocument) -> some View {
         switch document {
@@ -89,23 +74,23 @@ struct LegalView: View {
     private var termsBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             section("1. The agreement",
-                    "By installing and using Pace Off (\"the App\"), you agree to these Terms of Service. If you do not agree, do not use the App.")
+                    "By using Pace Off (\"the App\") you agree to these terms. If you do not agree, do not use the App.")
             section("2. What the App does",
-                    "Pace Off is a personal running-motivation tool. It reads workout, heart-rate, and related data from Apple Health on your device, and uses it to schedule local notifications, generate suggested workout targets, and surface progress. It does not provide medical advice and is not a substitute for professional guidance.")
-            section("3. Your responsibility",
-                    "Running carries inherent risk of injury. You are responsible for assessing your own fitness, consulting a physician where appropriate, and stopping any activity that causes pain or distress. The App's suggestions are informational only.")
-            section("4. Accounts",
-                    "Pace Off works without an account. If you choose to sign in with Apple, the App links to your Apple ID locally on this device. Pace Off does not run a server; there is no account to log into elsewhere, and nothing about you is transmitted to us.")
-            section("5. License",
-                    "You are granted a personal, non-exclusive, non-transferable license to use Pace Off as distributed via the App Store. See the EULA for full license terms.")
-            section("6. No warranty",
-                    "The App is provided \"as is\". To the maximum extent permitted by law we disclaim all warranties, including fitness for a particular purpose and non-infringement.")
-            section("7. Limitation of liability",
-                    "We are not liable for any incidental, indirect, or consequential damages arising from your use of the App, to the maximum extent permitted by law.")
+                    "Pace Off reads your running, heart and sleep data from Apple Health on your device. From it the App suggests runs and training plans, estimates fitness and race times, and schedules local notifications. The estimates can be wrong.")
+            section("3. Not medical advice",
+                    "Pace Off gives general training suggestions. It is not a medical device, does not diagnose or treat any condition, and does not replace a doctor. Talk to a doctor before you start a training program, and if you have a health condition or symptoms.")
+            section("4. Your responsibility",
+                    "Running carries a risk of injury. You decide whether a suggested run is right for you. Stop if you feel pain, dizziness or distress. Mind the traffic, the weather and your surroundings.")
+            section("5. Accounts",
+                    "Pace Off works without an account. If you choose Sign in with Apple, the App keeps the identifier on this device only. Pace Off has no server.")
+            section("6. Availability",
+                    "The App is provided as it is. It depends on Apple Health, Apple Weather and other Apple services, which can change or be unavailable. We may change or end features.")
+            section("7. Liability",
+                    "As far as the law allows, we are not liable for indirect or consequential damages from using the App. Nothing in these terms limits liability that cannot be limited by law, or your rights as a consumer.")
             section("8. Changes",
-                    "We may update these terms. Continued use of the App after an update constitutes acceptance of the revised terms.")
+                    "When these terms change, the new version appears here with a new date.")
             section("9. Contact",
-                    "Questions? Reach out via the support contact listed on the App Store product page.")
+                    "Questions? Write to us on the [support page](https://github.com/attila-tamasi/pace-off-app/issues). It is public, so leave out health details.")
         }
     }
 
@@ -114,25 +99,29 @@ struct LegalView: View {
     private var privacyBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             section("Short version",
-                    "Pace Off does not collect your data. Everything stays on your iPhone, Apple Watch, and Apple Health, except your approximate location if you turn on weather-aware advice: it goes to Apple Weather, never to us. We do not run servers, do not have analytics, and do not have ads.")
-            section("What stays on-device",
-                    "Your profile (name, optional birthday, goal, optional personal best, optional photo), notification preferences, and a small amount of cached state used to decide which push to send next. This is stored in iOS's private app storage and the App Group container that the iPhone, Watch, and widget share.")
+                    "We do not collect your data. Pace Off has no server, no analytics and no ads. Your data stays on your devices. One exception is yours to turn on: weather-aware advice sends your approximate location to Apple Weather, never to us.")
             section("What we read from Apple Health",
-                    "With your permission, the App reads workouts, heart rate, heart-rate variability, VO₂ max, running dynamics, and similar fitness data, plus your date of birth and sex, from HealthKit. This data is read on your device only. We do not copy it off your device.")
+                    "With your permission: workouts and their routes, heart rate, resting heart rate, heart rate variability, VO₂ max, distance, steps, active energy, running dynamics, sleep, date of birth and sex. The App uses them only to work out and show your training, on your device. We never use them for advertising and never sell or share them.")
+            section("What we write to Apple Health",
+                    "Runs you record with Pace Off on Apple Watch are saved to Apple Health with their routes.")
+            section("What the App keeps on your devices",
+                    "Your profile (name, optional birthday, goal, personal best and photo), your settings, your training plan, a copy of the latest Health readings, and a log of what each day asked for and how your runs went. The iPhone sends the day's run to your Apple Watch. Your device backup may include this data.")
             section("Sign in with Apple",
-                    "If you sign in with Apple, the App stores Apple's app-scoped identifier and (on first grant) your name locally. Nothing is sent to a server, because the App does not have one.")
+                    "Optional. If you use it, the App keeps Apple's identifier for you, and your name if you share it, on this device.")
             section("Weather",
-                    "Weather-aware advice is off until you turn it on in Profile. While it is on, the App sends your approximate location to Apple Weather to get the forecast, and keeps the last location and forecast on your device. Turning it off deletes both.")
+                    "Off until you turn it on in Profile. While it is on, the App sends your approximate location to Apple Weather to get the forecast, and keeps the last location and forecast on your device. Turning it off deletes both.")
+            section("Apple Intelligence",
+                    "On supported iPhones, Apple's on-device model may reword some of the App's texts. This happens on your iPhone.")
             section("Notifications",
-                    "Notifications are scheduled locally by iOS. The App does not use remote push.")
-            section("Third parties",
-                    "Pace Off does not share data with third parties. Apple's HealthKit, Sign in with Apple, Apple Weather, and notification systems are governed by Apple's own privacy policy.")
+                    "The App schedules its notifications on your device. It does not use remote push.")
+            section("Support messages",
+                    "If you write to us on the support page, we see what you post there. GitHub runs that page under its own privacy policy, and posts are public.")
             section("Children",
                     "The App is not directed at children under 13.")
             section("Your controls",
-                    "You can revoke HealthKit access from the Health app, revoke Sign in with Apple from iOS Settings, and uninstall the App at any time. Uninstalling removes all on-device data.")
-            section("Changes",
-                    "If our practices ever change, we'll update this policy and surface the change inside the App before it takes effect.")
+                    "Delete My Data in Profile erases what the App keeps on the iPhone. You can turn off Health access in the Health app and location in Settings, and deleting the App removes its data. Runs saved to Apple Health stay there until you delete them in Health.")
+            section("Changes and contact",
+                    "When this policy changes, the new version appears here with a new date. Questions go to the [support page](https://github.com/attila-tamasi/pace-off-app/issues).")
         }
     }
 
@@ -140,22 +129,10 @@ struct LegalView: View {
 
     private var eulaBody: some View {
         VStack(alignment: .leading, spacing: 14) {
-            section("1. License grant",
-                    "Subject to your compliance with these terms and the App Store Terms of Service, you are granted a limited, non-exclusive, non-transferable license to install and use Pace Off on devices you own or control.")
-            section("2. Restrictions",
-                    "You may not copy, modify, reverse engineer, decompile, or create derivative works of the App, except to the extent such restriction is prohibited by applicable law.")
-            section("3. Ownership",
-                    "The App and all related intellectual property remain the property of the developer. No rights are granted other than those expressly set out here.")
-            section("4. Auto-updates",
-                    "The App may be updated through the App Store. Updates may add, change, or remove functionality.")
-            section("5. Termination",
-                    "This license terminates automatically if you violate these terms. On termination, you must uninstall the App and destroy any copies.")
-            section("6. Disclaimers",
-                    "The App is provided \"as is\" without warranty. See the Terms of Service for full disclaimers and limitations of liability.")
-            section("7. Apple's role",
-                    "You acknowledge that this license is between you and the developer, not Apple. Apple is not responsible for the App or its content. Apple has no obligation to provide support for the App.")
-            section("8. Governing law",
-                    "This agreement is governed by the laws of the developer's principal place of business, without regard to its conflict-of-laws provisions.")
+            section("Apple's standard license",
+                    "Pace Off is licensed to you under Apple's standard [Licensed Application End User License Agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).")
+            section("With our terms",
+                    "The Terms of Service add what is specific to Pace Off, such as the note on medical advice. Where the two differ, Apple's agreement applies.")
         }
     }
 
@@ -170,8 +147,7 @@ struct LegalView: View {
     }
 
     private static var lastUpdated: String {
-        // Best-effort static date so the placeholder reads like a real policy.
-        String(localized: "May 2026")
+        String(localized: "December 2026")
     }
 }
 

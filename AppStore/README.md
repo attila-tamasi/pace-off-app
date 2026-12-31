@@ -33,7 +33,7 @@ They are the app's real screens with a sample runner's data: `StoreScreen` on iP
 ## Still the owner's
 
 - The price (roadmap D-11).
-- The privacy policy and support pages' addresses (D-03). App Store Connect requires both.
+- Turning on the privacy policy and support pages (D-03): repository Settings → Pages → Deploy from a branch → `main`, `/docs`. Then App Store Connect gets `https://attila-tamasi.github.io/pace-off-app/privacy.html` and `https://attila-tamasi.github.io/pace-off-app/support.html`. The privacy page says the same as the app's Legal screen (`LegalView`): change the two together.
 - The copyright line, the App Review contact, the age rating, and the declaration on regulated medical devices.
 
 ## Notes for App Review
