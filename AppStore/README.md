@@ -8,6 +8,7 @@ asc-push validate                        # the texts alone, no key needed
 asc-push check                           # the key, the app and the version
 asc-push metadata                        # what it would send; --apply sends it
 asc-push screenshots --replace           # the same for the pictures
+asc-push artwork --replace               # the same for the header and search results
 ```
 
 It needs an App Store Connect API key with the App Manager role in `~/.appstoreconnect/private_keys/`, and `ASC_KEY_ID` and `ASC_ISSUER_ID` in the environment (asc-push's README). The key never goes into this repository.
@@ -30,6 +31,10 @@ Rules for a change: only what the shipped app does; no price; no medical claim, 
 | `watch` | 422 × 514 | Apple Watch Ultra 3; smaller watches use these scaled |
 
 They are the app's real screens with a sample runner's data: `StoreScreen` on iPhone and iPad, `SampleScreen` on the watch. The order and the captions are in `screenshots.tsv`. A PR that changes one of those (or a manual run of the "Store screenshots" workflow) makes them again, as the run's `store-screenshots-…` artifacts. Look at each picture before it goes into this folder: a map can come out without its tiles.
+
+## Header and search results (`artwork/`)
+
+`universal.png` (5244 × 2950, no alpha) fills both places on App Store Connect's "Header and Search Results" tab. It is the first iPhone screenshot's Today screen on the brand's blue with the track behind it, with the target card inside the area Apple never crops. `universal.html` is its source; render it again when that screenshot changes.
 
 ## Still the owner's
 
