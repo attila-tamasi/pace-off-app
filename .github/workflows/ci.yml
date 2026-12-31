@@ -46,6 +46,17 @@ jobs:
             CODE_SIGNING_ALLOWED=NO \
             | tail -n 200
 
+      # App Store Connect refuses an upload with a bundle that uses UserDefaults
+      # and has no privacy manifest, so every bundle must carry its own.
+      - name: Check the privacy manifests in the built app
+        run: |
+          APP=$(find ~/Library/Developer/Xcode/DerivedData -type d -path '*Build/Products/Debug-iphonesimulator/PaceOff.app' | head -1)
+          WATCH="$APP/Watch/PaceOff Watch App.app"
+          for BUNDLE in "$APP" "$APP/PlugIns/PaceOffWidget.appex" "$WATCH" "$WATCH/PlugIns/PaceOffWatchWidget.appex"; do
+            plutil -lint "$BUNDLE/PrivacyInfo.xcprivacy"
+            plutil -p "$BUNDLE/PrivacyInfo.xcprivacy" | grep -q NSPrivacyAccessedAPICategoryUserDefaults
+          done
+
       - name: Run unit tests
         run: |
           set -o pipefail

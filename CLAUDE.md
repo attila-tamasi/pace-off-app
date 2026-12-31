@@ -32,6 +32,8 @@ Five targets defined in `project.yml`:
 
 All targets read/write shared state through the `group.com.paceoff.app` App Group. It doesn't sync between iPhone and watch: what the watch shows is sent by `WatchDaySender`. Keys and the container URL live in `PaceOffShared/AppGroup.swift`. JSON files in the container: `training-plan.json` (active plan), `health-cache.json` (Health snapshot), `run-ledger.json` (`RunLedger`: each day's prescription as shown and the day each run belongs to), `run-weather.json` (`RunWeatherCache`: the last approximate place and its forecast), `profile-photo.jpg`. All of them are in `AppGroup.containerFiles`, which Delete My Data and sign-out erase.
 
+Each of the four app and extension bundles has its own `PrivacyInfo.xcprivacy` (no tracking, nothing collected, `UserDefaults` for the App Group). Code that starts using another of Apple's required reason APIs (file timestamps, disk space, boot time, active keyboards) declares it there, in every bundle that compiles it; CI checks that the files reach the built app.
+
 The app icon is one opaque 1024×1024 PNG, the same file in the iOS, widget and watch `AppIcon.appiconset`s. iOS derives the dark and tinted appearances. Don't build an icon from SF Symbols: their licence rules them out of app icons.
 
 ## Design rules
@@ -88,7 +90,7 @@ Regenerate the project after editing `project.yml`: `xcodegen generate` (the gen
 
 Every push to `main` also runs `.github/workflows/testflight.yml`: a Release device build, then, once the App Store Connect key's secrets exist, an archive uploaded to TestFlight (README: TestFlight).
 
-**Cloud sessions have no Xcode, XcodeGen or Swift toolchain.** GitHub Actions CI (`.github/workflows/ci.yml`: build + `PaceOffTests` on a macOS runner) is the compiler there, so re-read a diff for build errors before pushing; `LOOP.md` § 4 has the checklist. Add a new Swift file (or a `.xcstrings` catalog) to the project with `python3 scripts/pbxproj.py add <path> <target>…`, which makes the same edits XcodeGen would.
+**Cloud sessions have no Xcode, XcodeGen or Swift toolchain.** GitHub Actions CI (`.github/workflows/ci.yml`: build + `PaceOffTests` on a macOS runner) is the compiler there, so re-read a diff for build errors before pushing; `LOOP.md` § 4 has the checklist. Add a new Swift file (or a `.xcstrings` catalog or `.xcprivacy` manifest) to the project with `python3 scripts/pbxproj.py add <path> <target>…`, which makes the same edits XcodeGen would.
 
 Do not run `xcodebuild test` in ad-hoc automation — it hangs on host device discovery in some environments. Run tests from Xcode (the `PaceOff` scheme's test action runs `PaceOffTests`). Test files compile `PaceOffShared` sources directly, so engine tests need no simulator-hosted app state.
 
