@@ -69,7 +69,7 @@ jobs:
           RUNTIME=$(xcrun simctl list runtimes available -j | jq -r --arg p "$PLATFORM" '[.runtimes[] | select(.platform == $p)] | last | .identifier')
           xcrun simctl list runtimes available -j \
             | jq -r --arg r "$RUNTIME" '.runtimes[] | select(.identifier == $r) | .supportedDeviceTypes[].name' > types.txt
-          grep -E "$TYPES" types.txt | sort -V | while read -r TYPE; do
+          grep -E "$TYPES" types.txt | sort -rV | while read -r TYPE; do
             ID=$(xcrun simctl create "Store $TYPE" "$TYPE" "$RUNTIME")
             xcrun simctl bootstatus "$ID" -b > /dev/null
             xcrun simctl io "$ID" screenshot probe.png > /dev/null 2>&1
@@ -89,10 +89,11 @@ jobs:
           sudo date "$(date -v+tue -v9H -v41M +%m%d%H%M%Y)" > /dev/null
           if [ "${{ matrix.kind }}" = watch ]; then
             xcrun simctl install "$SIMULATOR" "$(find build/Build/Products -maxdepth 2 -name 'PaceOff Watch App.app' | head -1)"
+            # An Irish locale: English, in kilometres like the phone's pictures.
             N=0
-            for SCREEN in today run summary easy; do
+            for SCREEN in run rest walking summary; do
               N=$((N + 1))
-              xcrun simctl launch --terminate-running-process "$SIMULATOR" com.paceoff.app.watchkitapp -sampleScreen "$SCREEN" > /dev/null
+              xcrun simctl launch --terminate-running-process "$SIMULATOR" com.paceoff.app.watchkitapp -sampleScreen "$SCREEN" -AppleLocale en_IE > /dev/null
               sleep 8
               xcrun simctl io "$SIMULATOR" screenshot raw.png > /dev/null 2>&1
               # Through JPEG, because App Store Connect refuses an alpha channel.

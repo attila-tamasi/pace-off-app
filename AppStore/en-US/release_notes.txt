@@ -1,0 +1,7 @@
+The first version of Pace Off.
+
+• One run a day, matched to your readiness
+• Training plans from 5K to marathon, and run and walk plans for new and returning runners
+• A short note after each run
+• VO₂ max against the average range, and where it's heading
+• Apple Watch app, iPad statistics, widgets and Siri

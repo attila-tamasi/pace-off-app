@@ -92,6 +92,8 @@ struct StoreScreen: View {
         defaults?.set(DistanceUnit.kilometers.rawValue, forKey: AppGroup.Keys.distanceUnit)
 
         if [.statistics, .runs, .trends].contains(name) {
+            // Not set up, so the iPad's screens never ask for Health.
+            defaults?.set(false, forKey: AppGroup.Keys.onboardingComplete)
             await HealthDataCache.shared.save(StoreRunner.snapshot(runs: [], tired: false, now: now))
             let store = StatisticsStore.preview
             if let last = store.runs.last {
@@ -190,7 +192,11 @@ private enum StoreRunner {
             let start = calendar.date(bySettingHour: 7, minute: 4 + daysAgo % 9, second: 0, of: day)!
             let wobble = sin(Double(daysAgo) * 1.7)
             if let workout = plan.todayDay(today: day)?.workout {
-                guard workout.kind != .rest else { return nil }
+                guard workout.kind != .rest else {
+                    // Yesterday's rest day had a short jog, so Today opens
+                    // on a streak.
+                    return daysAgo == 1 ? run(start: start, meters: 4_020, pace: 342, heartRate: 128) : nil
+                }
                 let middle = (workout.paceMinSecPerKm + workout.paceMaxSecPerKm) / 2
                 let pace = workout.kind.isQuality ? middle + 32 : middle + 4 * wobble
                 return run(start: start, meters: workout.distanceMeters + 40 + 30 * wobble, pace: pace,
@@ -232,8 +238,8 @@ private enum StoreRunner {
                        asleepSeconds: 3_600 * (daysAgo == 0 ? (tired ? 5.4 : 7.8) : 7.5 + 0.4 * sin(Double(daysAgo))))
         }
         let vo2 = (0..<52).reversed().map { weeksAgo -> VO2MaxSnapshot in
-            let wobble = weeksAgo == 0 ? 0 : 0.2 * sin(Double(weeksAgo) * 1.9)
-            return VO2MaxSnapshot(date: morning(weeksAgo * 7), value: vo2Max - 0.11 * Double(weeksAgo) + wobble)
+            let wobble = weeksAgo == 0 ? 0 : 0.08 * sin(Double(weeksAgo) * 1.9)
+            return VO2MaxSnapshot(date: morning(weeksAgo * 7), value: vo2Max - 0.14 * Double(weeksAgo) + wobble)
         }
         var snapshot = HealthDataSnapshot(
             lastSyncedAt: now, runs: runs, vo2Max: vo2, restingHR: resting, hrv: hrv, sleep: sleep,
