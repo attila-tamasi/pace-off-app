@@ -29,7 +29,10 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pace Off reads your VO₂ max, runs, heart rate, running dynamics, workout routes, date of birth and sex from Apple Health to compute today's push target, compare your VO₂ max with people your age, and visualize your runs on a map. Your health data never leaves your device.</string>
+	<string>Pace Off reads your VO₂ max, runs, heart rate, sleep, running dynamics, workout routes, date of birth and sex from Apple Health to compute today's push target, compare your VO₂ max with people your age, and visualize your runs on a map. Your health data never leaves your device.</string>
+	<!-- The app only reads Health, but App Store Connect asks for this key of any app with HealthKit (ITMS-90683). -->
+	<key>NSHealthUpdateUsageDescription</key>
+	<string>Pace Off on iPhone only reads from Apple Health. The runs you record with Pace Off on Apple Watch are saved to Apple Health by the watch.</string>
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
