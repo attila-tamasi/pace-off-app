@@ -86,6 +86,21 @@ final class PrescriptionSurfacesTests: XCTestCase {
         XCTAssertEqual(green, .onTrack(todayKm: 10))
     }
 
+    func testPlannedRestSinceTheLastRunIsNoSkip() {
+        for gap in 2...3 {
+            let day = prescription(threshold, readiness: .green)
+            let onSchedule = PlanDayStatus(workout: threshold, isCompleted: false, onlyRestSinceLastRun: true)
+            let target = RunTarget(distanceMeters: 6_000, tone: gap == 2 ? .aggressive : .restart,
+                                   daysSinceLastRun: gap, vo2MaxSlope: nil, baselineMeters: 6_000,
+                                   ceilingClamped: false, fatigueGuardActive: false)
+            XCTAssertEqual(VoiceState(target: target, yesterday: nil, currentStreak: 0,
+                                      planStatus: onSchedule, prescription: day), .onTrack(todayKm: 10))
+            // A planned run in between was missed: the skip is named as before.
+            XCTAssertNotEqual(VoiceState(target: target, yesterday: nil, currentStreak: 0,
+                                         planStatus: status(threshold), prescription: day), .onTrack(todayKm: 10))
+        }
+    }
+
     func testVoiceLineOnAPlanRestDayIsRest() {
         let rest = prescription(.rest, readiness: .green)
         let state = VoiceState(target: target(km: 6), yesterday: nil, currentStreak: 0,

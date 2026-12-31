@@ -43,7 +43,8 @@ public enum VoiceState: Sendable, Equatable {
     /// today has a run, and runs through yesterday until then.
     ///
     /// `planStatus` is today's plan status, if a plan is active. A run today
-    /// that falls short of the plan's workout doesn't close the day.
+    /// that falls short of the plan's workout doesn't close the day, and
+    /// planned rest since the last run is no skip.
     ///
     /// `prescription` is the day's one prescription (`DayPrescription`).
     /// With one from the plan, its distance is the one the line names, a
@@ -106,7 +107,8 @@ public enum VoiceState: Sendable, Equatable {
             self = .longBreak(trainingBreak, todayKm: displayedKm)
             return
         }
-        if target.tone == .restart {
+        let onSchedule = planDay != nil && planStatus?.onlyRestSinceLastRun == true
+        if target.tone == .restart, !onSchedule {
             self = .skipThreePlusDays(todayKm: displayedKm)
             return
         }
@@ -116,6 +118,10 @@ public enum VoiceState: Sendable, Equatable {
         }
         if target.fatigueGuardActive {
             self = .fatigueGuard
+            return
+        }
+        if onSchedule {
+            self = .onTrack(todayKm: displayedKm)
             return
         }
         switch gap {

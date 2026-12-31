@@ -65,6 +65,20 @@ final class TrainingPlanReconcilerTests: XCTestCase {
         XCTAssertFalse(status.isCompleted)
     }
 
+    func test_todayStatus_plannedRestSinceLastRun_isNoMissedRun() {
+        let plan = makePlan()
+        // Ran Tuesday, rest on Wednesday: Thursday is on schedule.
+        XCTAssertTrue(reconciler.todayStatus(plan: plan, runs: [run(on: day(1), km: 8)], today: day(3)).onlyRestSinceLastRun)
+        // Thursday's run was missed: Saturday isn't.
+        XCTAssertFalse(reconciler.todayStatus(plan: plan, runs: [run(on: day(1), km: 8)], today: day(5)).onlyRestSinceLastRun)
+        // Ran yesterday, or never: no rest between to speak of.
+        XCTAssertFalse(reconciler.todayStatus(plan: plan, runs: [run(on: day(5), km: 8)], today: day(6)).onlyRestSinceLastRun)
+        XCTAssertFalse(reconciler.todayStatus(plan: plan, runs: [], today: day(3)).onlyRestSinceLastRun)
+        // Today's own run doesn't hide the rest before it.
+        XCTAssertTrue(reconciler.todayStatus(plan: plan, runs: [run(on: day(1), km: 8), run(on: day(3), km: 2)],
+                                             today: day(3)).onlyRestSinceLastRun)
+    }
+
     func test_todayStatus_pending_whenNoRunYet() {
         let plan = makePlan()
         let tuesday = day(1)

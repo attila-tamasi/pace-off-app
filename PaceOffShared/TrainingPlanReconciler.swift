@@ -28,16 +28,20 @@ public struct PlanDayStatus: Sendable, Equatable {
     public let strength: StrengthSession?
     /// True when a strength workout recorded today covers the session.
     public let isStrengthCompleted: Bool
+    /// True when the last run was before yesterday and the plan had rest on
+    /// every day since, so no planned run was missed.
+    public let onlyRestSinceLastRun: Bool
 
     /// No run planned today (a strength session may be).
     public var isRestDay: Bool { workout?.kind == .rest }
 
     public init(workout: Workout?, isCompleted: Bool, strength: StrengthSession? = nil,
-                isStrengthCompleted: Bool = false) {
+                isStrengthCompleted: Bool = false, onlyRestSinceLastRun: Bool = false) {
         self.workout = workout
         self.isCompleted = isCompleted
         self.strength = strength
         self.isStrengthCompleted = strength != nil && isStrengthCompleted
+        self.onlyRestSinceLastRun = onlyRestSinceLastRun
     }
 
     /// Today's strength session while it's still to do.
@@ -87,7 +91,25 @@ public struct TrainingPlanReconciler: Sendable {
             done = (todayRuns.map(\.distanceMeters).max() ?? 0) >= workout.distanceMeters * Self.completionFraction
         }
         return PlanDayStatus(workout: workout, isCompleted: done, strength: day.strength,
-                             isStrengthCompleted: strengthDone)
+                             isStrengthCompleted: strengthDone,
+                             onlyRestSinceLastRun: Self.onlyRest(in: plan, sinceLastOf: runs, today: today))
+    }
+
+    /// Whether the days between the last run before today and today were
+    /// all rest in the plan. False with no day between, or no earlier run.
+    static func onlyRest(in plan: TrainingPlan, sinceLastOf runs: [RunRecord], today: Date) -> Bool {
+        let cal = Calendar.current
+        let startOfToday = cal.startOfDay(for: today)
+        guard let lastRun = runs.map(\.startDate).filter({ $0 < startOfToday }).max() else { return false }
+        let gap = cal.dateComponents([.day], from: cal.startOfDay(for: lastRun), to: startOfToday).day ?? 0
+        guard gap > 1 else { return false }
+        return (1..<gap).allSatisfy { offset in
+            guard let day = cal.date(byAdding: .day, value: -offset, to: startOfToday),
+                  // Midday, so the plan's own calendar lands on the same day.
+                  let midday = cal.date(byAdding: .hour, value: 12, to: day)
+            else { return false }
+            return plan.todayWorkout(today: midday)?.kind == .rest
+        }
     }
 
     /// A strength workout counts once it's this long, so a session started
