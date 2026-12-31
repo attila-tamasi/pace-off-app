@@ -588,9 +588,9 @@ D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 - **Recommendation (2026-11-12):** optional. App Review expects an app without significant account-based features to work without a login, and nothing in Pace Off uses the account.
 
 ### D-03 · Legal text and privacy URL
-- **Status:** decision (a draft is in the app and in `docs/privacy.html` and `docs/support.html` since 2026-12-31; the owner says whether counsel reads it, and turns on GitHub Pages)
+- **Status:** decision (a draft is in the app and on nextcute.com/pace-off/ since 2026-12-31; the owner says whether counsel reads it)
 - **Problem:** The Legal screen showed "Placeholder copy", and App Store submission needs a privacy policy URL. An app that uses HealthKit must have a privacy policy.
-- **Options:** counsel-reviewed text, plus a public Pace Off privacy page on nextcute.com, which today only opens the Wummby legal URLs without the password.
+- **Options:** counsel-reviewed text, or the draft as it is. The public addresses are `https://nextcute.com/pace-off/privacy.html` and `https://nextcute.com/pace-off/` (support), in the nextcute-website repository.
 
 ### D-06 · Does a run yesterday count as a skip for the target?
 - **Status:** decision

@@ -1,6 +1,7 @@
 // LegalView.swift
-// Enum-driven scrollable long-form legal screens. The privacy policy says the
-// same as the public page, `docs/privacy.html`: change the two together.
+// Enum-driven scrollable long-form legal screens. The terms and the
+// privacy policy say the same as the public pages, nextcute.com/pace-off/
+// (`public/pace-off/` in the nextcute-website repository): change them together.
 
 import SwiftUI
 
@@ -90,7 +91,7 @@ struct LegalView: View {
             section("8. Changes",
                     "When these terms change, the new version appears here with a new date.")
             section("9. Contact",
-                    "Questions? Write to us on the [support page](https://github.com/attila-tamasi/pace-off-app/issues). It is public, so leave out health details.")
+                    "Questions? Write to [info@nextcute.com](mailto:info@nextcute.com).")
         }
     }
 
@@ -114,14 +115,14 @@ struct LegalView: View {
                     "On supported iPhones, Apple's on-device model may reword some of the App's texts. This happens on your iPhone.")
             section("Notifications",
                     "The App schedules its notifications on your device. It does not use remote push.")
-            section("Support messages",
-                    "If you write to us on the support page, we see what you post there. GitHub runs that page under its own privacy policy, and posts are public.")
+            section("If you write to us",
+                    "We use your address and your message only to answer you, and delete them once the matter is closed and no law requires us to keep them.")
             section("Children",
                     "The App is not directed at children under 13.")
             section("Your controls",
                     "Delete My Data in Profile erases what the App keeps on the iPhone. You can turn off Health access in the Health app and location in Settings, and deleting the App removes its data. Runs saved to Apple Health stay there until you delete them in Health.")
             section("Changes and contact",
-                    "When this policy changes, the new version appears here with a new date. Questions go to the [support page](https://github.com/attila-tamasi/pace-off-app/issues).")
+                    "When this policy changes, the new version appears here with a new date. Pace Off is made by Attila Tamasi. Questions go to [info@nextcute.com](mailto:info@nextcute.com). The full policy, with your rights under the GDPR, is on [nextcute.com](https://nextcute.com/pace-off/privacy.html).")
         }
     }
 
