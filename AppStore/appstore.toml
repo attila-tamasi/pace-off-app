@@ -1,0 +1,15 @@
+# Read by asc-push (github.com/attila-tamasi/asc-push), which sends
+# listing.md and screenshots/ to App Store Connect.
+
+bundle_id = "com.paceoff.app"
+xcodeproj = "../PaceOff.xcodeproj"
+
+[locales]
+"English (primary)" = "en-US"
+
+# Folder under screenshots/<locale>/, and App Store Connect's name for it.
+[screenshot_sets]
+"iphone-large" = "APP_IPHONE_67"
+"iphone-medium" = "APP_IPHONE_61"
+"ipad" = "APP_IPAD_PRO_3GEN_129"
+"watch" = "APP_WATCH_ULTRA"
