@@ -178,7 +178,8 @@ struct TodayView: View {
                     }
                 }
                 Spacer(minLength: 8)
-                if !todayVM.isMinimumDay, runWalkPlan == nil, let tone = todayVM.target?.tone {
+                // The tone counts days without a run, so after planned rest it would scold for nothing.
+                if !todayVM.isMinimumDay, !todayVM.onlyRestSinceLastRun, runWalkPlan == nil, let tone = todayVM.target?.tone {
                     Text(tone.displayName.uppercased())
                         .font(.system(.caption2, design: .rounded, weight: .bold))
                         .kerning(0.8)

@@ -588,8 +588,8 @@ D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 - **Recommendation (2026-11-12):** optional. App Review expects an app without significant account-based features to work without a login, and nothing in Pace Off uses the account.
 
 ### D-03 · Legal text and privacy URL
-- **Status:** decision
-- **Problem:** The Legal screen still shows "Placeholder copy", and App Store submission needs a privacy policy URL. An app that uses HealthKit must have a privacy policy.
+- **Status:** decision (a draft is in the app and in `docs/privacy.html` and `docs/support.html` since 2026-12-31; the owner says whether counsel reads it, and turns on GitHub Pages)
+- **Problem:** The Legal screen showed "Placeholder copy", and App Store submission needs a privacy policy URL. An app that uses HealthKit must have a privacy policy.
 - **Options:** counsel-reviewed text, plus a public Pace Off privacy page on nextcute.com, which today only opens the Wummby legal URLs without the password.
 
 ### D-06 · Does a run yesterday count as a skip for the target?
@@ -1085,6 +1085,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
+- 2026-12-31 · RC: legal texts without the placeholder note, public privacy and support pages, no unused background audio on the watch, and planned rest no longer called a skip
 - 2026-12-28 · RC: a privacy manifest in each app and extension bundle, which App Store Connect asks for since May 2024, checked in the built app by CI
 - 2026-12-26 · F-19: the coach's note after every run (seven verdicts, on Today, run detail and History, and one notification), why today's run is what it is, and Apple Intelligence's wording within `NarrationCheck` (PR #91)
 - 2026-12-26 · F-22: heat in the run's window slows the pace band everywhere it's shown, and a window after dark suggests a Check In (PR #90)

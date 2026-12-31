@@ -70,7 +70,7 @@ public struct WeekReview: Equatable, Sendable {
             let noon = cal.date(byAdding: .hour, value: 12, to: date) ?? date
             let status = plan.flatMap { p -> PlanDayStatus? in
                 guard let planMade, date >= planMade else { return nil }
-                let status = reconciler.todayStatus(plan: p, runs: dayRuns, today: noon)
+                let status = reconciler.todayStatus(plan: p, runs: runs, today: noon)
                 guard minimumDays.contains(date), !status.isRestDay, status.workout?.kind != .race,
                       dayRuns.contains(where: { MinimumDay.isMet(bySeconds: $0.durationSeconds) })
                 else { return status }

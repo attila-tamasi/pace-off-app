@@ -22,6 +22,8 @@ public final class TodayViewModel {
     public private(set) var needsFirstRun: Bool = false
     /// A strength workout in Health already covered today's plan session.
     public private(set) var strengthDoneToday: Bool = false
+    /// The plan had only rest since the last run (`PlanDayStatus`): nothing was missed.
+    public private(set) var onlyRestSinceLastRun: Bool = false
     public private(set) var voiceLine: String = "Sync with Apple Health to compute your push."
     /// The voice line on screen is the on-device model's wording.
     public private(set) var voiceLineIsReworded: Bool = false
@@ -354,6 +356,7 @@ public final class TodayViewModel {
                                                  today: now)
         }
         self.strengthDoneToday = planStatus?.isStrengthCompleted ?? false
+        self.onlyRestSinceLastRun = planStatus?.onlyRestSinceLastRun ?? false
         self.prescription = DayPrescription.make(
             planStatus: planStatus,
             readiness: self.readiness?.level,
