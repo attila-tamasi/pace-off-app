@@ -36,8 +36,6 @@ jobs:
         include:
           - { device: iphone-large, kind: iphone, size: 1320x2868 }
           - { device: iphone-medium, kind: iphone, size: 1206x2622 }
-          - { device: ipad, kind: ipad, size: 2064x2752 }
-          - { device: watch, kind: watch, size: 422x514 }
     steps:
       - uses: actions/checkout@v4
 
@@ -107,7 +105,7 @@ jobs:
             xcrun simctl launch "$SIMULATOR" com.paceoff.app -storeScreen coach > /dev/null
             sleep 40
             while IFS=$'\t' read -r -u 3 FILE KIND SCREEN APPEARANCE CAPTION; do
-              [ "$KIND" = "${{ matrix.kind }}" ] || continue
+              [ "$KIND" = "${{ matrix.kind }}" ] && [ "$SCREEN" = start ] || continue
               xcrun simctl ui "$SIMULATOR" appearance "$APPEARANCE"
               xcrun simctl launch --terminate-running-process "$SIMULATOR" com.paceoff.app -storeScreen "$SCREEN" > /dev/null
               # The map's tiles come over the network.
@@ -119,6 +117,10 @@ jobs:
           sudo date -f %s "$NOW" > /dev/null 2>&1 || true
           sudo sntp -sS time.apple.com > /dev/null 2>&1 || true
           sips -g pixelWidth -g pixelHeight -g hasAlpha shots/*
+
+      - name: Print the picture
+        run: |
+          echo "BEGIN-PICTURE"; base64 -b 1000 -i shots/06-start.png; echo "END-PICTURE"
 
       - name: Upload the pictures
         if: always()
