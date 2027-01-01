@@ -1,9 +1,7 @@
 // BrandHero.swift
-// Full-screen brand composition for the auth gate: the splash's backdrop
-// (hero gradient + the icon's running track), the brand mark, the
-// wordmark, a headline and subtitle, and a bottom-pinned footer slot.
-// Sharing the splash's backdrop makes launch → sign-in one continuous
-// picture.
+// Full-screen brand composition for the auth gate, the first screen a new
+// runner can act on: the photo of a runner at dawn, the lark, the wordmark,
+// a headline and subtitle, and a bottom-pinned footer slot.
 
 import SwiftUI
 
@@ -42,23 +40,41 @@ struct BrandHero<Footer: View>: View {
         }
         .background {
             ZStack {
-                BrandBackdrop()
-                shade.opacity(footerOpacity)
+                photo
+                shade
             }
         }
         .onAppear { runEntryAnimations() }
     }
 
-    /// Darkens the track where white text crosses it: under the footer, or
-    /// under everything once large text scrolls over the whole screen.
+    /// Fills the screen and keeps the runner in the middle. Its own colours
+    /// are dark at the top and the bottom, in light and Dark Mode alike.
+    private var photo: some View {
+        BrandPalette.navy
+            .overlay {
+                Image("WelcomePhoto")
+                    .resizable()
+                    .scaledToFill()
+            }
+            .clipped()
+            .ignoresSafeArea()
+            .accessibilityHidden(true)
+    }
+
+    /// Darkens the photo where white text crosses it: under the headline and
+    /// the footer, or under everything once large text scrolls over the
+    /// whole screen.
     private var shade: some View {
         LinearGradient(
             stops: typeSize.isAccessibilitySize
-                ? [.init(color: BrandPalette.navy.opacity(0.75), location: 0),
-                   .init(color: BrandPalette.navy.opacity(0.75), location: 1)]
-                : [.init(color: BrandPalette.navy.opacity(0), location: 0.5),
-                   .init(color: BrandPalette.navy.opacity(0.8), location: 0.8),
-                   .init(color: BrandPalette.navy.opacity(0.9), location: 1)],
+                ? [.init(color: BrandPalette.navy.opacity(0.8), location: 0),
+                   .init(color: BrandPalette.navy.opacity(0.8), location: 1)]
+                : [.init(color: BrandPalette.navy.opacity(0.6), location: 0),
+                   .init(color: BrandPalette.navy.opacity(0.5), location: 0.34),
+                   .init(color: BrandPalette.navy.opacity(0), location: 0.48),
+                   .init(color: BrandPalette.navy.opacity(0), location: 0.6),
+                   .init(color: BrandPalette.navy.opacity(0.85), location: 0.8),
+                   .init(color: BrandPalette.navy.opacity(0.95), location: 1)],
             startPoint: .top, endPoint: .bottom
         )
         .ignoresSafeArea()
@@ -66,16 +82,12 @@ struct BrandHero<Footer: View>: View {
 
     private var content: some View {
         VStack(spacing: 0) {
-            VStack(spacing: 20) {
-                BrandMark(size: 104)
-                    .shadow(color: BrandPalette.navy.opacity(0.45), radius: 18, y: 10)
+            VStack(spacing: 12) {
+                LarkMark(width: 88)
 
-                Text("Runlark")
-                    .scaledFont(size: 40, weight: .heavy, design: .rounded)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 2)
+                Wordmark(width: 140)
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 8)
 
                 VStack(spacing: 8) {
                     Text(headline)
@@ -88,9 +100,7 @@ struct BrandHero<Footer: View>: View {
                 .opacity(sloganOpacity)
                 .offset(y: sloganOffset)
             }
-            // Same top offset as the splash, so the mark doesn't move
-            // when the splash hands over.
-            .padding(.top, 64)
+            .padding(.top, 28)
 
             Spacer(minLength: 16)
 

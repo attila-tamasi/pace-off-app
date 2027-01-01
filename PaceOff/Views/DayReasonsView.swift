@@ -16,7 +16,7 @@ struct DayReasonsView: View {
                         .font(.system(.body, design: .rounded, weight: reason.isChange ? .semibold : .regular))
                 } icon: {
                     Image(systemName: reason.kind.symbol)
-                        .foregroundStyle(reason.isChange ? BrandPalette.trackText : Color.accentColor)
+                        .foregroundStyle(reason.isChange ? BrandPalette.trackText : BrandPalette.fitness)
                 }
                 .padding(.vertical, 4)
             }

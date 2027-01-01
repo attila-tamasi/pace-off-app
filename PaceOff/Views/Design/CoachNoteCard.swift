@@ -57,7 +57,7 @@ extension RunVerdict {
     var color: Color {
         switch self {
         case .onPlan: BrandPalette.goodText
-        case .unplanned: .accentColor
+        case .unplanned: BrandPalette.fitness
         default: BrandPalette.cautionText
         }
     }

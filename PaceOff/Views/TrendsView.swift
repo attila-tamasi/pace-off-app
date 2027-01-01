@@ -26,7 +26,7 @@ struct TrendsView: View {
                     MetricCard(
                         title: "VO₂ max",
                         systemImage: "lungs.fill",
-                        tint: .accentColor,
+                        tint: BrandPalette.fitness,
                         detail: String(localized: "Last 28 days"),
                         showsChevron: true,
                         value: recentVO2.last.map { $0.value.formatted(.number.precision(.fractionLength(1))) } ?? "--",
@@ -121,11 +121,11 @@ struct TrendsView: View {
             AreaMark(x: .value("Date", snap.date),
                      yStart: .value("Base", domain.lowerBound),
                      yEnd: .value("VO₂ max", snap.value))
-                .foregroundStyle(LinearGradient(colors: [Color.accentColor.opacity(0.25), .clear],
+                .foregroundStyle(LinearGradient(colors: [BrandPalette.fitness.opacity(0.25), .clear],
                                                 startPoint: .top, endPoint: .bottom))
                 .interpolationMethod(.catmullRom)
             LineMark(x: .value("Date", snap.date), y: .value("VO₂ max", snap.value))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(BrandPalette.fitness)
                 .lineStyle(StrokeStyle(lineWidth: 2.2, lineCap: .round))
                 .interpolationMethod(.catmullRom)
         }
