@@ -2,8 +2,8 @@
 // Home screen, laid out like the Health app's Summary:
 //   • Large "Today" title, the date and race countdown under it, and the
 //     profile avatar top-right (it opens Profile as a sheet)
-//   • The one hero surface: today's target on the icon's blue, with the
-//     icon's running track in the corner
+//   • The one hero surface: today's target on the night-sky blue, with
+//     a running track in the corner
 //   • "Recovery" and "Running" sections of Health-style metric cards with
 //     mini charts
 //
@@ -100,13 +100,13 @@ struct TodayView: View {
 
     // MARK: - Backdrop
 
-    /// The grouped system background with a soft wash of the icon's blue
+    /// The grouped system background with a soft wash of sky colour
     /// behind the title, like the tinted top of Health's Summary.
     private var ambientBackground: some View {
         ZStack(alignment: .top) {
             Color(.systemGroupedBackground)
             LinearGradient(
-                colors: [Color.accentColor.opacity(0.22), Color.accentColor.opacity(0)],
+                colors: [BrandPalette.skyWash.opacity(0.5), BrandPalette.skyWash.opacity(0)],
                 startPoint: .top,
                 endPoint: .bottom
             )
@@ -480,7 +480,7 @@ struct TodayView: View {
             } label: {
                 Label("Open Health", systemImage: "heart.text.square")
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(BrandPalette.deepBlue)
+                    .foregroundStyle(BrandPalette.midnight)
             }
             .buttonStyle(.borderedProminent)
             .tint(.white)
@@ -780,14 +780,14 @@ struct TodayView: View {
                     MetricCard(
                         title: "VO₂ max",
                         systemImage: "lungs.fill",
-                        tint: .accentColor,
+                        tint: BrandPalette.fitness,
                         showsChevron: true,
                         value: todayVM.currentVO2Max.map { $0.formatted(.number.precision(.fractionLength(1))) } ?? "--",
                         note: todayVM.vo2Standing?.position.displayName,
                         layout: .compact
                     ) {
                         if todayVM.vo2Trend.count > 1 {
-                            Sparkline(points: todayVM.vo2Trend, tint: .accentColor)
+                            Sparkline(points: todayVM.vo2Trend, tint: BrandPalette.fitness)
                                 .frame(height: 30)
                         }
                     }
@@ -813,7 +813,7 @@ struct TodayView: View {
         MetricCard(
             title: "Last run",
             systemImage: "calendar",
-            tint: .accentColor,
+            tint: BrandPalette.fitness,
             showsChevron: showsChevron,
             value: lastRunValue,
             note: todayVM.yesterday.map { units.distanceOneDecimal($0.distanceMeters) },
@@ -866,7 +866,7 @@ struct TodayView: View {
         } else if hit {
             label = String(localized: "Target hit"); color = BrandPalette.goodText
         } else if askedKm == 0 {
-            label = String(localized: "Logged"); color = .accentColor
+            label = String(localized: "Logged"); color = BrandPalette.fitness
         } else if let seconds = todayVM.prescription?.doneSeconds {
             label = String(localized: "Short by \(Int(((seconds - run.durationSeconds) / 60).rounded(.up))) min")
             color = BrandPalette.cautionText
@@ -1018,7 +1018,7 @@ private struct HeroButtonStyle: ButtonStyle {
 }
 
 private extension View {
-    /// The hero's surface: the icon's blue gradient with its running track
+    /// The hero's surface: the night-sky gradient with a running track
     /// in the corner, rounded and lifted, as on Today's target card.
     func heroSurface(trackSize: CGFloat) -> some View {
         padding(20)
@@ -1031,7 +1031,7 @@ private extension View {
                 }
             }
             .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
-            .shadow(color: BrandPalette.deepBlue.opacity(0.25), radius: 16, x: 0, y: 8)
+            .shadow(color: BrandPalette.midnight.opacity(0.25), radius: 16, x: 0, y: 8)
     }
 }
 

@@ -1,5 +1,5 @@
 // frame-screenshots.swift
-// Puts a caption over a simulator screenshot, on the icon's blue, at the
+// Puts a caption over a simulator screenshot, on the brand's night blue, at the
 // screenshot's own size: the App Store takes only exact sizes, without an
 // alpha channel. Runs on a Mac.
 //
@@ -22,12 +22,12 @@ let context = CGContext(data: nil, width: shot.width, height: shot.height, bitsP
                         space: space, bitmapInfo: CGImageAlphaInfo.noneSkipLast.rawValue)!
 context.interpolationQuality = .high
 
-// `BrandPalette`'s hero gradient: sky, blue, deep blue, navy.
+// `BrandPalette`'s hero gradient: dusk, indigo, navy.
 func color(_ red: CGFloat, _ green: CGFloat, _ blue: CGFloat, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(colorSpace: space, components: [red, green, blue, alpha])!
 }
 let gradient = CGGradient(colorsSpace: space, colors: [
-    color(0.08, 0.38, 0.94), color(0.04, 0.25, 0.85), color(0.02, 0.17, 0.62)
+    color(0.16, 0.20, 0.43), color(0.09, 0.13, 0.32), color(0.004, 0.035, 0.165)
 ] as CFArray, locations: [0, 0.5, 1])!
 context.drawLinearGradient(gradient, start: CGPoint(x: 0, y: height), end: CGPoint(x: width, y: 0), options: [])
 

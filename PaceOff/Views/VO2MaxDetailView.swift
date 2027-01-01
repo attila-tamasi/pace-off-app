@@ -179,7 +179,7 @@ struct VO2MaxDetailView: View {
     private func color(_ position: VO2MaxStanding.Position) -> Color {
         switch position {
         case .below: BrandPalette.stopText
-        case .average: Color.accentColor
+        case .average: BrandPalette.fitness
         case .above: BrandPalette.goodText
         }
     }

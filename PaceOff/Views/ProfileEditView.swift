@@ -267,7 +267,7 @@ struct GoalGridPicker: View {
                     .padding(.vertical, 14)
                     .background {
                         RoundedRectangle(cornerRadius: CornerRadius.control, style: .continuous)
-                            .fill(isSelected ? BrandPalette.blue : Color(.secondarySystemBackground))
+                            .fill(isSelected ? BrandPalette.ember : Color(.secondarySystemBackground))
                     }
                     .foregroundStyle(isSelected ? .white : .primary)
                 }

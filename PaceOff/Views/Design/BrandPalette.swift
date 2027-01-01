@@ -1,24 +1,27 @@
 // BrandPalette.swift
-// Shared brand styling: a sky-to-deep-blue background with an orange
-// running track, from the app's first icon. The splash, auth gate,
-// onboarding and the Today hero all draw from here. The icon since is the
-// orange lark on navy (`BrandMark`).
+// Shared brand styling, from the Runlark artwork: near-black navy and the
+// indigo of a sky before sunrise, with the lark's orange. The splash, auth
+// gate, onboarding and the Today hero all draw from here, so the app and
+// its icon read as one piece.
 
 import SwiftUI
 import UIKit
 
 enum BrandPalette {
 
-    // MARK: - Colours (the icon below is the first one)
+    // MARK: - Colours
 
-    /// Light sky blue, the icon's top-leading corner.
-    static let sky = Color(red: 0.17, green: 0.53, blue: 0.99)
-    /// Mid blue, the bulk of the icon's background.
-    static let blue = Color(red: 0.08, green: 0.38, blue: 0.94)
-    /// Deep blue, the icon's bottom-trailing corner.
-    static let deepBlue = Color(red: 0.04, green: 0.25, blue: 0.85)
-    /// Darkest blue, only for the bottom of full-screen gradients.
-    static let navy = Color(red: 0.02, green: 0.17, blue: 0.62)
+    /// Indigo, the lightest of the night sky.
+    static let dusk = Color(red: 0.16, green: 0.20, blue: 0.43)
+    /// Darker indigo, the middle of the gradients.
+    static let indigo = Color(red: 0.09, green: 0.13, blue: 0.32)
+    /// Dark blue, where a card's gradient ends. Also text on white buttons.
+    static let midnight = Color(red: 0.04, green: 0.07, blue: 0.23)
+    /// The icon's near-black navy; `LaunchBackground` is the same colour.
+    static let navy = Color(red: 0.004, green: 0.035, blue: 0.165)
+
+    /// Orange dark enough to hold white text (5.2:1): a selected tile or day.
+    static let ember = Color(red: 0.76, green: 0.25, blue: 0.05)
 
     /// The track's light orange, where the bend ends at the top.
     static let trackLight = Color(red: 1.00, green: 0.62, blue: 0.11)
@@ -50,6 +53,11 @@ enum BrandPalette {
     static let tealText = adaptive(light: (0.02, 0.43, 0.49), dark: (0.35, 0.80, 0.88),
                                    lightHigh: (0.01, 0.30, 0.35), darkHigh: (0.60, 0.90, 0.95))
 
+    /// Fitness and the plan, as text, symbols and lines: VO₂ max, race times
+    /// and planned sessions, next to the orange of running.
+    static let fitness = adaptive(light: (0.24, 0.31, 0.71), dark: (0.58, 0.67, 1.00),
+                                  lightHigh: (0.16, 0.21, 0.54), darkHigh: (0.74, 0.80, 1.00))
+
     private typealias RGB = (red: CGFloat, green: CGFloat, blue: CGFloat)
 
     /// A colour with light, dark and increased-contrast variants.
@@ -64,26 +72,28 @@ enum BrandPalette {
 
     // MARK: - Gradients
 
-    /// Full-bleed hero background: sky at the top to navy at the bottom,
-    /// as on the icon.
+    /// Full-bleed background: dusk at the top to navy at the bottom.
     static var heroGradient: LinearGradient {
         LinearGradient(
-            colors: [sky, blue, deepBlue, navy],
+            colors: [dusk, indigo, midnight, navy],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
     }
 
-    /// Card-sized hero gradient. Starts below the icon's sky blue, which is
-    /// too light for small white text, and stops at deep blue so the card
-    /// doesn't turn heavy.
+    /// Card-sized hero gradient. Stops at midnight, so the card still stands
+    /// off a black background in Dark Mode.
     static var cardGradient: LinearGradient {
         LinearGradient(
-            colors: [Color(red: 0.06, green: 0.36, blue: 0.90), deepBlue],
+            colors: [dusk, midnight],
             startPoint: .topLeading,
             endPoint: .bottomTrailing
         )
     }
+
+    /// The glow behind a screen's title: dawn in light mode, night in dark.
+    static let skyWash = adaptive(light: (1.00, 0.72, 0.52), dark: (0.20, 0.25, 0.54),
+                                  lightHigh: (1.00, 0.72, 0.52), darkHigh: (0.20, 0.25, 0.54))
 
     /// Short orange gradient for bars and small fills.
     static var trackFill: LinearGradient {
@@ -131,6 +141,22 @@ struct BrandMark: View {
             .interpolation(.high)
             .frame(width: size, height: size)
             .clipShape(RoundedRectangle(cornerRadius: size * 0.2237, style: .continuous))
+            .accessibilityHidden(true)
+    }
+}
+
+/// The lark alone, without the icon's tile, for dark backdrops. The launch
+/// screen shows the same picture at its own size, `LarkMark.launchWidth`.
+struct LarkMark: View {
+    static let launchWidth: CGFloat = 150
+
+    var width: CGFloat = LarkMark.launchWidth
+
+    var body: some View {
+        Image("LarkMark")
+            .resizable()
+            .scaledToFit()
+            .frame(width: width)
             .accessibilityHidden(true)
     }
 }

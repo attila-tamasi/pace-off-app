@@ -333,7 +333,7 @@ struct StatisticsView: View {
         let range = report.runs.range
         let latest = String(localized: "Latest")
         return CardGrid(columns: chartColumns, spacing: Self.spacing) {
-            TrendCard(title: "VO₂ max", systemImage: "lungs.fill", tint: .accentColor,
+            TrendCard(title: "VO₂ max", systemImage: "lungs.fill", tint: BrandPalette.fitness,
                       points: report.vo2Max, span: span(report), range: range,
                       value: report.vo2Max.last.map { Self.oneDecimal($0.value) } ?? "--",
                       unit: "ml/kg/min", detail: latest,

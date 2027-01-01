@@ -1028,7 +1028,8 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
-- [ ] The lark icon: on the Home Screen in light, dark and tinted, on the watch's round app grid (wing and beak inside the circle), in Settings and pushes at small sizes, and as the mark on the splash, sign-in and welcome screens against the blue
+- [ ] The lark icon: on the Home Screen in light, dark and tinted, on the watch's round app grid (wing and beak inside the circle), in Settings and pushes at small sizes, and as the mark on the welcome screen
+- [ ] The Runlark colours (needs a real iPhone and Apple Watch): the launch screen, the lark on navy, handing over to the splash without a jump; the photo behind the sign-in screen on a small and a large iPhone and on iPad, at large text sizes too; orange buttons and links beside the indigo fitness and plan data in Light and Dark Mode; the watch app's orange accent
 - [ ] The new name, Runlark: under the icon on iPhone and Apple Watch, on the splash, welcome and sign-in screens (one line at large text sizes), in the widget gallery and the watch's complication list, as the title of a push, in the Health and location prompts, and in "Hey Siri, what's my run today in Runlark"
 - [ ] Pace Score: the plan picker's intro, the plan detail's pace line, Plan settings' "Pace Score" row, and the "Training plan retuned" notification
 - [ ] PR #92 (needs a real iPhone): the birthday step skipped after allowing Health, and shown without it; the name field above the keyboard; Profile's settings as a native list (Notifications and Health open in place; only the link opens Apple Weather); ending a plan changes Today at once; the "Plan done" card after a plan's last day; run detail in miles (feet, °F by region); VoiceOver over the pace chart and Profile

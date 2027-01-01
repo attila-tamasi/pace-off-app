@@ -223,7 +223,7 @@ private struct WelcomeStep: View {
         ) {
             VStack(spacing: 24) {
                 BrandMark(size: 96)
-                    .shadow(color: BrandPalette.deepBlue.opacity(0.3), radius: 16, y: 8)
+                    .shadow(color: BrandPalette.navy.opacity(0.3), radius: 16, y: 8)
                     .padding(.top, 8)
                 highlightsCard
             }

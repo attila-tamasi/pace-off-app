@@ -223,7 +223,7 @@ private struct ActivePlanView: View {
             }
         }
         .clipShape(RoundedRectangle(cornerRadius: CornerRadius.hero, style: .continuous))
-        .shadow(color: BrandPalette.deepBlue.opacity(0.25), radius: 16, x: 0, y: 8)
+        .shadow(color: BrandPalette.midnight.opacity(0.25), radius: 16, x: 0, y: 8)
         .accessibilityElement(children: .combine)
     }
 
@@ -281,7 +281,7 @@ private struct ActivePlanView: View {
                 .frame(width: stacks ? nil : 40, height: stacks ? nil : 28)
                 .background {
                     if isToday {
-                        Capsule().fill(BrandPalette.blue)
+                        Capsule().fill(BrandPalette.ember)
                     }
                 }
 
@@ -425,7 +425,7 @@ private struct PlanDoneHero<Destination: View>: View {
             NavigationLink(destination: destination) {
                 Text(action)
                     .font(.system(.subheadline, design: .rounded, weight: .semibold))
-                    .foregroundStyle(BrandPalette.deepBlue)
+                    .foregroundStyle(BrandPalette.midnight)
             }
             .buttonStyle(.borderedProminent)
             .tint(.white)

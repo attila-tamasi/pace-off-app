@@ -84,9 +84,9 @@ private struct RunRow: View {
             if !textSize.isAccessibilitySize {
                 Image(systemName: "figure.run")
                     .font(.title3)
-                    .foregroundStyle(.blue)
+                    .foregroundStyle(BrandPalette.trackText)
                     .frame(width: 36, height: 36)
-                    .background(Color.accentColor.opacity(0.12), in: Circle())
+                    .background(BrandPalette.track.opacity(0.14), in: Circle())
             }
 
             VStack(alignment: .leading, spacing: 4) {

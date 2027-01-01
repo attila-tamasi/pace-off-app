@@ -1,7 +1,7 @@
 // AuthGateView.swift
 // First screen of a fresh install: sign in with Apple, or go on without an
 // account. Legal links sit at the bottom; the rest of the screen is the
-// brand hero, on the same backdrop as the splash.
+// brand hero, over the photo of a runner at dawn.
 
 import SwiftUI
 import AuthenticationServices

@@ -197,7 +197,7 @@ struct OnboardingStepScaffold<Content: View>: View {
 
     /// Soft ambient backdrop — a very subtle accent-tinted gradient at the
     /// top fading into the system grouped background, plus two drifting
-    /// blurred orbs like the splash / auth gate use. Doesn't compete with
+    /// blurred orbs. Doesn't compete with
     /// the content because it's quiet on purpose.
     private var backdrop: some View {
         ZStack {
@@ -213,7 +213,7 @@ struct OnboardingStepScaffold<Content: View>: View {
             )
             BrandPalette.driftingOrb(color: Color.accentColor.opacity(0.22), size: 260)
                 .offset(x: -140, y: -220)
-            BrandPalette.driftingOrb(color: BrandPalette.track.opacity(0.14), size: 220)
+            BrandPalette.driftingOrb(color: BrandPalette.fitness.opacity(0.16), size: 220)
                 .offset(x: 150, y: -140)
         }
         .ignoresSafeArea()

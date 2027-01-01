@@ -160,7 +160,7 @@ struct WeekDetailView: View {
                         xEnd: .value("End", day.date.addingTimeInterval(21 * 3600)),
                         y: .value("Plan", units.value(workout.distanceMeters))
                     )
-                    .foregroundStyle(Color.accentColor)
+                    .foregroundStyle(BrandPalette.fitness)
                     .lineStyle(StrokeStyle(lineWidth: 2, dash: [4, 3]))
                 }
             }
@@ -185,7 +185,7 @@ struct WeekDetailView: View {
         VStack(alignment: .leading, spacing: 12) {
             Label(planStore.activePlan?.displayName ?? String(localized: "Training plan"), systemImage: "list.bullet.rectangle.portrait")
                 .font(.system(.subheadline, weight: .semibold))
-                .foregroundStyle(Color.accentColor)
+                .foregroundStyle(BrandPalette.fitness)
 
             HStack(alignment: .firstTextBaseline, spacing: 16) {
                 stat(value: "\(week.completedSessions) of \(week.plannedSessions)", label: "sessions done")
@@ -196,7 +196,7 @@ struct WeekDetailView: View {
 
             if week.plannedKm > 0 {
                 ProgressView(value: min(week.kmOnPlanDays, week.plannedKm), total: week.plannedKm)
-                    .tint(Color.accentColor)
+                    .tint(BrandPalette.fitness)
             }
 
             Button {
@@ -292,7 +292,7 @@ struct WeekDetailView: View {
         case .done:
             symbol = "checkmark.circle.fill"; color = .green; label = String(localized: "Plan workout done")
         case .pending:
-            symbol = "clock.fill"; color = .accentColor; label = String(localized: "Plan workout still to do")
+            symbol = "clock.fill"; color = BrandPalette.fitness; label = String(localized: "Plan workout still to do")
         case .missed:
             // Neutral grey: orange means running on these screens.
             symbol = "xmark.circle.fill"; color = .secondary; label = String(localized: "Plan workout missed")
