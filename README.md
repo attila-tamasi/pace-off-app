@@ -1,4 +1,4 @@
-# Pace Off
+# Runlark
 
 A no-excuses running app for iPhone and Apple Watch, with your running statistics on iPad. Reads your VO₂ max and runs from Apple Health, computes a daily push target, and refuses to let you skip.
 
@@ -109,7 +109,7 @@ The `PushTargetEngineTests` suite covers the worked example from PRD §7.3 plus 
 
 ## Where data lives
 
-Pace Off has no database. Everything boils down to two stores:
+Runlark has no database. Everything boils down to two stores:
 
 - **Apple Health** (via HealthKit) is the source of truth for runs, VO₂ max, heart rate, running dynamics, and the user's age. Re-fetched on every refresh. The last good read is snapshotted to `health-cache.json` in the App Group container so screens render instantly; a read that is locked out or fails never replaces it, and an empty one only once it is more than 3 days old.
 - **App Group `UserDefaults`** (`group.com.paceoff.app`) holds a tiny set of values: the latest computed `RunTarget` (JSON), the current voice line, notification times, the chosen voice tone, and a couple of flags (onboarding complete, ran today). This is what the widget reads so it can render instantly without re-running the algorithm.
@@ -140,7 +140,7 @@ The upload needs a one-time setup by the account holder. Until it's done, the jo
    - Capabilities: HealthKit, App Groups, Sign In with Apple.
    - Xcode creates the widget's and the watch app's IDs, the `group.com.paceoff.app` group and the profiles on the first run.
 2. **App record:** App Store Connect → Apps → **+** → New App → iOS.
-   - Name: Pace Off, or the name you want on the store.
+   - Name: Runlark, or the name you want on the store.
    - Bundle ID: `com.paceoff.app`.
    - SKU: anything, e.g. `paceoff`.
 3. **API key:** App Store Connect → Users and Access → Integrations → App Store Connect API → Team Keys → **+**.

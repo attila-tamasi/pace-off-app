@@ -73,7 +73,7 @@ public enum AppGroup {
     /// (not UserDefaults — binary blobs don't belong there).
     public static let profilePhotoFilename = "profile-photo.jpg"
 
-    /// Every App Group defaults key Pace Off writes starts with this.
+    /// Every App Group defaults key Runlark writes starts with this.
     public static let keyPrefix = "paceoff."
 
     /// Filename of the active training plan's JSON in the container.
@@ -85,16 +85,16 @@ public enum AppGroup {
         sharedDefaults?.bool(forKey: Keys.onboardingComplete) == true
     }
 
-    /// The files Pace Off writes in the container: the active plan, the
+    /// The files Runlark writes in the container: the active plan, the
     /// Health snapshot, the run ledger, the forecast with its place, and the
     /// profile photo.
     public static let containerFiles = [trainingPlanFilename, HealthDataCache.filename, RunLedger.filename,
                                         RunWeatherCache.filename, profilePhotoFilename]
 
-    /// Erases everything Pace Off keeps in the App Group, for "Delete my
+    /// Erases everything Runlark keeps in the App Group, for "Delete my
     /// data" and sign-out: every `keyPrefix` defaults key (profile, flags,
     /// settings, the widget's day) and every file in `containerFiles`.
-    /// Apple Health keeps its data; only Pace Off's copy goes.
+    /// Apple Health keeps its data; only Runlark's copy goes.
     public static func eraseAll(defaults: UserDefaults?,
                                 containerURL: URL?,
                                 fileManager: FileManager = .default) {

@@ -75,15 +75,15 @@ struct LegalView: View {
     private var termsBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             section("1. The agreement",
-                    "By using Pace Off (\"the App\") you agree to these terms. If you do not agree, do not use the App.")
+                    "By using Runlark (\"the App\") you agree to these terms. If you do not agree, do not use the App.")
             section("2. What the App does",
-                    "Pace Off reads your running, heart and sleep data from Apple Health on your device. From it the App suggests runs and training plans, estimates fitness and race times, and schedules local notifications. The estimates can be wrong.")
+                    "Runlark reads your running, heart and sleep data from Apple Health on your device. From it the App suggests runs and training plans, estimates fitness and race times, and schedules local notifications. The estimates can be wrong.")
             section("3. Not medical advice",
-                    "Pace Off gives general training suggestions. It is not a medical device, does not diagnose or treat any condition, and does not replace a doctor. Talk to a doctor before you start a training program, and if you have a health condition or symptoms.")
+                    "Runlark gives general training suggestions. It is not a medical device, does not diagnose or treat any condition, and does not replace a doctor. Talk to a doctor before you start a training program, and if you have a health condition or symptoms.")
             section("4. Your responsibility",
                     "Running carries a risk of injury. You decide whether a suggested run is right for you. Stop if you feel pain, dizziness or distress. Mind the traffic, the weather and your surroundings.")
             section("5. Accounts",
-                    "Pace Off works without an account. If you choose Sign in with Apple, the App keeps the identifier on this device only. Pace Off has no server.")
+                    "Runlark works without an account. If you choose Sign in with Apple, the App keeps the identifier on this device only. Runlark has no server.")
             section("6. Availability",
                     "The App is provided as it is. It depends on Apple Health, Apple Weather and other Apple services, which can change or be unavailable. We may change or end features.")
             section("7. Liability",
@@ -100,11 +100,11 @@ struct LegalView: View {
     private var privacyBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             section("Short version",
-                    "We do not collect your data. Pace Off has no server, no analytics and no ads. Your data stays on your devices. One exception is yours to turn on: weather-aware advice sends your approximate location to Apple Weather, never to us.")
+                    "We do not collect your data. Runlark has no server, no analytics and no ads. Your data stays on your devices. One exception is yours to turn on: weather-aware advice sends your approximate location to Apple Weather, never to us.")
             section("What we read from Apple Health",
                     "With your permission: workouts and their routes, heart rate, resting heart rate, heart rate variability, VO₂ max, distance, steps, active energy, running dynamics, sleep, date of birth and sex. The App uses them only to work out and show your training, on your device. We never use them for advertising and never sell or share them.")
             section("What we write to Apple Health",
-                    "Runs you record with Pace Off on Apple Watch are saved to Apple Health with their routes.")
+                    "Runs you record with Runlark on Apple Watch are saved to Apple Health with their routes.")
             section("What the App keeps on your devices",
                     "Your profile (name, optional birthday, goal, personal best and photo), your settings, your training plan, a copy of the latest Health readings, and a log of what each day asked for and how your runs went. The iPhone sends the day's run to your Apple Watch. Your device backup may include this data.")
             section("Sign in with Apple",
@@ -122,7 +122,7 @@ struct LegalView: View {
             section("Your controls",
                     "Delete My Data in Profile erases what the App keeps on the iPhone. You can turn off Health access in the Health app and location in Settings, and deleting the App removes its data. Runs saved to Apple Health stay there until you delete them in Health.")
             section("Changes and contact",
-                    "When this policy changes, the new version appears here with a new date. Pace Off is made by Attila Tamasi. Questions go to [info@nextcute.com](mailto:info@nextcute.com). The full policy, with your rights under the GDPR, is on [nextcute.com](https://nextcute.com/pace-off/privacy.html).")
+                    "When this policy changes, the new version appears here with a new date. Runlark is made by Attila Tamasi. Questions go to [info@nextcute.com](mailto:info@nextcute.com). The full policy, with your rights under the GDPR, is on [nextcute.com](https://nextcute.com/pace-off/privacy.html).")
         }
     }
 
@@ -131,9 +131,9 @@ struct LegalView: View {
     private var eulaBody: some View {
         VStack(alignment: .leading, spacing: 14) {
             section("Apple's standard license",
-                    "Pace Off is licensed to you under Apple's standard [Licensed Application End User License Agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).")
+                    "Runlark is licensed to you under Apple's standard [Licensed Application End User License Agreement](https://www.apple.com/legal/internet-services/itunes/dev/stdeula/).")
             section("With our terms",
-                    "The Terms of Service add what is specific to Pace Off, such as the note on medical advice. Where the two differ, Apple's agreement applies.")
+                    "The Terms of Service add what is specific to Runlark, such as the note on medical advice. Where the two differ, Apple's agreement applies.")
         }
     }
 
@@ -148,7 +148,7 @@ struct LegalView: View {
     }
 
     private static var lastUpdated: String {
-        String(localized: "December 2026")
+        String(localized: "January 2027")
     }
 }
 

@@ -70,7 +70,7 @@ struct BrandHero<Footer: View>: View {
                 BrandMark(size: 104)
                     .shadow(color: BrandPalette.navy.opacity(0.45), radius: 18, y: 10)
 
-                Text("Pace Off")
+                Text("Runlark")
                     .scaledFont(size: 40, weight: .heavy, design: .rounded)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)

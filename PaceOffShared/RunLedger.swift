@@ -1,7 +1,7 @@
 // RunLedger.swift
-// Pace Off's memory of past days: the prescription each day showed (kind,
+// Runlark's memory of past days: the prescription each day showed (kind,
 // distance, pace band, what changed it) and the day each run belongs to.
-// Health keeps the runs; nothing else keeps what Pace Off asked for. The
+// Health keeps the runs; nothing else keeps what Runlark asked for. The
 // run review, plan adherence for past weeks, shoes, the recap and an
 // adaptive plan read it.
 //

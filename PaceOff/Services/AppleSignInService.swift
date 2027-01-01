@@ -1,7 +1,7 @@
 // AppleSignInService.swift
 // Thin wrapper around Sign in with Apple (AuthenticationServices).
 //
-// Pace Off has no backend, so "authentication" here means: obtain Apple's
+// Runlark has no backend, so "authentication" here means: obtain Apple's
 // stable, app-scoped user identifier and (on first grant) the user's name,
 // store them locally in the profile, and on each launch verify the
 // credential is still authorized. If the user revokes access in iOS

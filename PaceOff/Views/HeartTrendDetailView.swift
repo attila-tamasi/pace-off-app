@@ -308,7 +308,7 @@ struct HeartTrendDetailView: View {
                     .font(.system(.body, design: .rounded))
                     .fixedSize(horizontal: false, vertical: true)
             }
-            Text("Pace Off is not a medical app. See a doctor about readings that worry you.")
+            Text("Runlark is not a medical app. See a doctor about readings that worry you.")
                 .font(.system(.footnote, design: .rounded))
                 .foregroundStyle(.secondary)
         }

@@ -16,15 +16,15 @@ final class TrainingPlanGeneratorTests: XCTestCase {
 
     // MARK: - VDOT math sanity
 
-    func test_vdot_5kAt20Minutes_lookupTableAnchor() {
-        // Daniels' published table: 20:00 5K ≈ VDOT 49–50.
+    func test_vdot_5kAt20Minutes() {
+        // The formula by hand: 250 m/min costs 47.5, held at 95% for 20 min.
         let v = vdot.vdot(fromRaceDistanceMeters: 5_000, timeSeconds: 1_200)
         XCTAssertNotNil(v)
         XCTAssertEqual(v!, 49.5, accuracy: 1.0)
     }
 
-    func test_vdot_10kAt45Minutes_lookupTableAnchor() {
-        // Daniels: 45:00 10K ≈ VDOT 46.
+    func test_vdot_10kAt45Minutes() {
+        // The formula by hand: 222 m/min costs 41.0, held at 91% for 45 min.
         let v = vdot.vdot(fromRaceDistanceMeters: 10_000, timeSeconds: 2_700)
         XCTAssertNotNil(v)
         XCTAssertEqual(v!, 46, accuracy: 1.5)

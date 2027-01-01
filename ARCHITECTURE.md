@@ -1,12 +1,12 @@
-# Pace Off — Architecture
+# Runlark — Architecture
 
-Where the app stands, where it is going, and the answers to the two questions the research of November 2026 was asked: does Pace Off need a backend, and what should it build on Apple Intelligence.
+Where the app stands, where it is going, and the answers to the two questions the research of November 2026 was asked: does Runlark need a backend, and what should it build on Apple Intelligence.
 
 `CLAUDE.md` holds the rules for day-to-day work, `ROADMAP.md` the queue. This file holds the target and the reasons. The evidence is in `docs/research-2026-11.md` (in Hungarian).
 
 ## The short version
 
-- **Pace Off stays on the device.** No roadmap item through Step 3 needs a server of ours.
+- **Runlark stays on the device.** No roadmap item through Step 3 needs a server of ours.
 - **The goal is the number-one coach for runners with an iPhone and an Apple Watch.** It owns the start of the day (what to run, and why) and the end (how it went, and what changes because of it). Recording the run stays with Apple's Workout app until the owner decides otherwise (ROADMAP D-10).
 - **One deterministic core decides; a language model only phrases.** Every number and every verdict a runner sees comes from a pure, tested function.
 - **Apple's services are used in a fixed order of preference:** the device first; then system services that give us no data (WeatherKit, WorkoutKit, App Intents, the on-device model); then the runner's own iCloud, for non-health state only and by the owner's decision; a server of ours only past the four boundaries named below.
@@ -14,7 +14,7 @@ Where the app stands, where it is going, and the answers to the two questions th
 
 ## What must stay true
 
-1. **Apple Health is the source of truth for everything measured.** Pace Off stores decisions and facts derived from Health, never a second copy of the samples. `health-cache.json` is a cache for a fast cold launch and can be deleted at any time.
+1. **Apple Health is the source of truth for everything measured.** Runlark stores decisions and facts derived from Health, never a second copy of the samples. `health-cache.json` is a cache for a fast cold launch and can be deleted at any time.
 2. **Decisions are pure functions in `PaceOffShared`:** `Sendable`, no I/O, unit-tested. Views, services, the widget, intents and notifications show what those functions return and decide nothing themselves.
 3. **One prescription a day.** Today, the widget, the pushes, the watch and Siri name the same workout, from one function (ROADMAP R-10).
 4. **The runner's data never reaches a machine we run.** The privacy label stays *Data Not Collected*. Anything that would change it is the owner's decision.
@@ -60,7 +60,7 @@ Each ring is further from the runner's phone than the one before. Work starts in
 | **2 · The runner's own iCloud** | Non-health state, synced or shared through Apple | iCloud key-value store or a private CloudKit database for plan, goal and settings; `CKShare` for a private circle; Game Center | The owner's decision each time (D-08, D-09). Never Health samples or values derived from them |
 | **3 · A server of ours** | Anything we would operate | Public feed, clubs, live-tracking links, Garmin's API, a cloud LLM, Android, web | Not planned. Reopened only at the four boundaries below |
 
-## Does Pace Off need a backend?
+## Does Runlark need a backend?
 
 No. Staying on the device gives three things a server can't give back:
 
@@ -100,7 +100,7 @@ The label under Ring 2: read literally, Apple's definition keeps *Data Not Colle
 ### Four boundaries that need a server
 
 1. **Public social features:** a feed, clubs, live tracking by link, a push triggered by another runner. CloudKit's public database has no server logic, so no ranking, moderation or anti-cheat, and its request quota is unpublished.
-2. **Full-fidelity data from Garmin, COROS or Polar watches.** Garmin Connect writes workouts to Apple Health without the GPS track and with sparse heart rate; COROS and Suunto keep HRV in their own apps. For these runners Pace Off has weekly distance, plan completion and coarse heart rate, and no map, splits or readiness. Garmin's developer programme takes organisations only and pushes data to an HTTPS endpoint. A user-started FIT or GPX import from the share sheet would avoid the server; nobody has tried it yet (D-14).
+2. **Full-fidelity data from Garmin, COROS or Polar watches.** Garmin Connect writes workouts to Apple Health without the GPS track and with sparse heart rate; COROS and Suunto keep HRV in their own apps. For these runners Runlark has weekly distance, plan completion and coarse heart rate, and no map, splits or readiness. Garmin's developer programme takes organisations only and pushes data to an HTTPS endpoint. A user-started FIT or GPX import from the share sheet would avoid the server; nobody has tried it yet (D-14).
 3. **A third-party cloud LLM.** The key has to sit behind a server, Guideline 5.1.2(i) requires explicit permission before personal data goes to third-party AI, and the label changes.
 4. **Android and the web.**
 
@@ -110,7 +110,7 @@ If a boundary is ever crossed, build the smallest thing that works: stateless fu
 
 ### Strava
 
-No integration. Under its API policy of June 2026 a self-service app stops at ten connected athletes, the developer must hold a subscription, a runner's data may be shown only to that runner, and any AI use of the data is banned. Pace Off records nothing, so runs reach Strava from the app that recorded them. The same policy is an opening: runs read from Apple Health carry no such terms, so on-device AI can work on them freely.
+No integration. Under its API policy of June 2026 a self-service app stops at ten connected athletes, the developer must hold a subscription, a runner's data may be shown only to that runner, and any AI use of the data is banned. Runlark records nothing, so runs reach Strava from the app that recorded them. The same policy is an opening: runs read from Apple Health carry no such terms, so on-device AI can work on them freely.
 
 ## Apple Intelligence: the coach's note
 
@@ -126,7 +126,7 @@ No integration. Under its API policy of June 2026 a self-service app stops at te
 
 Apple's own guidance is that the on-device model is good at summarising, extracting, rephrasing and classifying, and poor at arithmetic and reasoning. The market shows the same from the other side: reviewers call Garmin's and Strava's AI summaries thin because they don't know what a run was for, studies rate LLM-written training plans poorly, and Runna says its plans are written by coaches and adjusted by an algorithm, not by AI.
 
-Pace Off wrote the prescription, so it knows what the run was for. That is the feature.
+Runlark wrote the prescription, so it knows what the run was for. That is the feature.
 
 ### The first feature: how the run went, and why today's is what it is
 
@@ -194,7 +194,7 @@ The same facts serve the morning: which signal (readiness, yesterday's run, the 
 
 Nothing leaves the phone, so the privacy label and the Health usage text don't change.
 
-Apple's acceptable-use rules for the framework prohibit inaccurate or dangerous output in medical domains and unsupervised decisions in high-risk ones. Rules 1 and 3 are how Pace Off stays inside them.
+Apple's acceptable-use rules for the framework prohibit inaccurate or dangerous output in medical domains and unsupervised decisions in high-risk ones. Rules 1 and 3 are how Runlark stays inside them.
 
 ### After the first feature
 
@@ -233,7 +233,7 @@ Files in the App Group container today: `training-plan.json`, `health-cache.json
 
 - **Now:** Apple's Workout app records. F-12 sends the plan's next seven days there through WorkoutKit: a custom workout with a warm-up, repeated work and recovery blocks, a cool-down, and one pace alert per step. The scheduling limit is undocumented, so the scheduler reads `maxAllowedScheduledWorkoutCount` at run time, and the watch shows seven days either side of today.
 - **Our own watch app** stays (D-01, decided 2026-12-26). It can't see the phone's App Group, so the phone sends it the day (`WatchDay`) through WatchConnectivity; it records the run and decides nothing.
-- **Recording in Pace Off** (D-10) would reverse the PRD, which leaves the run to Apple. The case for it: 72% of Strava's users recorded with a phone in 2025, since iOS 26 a workout session runs on iPhone with a Live Activity, and plan-aware audio ("this rep is 6 seconds faster than threshold") needs a session of our own, because Workout Buddy can't be driven. The case against: GPS, battery, pause and crash recovery are a large surface, and F-12 already serves Apple Watch owners. Decide after F-12 has been used for a few weeks.
+- **Recording in Runlark** (D-10) would reverse the PRD, which leaves the run to Apple. The case for it: 72% of Strava's users recorded with a phone in 2025, since iOS 26 a workout session runs on iPhone with a Live Activity, and plan-aware audio ("this rep is 6 seconds faster than threshold") needs a session of our own, because Workout Buddy can't be driven. The case against: GPS, battery, pause and crash recovery are a large surface, and F-12 already serves Apple Watch owners. Decide after F-12 has been used for a few weeks.
 
 ## Open questions
 

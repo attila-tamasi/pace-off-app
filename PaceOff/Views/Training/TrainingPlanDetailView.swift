@@ -62,16 +62,16 @@ struct TrainingPlanDetailView: View {
     // MARK: - Header
 
     /// Where the paces come from ("Paces from your 10 km on 3 Nov
-    /// (48:12)"), with the VDOT. A plan saved before its source was kept
-    /// says only the VDOT.
+    /// (48:12)"), with the Pace Score. A plan saved before its source was kept
+    /// says only the Pace Score.
     private var paceSourceText: String {
         let vdot = Int(plan.vdot.rounded())
         if let source = plan.paceSource {
-            return String(localized: "\(source.note()). VDOT \(vdot).")
+            return String(localized: "\(source.note()). Pace Score \(vdot).")
         }
         return plan.usedBeginnerDefault
-            ? String(localized: "Paces use a beginner-baseline VDOT (\(vdot)). Add a VO₂ max reading or PB to refine.")
-            : String(localized: "Paces tailored to VDOT \(vdot).")
+            ? String(localized: "Paces use a beginner Pace Score (\(vdot)). Add a VO₂ max reading or PB to refine.")
+            : String(localized: "Paces tailored to Pace Score \(vdot).")
     }
 
     @ViewBuilder

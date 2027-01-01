@@ -1,5 +1,5 @@
 // AppGroupTests.swift
-// "Delete my data" and sign-out erase everything Pace Off keeps in the App
+// "Delete my data" and sign-out erase everything Runlark keeps in the App
 // Group, and nothing else.
 
 import XCTest

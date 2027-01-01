@@ -449,7 +449,7 @@ struct TodayView: View {
 
     // MARK: - First run
 
-    /// In the hero's place while Health holds no run: what Pace Off needs,
+    /// In the hero's place while Health holds no run: what Runlark needs,
     /// how to log a run, and where to check its access. HealthKit never
     /// says whether read access was denied, so the access hint is always
     /// there.
@@ -464,12 +464,12 @@ struct TodayView: View {
                 .font(.system(.title, design: .rounded, weight: .heavy))
                 .foregroundStyle(.white)
 
-            Text("Pace Off sets each day's target from your runs in Apple Health. Record a run with Apple Watch, the Fitness app or any app that saves workouts to Health, and your first target appears here.")
+            Text("Runlark sets each day's target from your runs in Apple Health. Record a run with Apple Watch, the Fitness app or any app that saves workouts to Health, and your first target appears here.")
                 .font(.system(.body, design: .rounded, weight: .medium))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
 
-            Text("Already running but nothing shows? Pace Off may not be allowed to read your workouts. In the Health app, open your profile, then Apps, then Pace Off, and turn on Workouts.")
+            Text("Already running but nothing shows? Runlark may not be allowed to read your workouts. In the Health app, open your profile, then Apps, then Runlark, and turn on Workouts.")
                 .font(.system(.footnote, design: .rounded))
                 .foregroundStyle(.white.opacity(0.85))
                 .fixedSize(horizontal: false, vertical: true)

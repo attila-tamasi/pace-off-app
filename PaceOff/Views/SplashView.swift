@@ -30,7 +30,7 @@ struct SplashView: View {
                     .scaleEffect(markScale)
                     .opacity(markOpacity)
 
-                Text("Pace Off")
+                Text("Runlark")
                     .scaledFont(size: 40, weight: .heavy, design: .rounded)
                     .lineLimit(1)
                     .minimumScaleFactor(0.5)
@@ -44,7 +44,7 @@ struct SplashView: View {
         }
         .onAppear { runAnimation() }
         .accessibilityElement(children: .ignore)
-        .accessibilityLabel("Pace Off")
+        .accessibilityLabel("Runlark")
     }
 
     private func runAnimation() {

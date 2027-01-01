@@ -7,7 +7,7 @@ import SwiftUI
 
 struct CoachNoteCard: View {
     let note: CoachNote
-    /// Puts Pace Off's own words back.
+    /// Puts Runlark's own words back.
     var onKeepOriginal: () -> Void = {}
 
     var body: some View {

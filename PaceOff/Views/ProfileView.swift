@@ -97,7 +97,7 @@ struct ProfileView: View {
         .sheet(item: $legalDocument) { doc in
             LegalView(document: doc)
         }
-        .confirmationDialog("Sign out of Pace Off?",
+        .confirmationDialog("Sign out of Runlark?",
                             isPresented: $confirmingSignOut,
                             titleVisibility: .visible) {
             Button("Sign Out", role: .destructive) {
@@ -105,9 +105,9 @@ struct ProfileView: View {
             }
             Button("Cancel", role: .cancel) {}
         } message: {
-            Text("Signing out deletes everything Pace Off keeps on this device: your profile, plan, settings and cached Health data, and any scheduled pushes. Apple Health data is not touched.")
+            Text("Signing out deletes everything Runlark keeps on this device: your profile, plan, settings and cached Health data, and any scheduled pushes. Apple Health data is not touched.")
         }
-        .confirmationDialog("Delete all your Pace Off data?",
+        .confirmationDialog("Delete all your Runlark data?",
                             isPresented: $confirmingDelete,
                             titleVisibility: .visible) {
             Button("Delete My Data", role: .destructive) {
@@ -423,7 +423,7 @@ struct ProfileView: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    Label("Notifications are off for Pace Off in iOS. Open Settings", systemImage: "bell.slash")
+                    Label("Notifications are off for Runlark in iOS. Open Settings", systemImage: "bell.slash")
                         .font(.system(.footnote, design: .rounded, weight: .medium))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }
@@ -441,7 +441,7 @@ struct ProfileView: View {
                 .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
-            Text("Where Apple Intelligence is available, it may reword a push on this iPhone. The numbers stay Pace Off's own.")
+            Text("Where Apple Intelligence is available, it may reword a push on this iPhone. The numbers stay Runlark's own.")
                 .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .frame(maxWidth: .infinity, alignment: .leading)
@@ -464,8 +464,8 @@ struct ProfileView: View {
             }
             .disabled(!isAvailable)
             Text(isAvailable
-                 ? "The coach's note after a run gets fresh words each time, written on this iPhone. The verdict and the numbers stay Pace Off's."
-                 : "Apple Intelligence isn't available on this iPhone right now, so the coach's notes use Pace Off's own words.")
+                 ? "The coach's note after a run gets fresh words each time, written on this iPhone. The verdict and the numbers stay Runlark's."
+                 : "Apple Intelligence isn't available on this iPhone right now, so the coach's notes use Runlark's own words.")
                 .font(.system(.caption, design: .rounded))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)
@@ -485,7 +485,7 @@ struct ProfileView: View {
                 Button {
                     if let url = URL(string: UIApplication.openSettingsURLString) { openURL(url) }
                 } label: {
-                    Label("Location is off for Pace Off in iOS. Open Settings", systemImage: "location.slash")
+                    Label("Location is off for Runlark in iOS. Open Settings", systemImage: "location.slash")
                         .font(.system(.footnote, design: .rounded, weight: .medium))
                         .frame(maxWidth: .infinity, alignment: .leading)
                 }

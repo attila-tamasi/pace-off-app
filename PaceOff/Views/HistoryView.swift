@@ -19,7 +19,7 @@ struct HistoryView: View {
                 ContentUnavailableView {
                     Label("No runs yet", systemImage: "figure.run")
                 } description: {
-                    Text("Once you log a run, it'll appear here from Apple Health. If you already have, check that Pace Off may read your workouts there.")
+                    Text("Once you log a run, it'll appear here from Apple Health. If you already have, check that Runlark may read your workouts there.")
                 } actions: {
                     Button("Open Health") {
                         if let url = URL(string: "x-apple-health://") { openURL(url) }

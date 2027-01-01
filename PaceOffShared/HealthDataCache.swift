@@ -1,5 +1,5 @@
 // HealthDataCache.swift
-// Persistent on-device cache of the HealthKit reads Pace Off depends on.
+// Persistent on-device cache of the HealthKit reads Runlark depends on.
 //
 // We hit HealthKit on every cold launch and every Today refresh. The data
 // changes slowly (overnight HRV, daily VO₂ max, occasional runs), so we

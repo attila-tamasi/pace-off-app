@@ -62,7 +62,7 @@ struct TrainingPlanPickerView: View {
         VStack(alignment: .leading, spacing: 8) {
             Text("Pick a plan")
                 .font(.system(.largeTitle, design: .rounded, weight: .bold))
-            Text("Lock in your goal race, then choose an intensity. Paces are tailored to your current fitness using Daniels' VDOT method.")
+            Text("Lock in your goal race, then choose an intensity. Paces come from your Pace Score, which follows your current fitness.")
                 .font(.system(.subheadline, design: .rounded))
                 .foregroundStyle(.secondary)
                 .fixedSize(horizontal: false, vertical: true)

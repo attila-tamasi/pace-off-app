@@ -22,7 +22,7 @@ public struct RunRecord: Codable, Sendable, Identifiable, Equatable {
     public let averageGroundContactMs: Double?
     public let averageCadenceSpm: Double?      // steps per minute
 
-    // Pace Off context — non-HK fields, not filled in. What Pace Off asked
+    // Runlark context — non-HK fields, not filled in. What Runlark asked
     // for on a past day is kept in `RunLedger`.
     public let targetDistanceMeters: Double?   // what the app asked for that day
     public let hitTarget: Bool?                // whether distance >= target * 0.95

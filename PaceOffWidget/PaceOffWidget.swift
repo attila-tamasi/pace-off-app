@@ -127,7 +127,7 @@ struct PaceOffWidgetView: View {
     private var today: WidgetCache { entry.today }
 
     private var voiceLine: String {
-        today.voiceLine ?? "Open Pace Off."
+        today.voiceLine ?? "Open Runlark."
     }
 
     /// Today's plan line (`WidgetCache.planLine`). Nil when no plan is
@@ -150,8 +150,8 @@ struct PaceOffWidgetView: View {
     private var units: UnitFormatter { .runner }
 
     private var inlineText: String {
-        guard today.target != nil else { return "Open Pace Off" }
-        return "Pace Off: \(distanceLabel)"
+        guard today.target != nil else { return "Open Runlark" }
+        return "Runlark: \(distanceLabel)"
     }
 
     /// The day's state as a symbol, since the Lock Screen and tinted Home

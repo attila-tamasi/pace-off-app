@@ -84,7 +84,7 @@ public struct PushTargetEngine: Sendable {
         runs.contains { $0.startDate <= today }
     }
 
-    /// Today's target, or nil for a runner Pace Off has never seen run (a
+    /// Today's target, or nil for a runner Runlark has never seen run (a
     /// new runner, or Health access denied): then there's no target and no
     /// pushes, and Today shows how to log a first run. `hasRunBefore` is
     /// true once any Health read has held a run; such a runner, back after

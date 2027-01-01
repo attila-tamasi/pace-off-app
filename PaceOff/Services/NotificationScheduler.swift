@@ -155,7 +155,7 @@ public final class NotificationScheduler {
 
     /// The Profile switch moved (it's already stored). Turning it on when
     /// iOS was never asked, after "Not now" in onboarding, asks now; then
-    /// today's pushes follow the switch. Off clears every pending Pace Off
+    /// today's pushes follow the switch. Off clears every pending Runlark
     /// notice, the plan-retune one included.
     public func pushesSwitched(on: Bool) async {
         if on {
@@ -167,7 +167,7 @@ public final class NotificationScheduler {
         }
     }
 
-    /// Whether iOS lets Pace Off notify.
+    /// Whether iOS lets Runlark notify.
     public enum Permission: Sendable {
         case notAsked, allowed, denied
     }
@@ -189,7 +189,7 @@ public final class NotificationScheduler {
         content.title = "Training plan retuned"
         let direction = new > old ? "up" : "down"
         content.body = String(
-            format: "Your fitness moved %@ (VDOT %.0f → %.0f). Remaining workouts now target your current paces.",
+            format: "Your fitness moved %@ (Pace Score %.0f → %.0f). Remaining workouts now target your current paces.",
             direction, old, new
         )
         content.sound = .default
@@ -205,7 +205,7 @@ public final class NotificationScheduler {
     public func notifyBestEffort(_ body: String) {
         guard DailyPushPlanner.pushesEnabled(in: AppGroup.sharedDefaults) else { return }
         let content = UNMutableNotificationContent()
-        content.title = "Pace Off"
+        content.title = "Runlark"
         content.body = body
         content.sound = .default
         content.threadIdentifier = "paceoff.bests"
@@ -234,7 +234,7 @@ public final class NotificationScheduler {
 
     private func schedule(_ push: DailyPush) {
         let content = UNMutableNotificationContent()
-        content.title = "Pace Off"
+        content.title = "Runlark"
         content.body = push.text(forecast: RunWeatherService.shared.forecast)
         if push.run != nil, let data = try? JSONEncoder().encode(push) {
             content.userInfo = [Self.pushInfoKey: data]
@@ -262,7 +262,7 @@ public final class NotificationScheduler {
         center.removePendingNotificationRequests(withIdentifiers: Self.dailyIds)
     }
 
-    /// Removes every scheduled and delivered Pace Off notification. Called
+    /// Removes every scheduled and delivered Runlark notification. Called
     /// on sign-out.
     public func cancelAll() {
         clearedCount += 1

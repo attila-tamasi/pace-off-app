@@ -1,4 +1,4 @@
-# Pace Off — Roadmap
+# Runlark — Roadmap
 
 The backlog the roadmap loop works through, in priority order. `LOOP.md` is the procedure; this file is the queue. Edit it freely: reorder items, add new ones, set a status. The loop reads it fresh on every run, and the topmost workable item always wins.
 
@@ -33,12 +33,12 @@ The items come from two sources: the full code review of 2026-10-18, re-checked 
 
 ## Direction (2026-11-12)
 
-The owner's goal: Pace Off is the runner's alpha and omega. What that can mean without a server, from the research: **the number-one coach for runners with an iPhone and an Apple Watch.** Pace Off owns the start of the day (what to run, and why) and the end (how it went, and what changes because of it). On the watch the run is recorded by Pace Off's own app or by Apple's Workout app, as the runner likes (D-01); recording on the iPhone is still open (D-10).
+The owner's goal: Runlark is the runner's alpha and omega. What that can mean without a server, from the research: **the number-one coach for runners with an iPhone and an Apple Watch.** Runlark owns the start of the day (what to run, and why) and the end (how it went, and what changes because of it). On the watch the run is recorded by Runlark's own app or by Apple's Workout app, as the runner likes (D-01); recording on the iPhone is still open (D-10).
 
 What the research found, in the order it shapes this file:
 
 - **Injury is why runners stop** (48% of beginners who quit). The clearest load signal is one run much longer than anything in the last 30 days, not the week's total (BJSM 2025, 5,205 runners). No large app caps the single run yet. → R-11
-- **Pace Off gives two prescriptions on a plan day, and its plan adapts paces only.** Runna, the benchmark coach at US$119.99 a year, moves and skips sessions and re-plans, but has no pause and is criticised for paces that are too fast. → R-10, F-17, F-21
+- **Runlark gives two prescriptions on a plan day, and its plan adapts paces only.** Runna, the benchmark coach at US$119.99 a year, moves and skips sessions and re-plans, but has no pause and is criticised for paces that are too fast. → R-10, F-17, F-21
 - **Apple leaves the prescription open.** Its Readiness score labels the day and runs only on the newest watches; Workout Buddy has no plan and no developer API. WorkoutKit puts our plan into Apple's Workout app. → F-12
 - **The on-device model can phrase, not decide.** It runs from iPhone 15 Pro and, as far as the evidence shows, doesn't write Hungarian. Facts and templates are the product; the model is an optional last layer. → R-12, F-19
 - **No backend.** Nothing through Step 3 needs one. The limits, and the four cases that would need one, are in `ARCHITECTURE.md`.
@@ -65,7 +65,7 @@ What only the owner can do. None of it stops the loop's next item; each holds so
 - [ ] **Three short checks on a real iPhone and Apple Watch** that the research couldn't settle:
   - after F-12b: how many workouts `WorkoutScheduler` accepts, and whether Workout Buddy speaks during one of ours;
   - any time: whether the on-device model lists Hungarian (`SystemLanguageModel.default.supportedLanguages`).
-- [ ] **App Store Connect:** Health & Fitness apps distributed in the EEA, the UK or the US now declare whether they are a regulated medical device. Pace Off gives training advice, not diagnosis; the declaration is the owner's to make, before the first submission.
+- [ ] **App Store Connect:** Health & Fitness apps distributed in the EEA, the UK or the US now declare whether they are a regulated medical device. Runlark gives training advice, not diagnosis; the declaration is the owner's to make, before the first submission.
 - [ ] **Decisions**, under "Needs a decision".
 
 ---
@@ -137,7 +137,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 - **Status:** done (F-12a PR #58, F-12b PR #59)
 - **Size:** L   ·   **Merge:** auto
 - **Problem:** The plan's paces only live on the phone. During the run nothing tells the runner they're too fast or too slow. Sending the workout to the watch is the baseline for plan apps on Apple Watch: Runna and TrainingPeaks do it, and Run With Hal is marked down for not doing it.
-- **Approach:** WorkoutKit (Apple's framework, iOS 17+) schedules custom workouts into the Watch's own Workout app, with pace alerts, under Pace Off's name and icon. No watch app of ours is involved. If this works well, D-01 can be settled by hiding our watch app. Workout Buddy can't be driven by an app; whether it speaks during a scheduled workout is one of the owner's checks.
+- **Approach:** WorkoutKit (Apple's framework, iOS 17+) schedules custom workouts into the Watch's own Workout app, with pace alerts, under Runlark's name and icon. No watch app of ours is involved. If this works well, D-01 can be settled by hiding our watch app. Workout Buddy can't be driven by an app; whether it speaks during a scheduled workout is one of the owner's checks.
 - **Defaults (the owner can change them here):**
   - A Plan tab switch "Send workouts to Apple Watch", off until turned on.
   - When on, the next 7 days' run workouts are scheduled, and rescheduled whenever the plan changes or retunes. The watch shows workouts from 7 days back to 7 days ahead.
@@ -197,7 +197,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ### F-18 · A memory: what was prescribed, and what was run
 - **Status:** done (PR #66)
 - **Size:** M   ·   **Merge:** auto
-- **Problem:** Pace Off keeps nothing about a day once it's over. A run gets a new `id` on every Health read, `RunRecord.targetDistanceMeters` and `hitTarget` are never filled, and the prescription shown on a past day can't be found again. The run review, plan adherence for past weeks, shoes, the recap and an adaptive plan all need it.
+- **Problem:** Runlark keeps nothing about a day once it's over. A run gets a new `id` on every Health read, `RunRecord.targetDistanceMeters` and `hitTarget` are never filled, and the prescription shown on a past day can't be found again. The run review, plan adherence for past weeks, shoes, the recap and an adaptive plan all need it.
 - **Where:** `RunRecord` (identity), `HealthKitService.toRunRecord` (`workout.uuid`), `AppGroup` (`containerFiles`), `TodayViewModel.refresh` and `BackgroundRefreshService` (where the day is computed), `HealthDataCache` (the actor-and-JSON pattern to follow).
 - **Done when:**
   - A run's `id` is its Health workout UUID, the same on every read.
@@ -249,7 +249,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
   - App Intents answer "What's my run today?" (the day's prescription, R-10) and "How ready am I?" (readiness and its sentence) from the cached day (`WidgetCache`), without opening the app and without HealthKit in the intent.
   - App Shortcuts phrases are listed.
   - A Control Center control opens Today.
-  - A day cached on an earlier date answers "Open Pace Off to get today's target", as the widget does.
+  - A day cached on an earlier date answers "Open Runlark to get today's target", as the widget does.
 
 ### F-01 · Kilometres or miles
 - **Status:** done (F-01a PR #73, F-01b PR #74, F-01c PR #75, F-01d PR #76)
@@ -278,7 +278,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ### F-19 · The coach's note: how the run went, and why today's is what it is
 - **Status:** done (PR #91)
 - **Size:** L   ·   **Merge:** auto
-- **Problem:** Pace Off never says how a run went against what it was for. The "target hit / missed" copy exists and nothing fills it (`RunRecord.hitTarget`, the History icon); the pacing headline on run detail doesn't know the workout's intent; Today's reasoning doesn't say which signal changed the day. Runna gives a pace verdict after every paced run and Stryd a written recap. Strava and Garmin sell AI summaries that reviewers call thin, because they don't know what the run was for. Pace Off knows: it wrote the prescription.
+- **Problem:** Runlark never says how a run went against what it was for. The "target hit / missed" copy exists and nothing fills it (`RunRecord.hitTarget`, the History icon); the pacing headline on run detail doesn't know the workout's intent; Today's reasoning doesn't say which signal changed the day. Runna gives a pace verdict after every paced run and Stryd a written recap. Strava and Garmin sell AI summaries that reviewers call thin, because they don't know what the run was for. Runlark knows: it wrote the prescription.
 - **Approach** (`ARCHITECTURE.md`, "Apple Intelligence"): a pure function builds the facts and the verdict. A template turns them into two or three sentences and one tip, for every runner in every language. On phones with Apple Intelligence the on-device model may rephrase them, checked against the facts, never in the background. This is the app's first real Apple Intelligence feature, and it replaces F-02.
 - **Sub-items:**
   - **F-19a · Run review** (M): `RunReviewFacts` from the run and the day's prescription in the ledger (F-18): distance against prescribed, average pace against the band, the fade from `PaceDecayAnalyser`, the share of time above zone 2 (F-15), whether the single-run cap applied. A verdict: on plan, too fast, too slow, cut short, went long, easy run too hard, unplanned. Template text for each. Run detail leads with the note, History rows show hit or missed, and one notification follows a run. Tests for each verdict.
@@ -306,7 +306,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ### F-37 · "Not feeling it today": the ten-minute minimum
 - **Status:** done (PR #86)
 - **Size:** M   ·   **Merge:** auto
-- **Problem:** On a day the runner doesn't feel like running, Pace Off asks for the whole run or nothing, and nothing wins.
+- **Problem:** On a day the runner doesn't feel like running, Runlark asks for the whole run or nothing, and nothing wins.
 - **Done when:**
   - One tap on Today, or on the afternoon push, swaps the day's run for ten easy minutes on Today, the pushes, the widget, Siri and the watch, and it can be undone the same day.
   - Ten minutes count as a done day, in the week's review too.
@@ -345,7 +345,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ### F-10 · Morning weather: what to run, and when
 - **Status:** done (F-10a PR #48, F-10b PR #89)
 - **Size:** L   ·   **Merge:** see the sub-items
-- **Problem:** Pace Off says how far to run, not when. The owner wants the app to check each morning's forecast in the background and send a notification saying what to run and when.
+- **Problem:** Runlark says how far to run, not when. The owner wants the app to check each morning's forecast in the background and send a notification saying what to run and when.
 - **Approach:** WeatherKit (Apple's system framework: no third-party service, key or server of ours) and Core Location's When In Use permission at approximate accuracy. The background refresh fetches the day's hourly forecast; a pure planner picks the run's window; the morning push carries it. iOS decides when background refreshes run, so the push uses the last forecast fetched before it and leaves the weather out when that's over 12 hours old.
 - **Owner's part, before F-10b:** turn on WeatherKit for the app's App ID (developer.apple.com → Certificates, Identifiers & Profiles → Identifiers → the app → App Services → WeatherKit). Check the privacy label: the location goes only to Apple's WeatherKit, never to a server of ours, so *Data Not Collected* should still hold.
 - **Defaults (the owner can change them here):**
@@ -417,7 +417,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ### F-31 · Other sports count
 - **Status:** todo
 - **Size:** M   ·   **Merge:** auto
-- **Problem:** Pace Off reads runs, and strength only to tick off a plan session. A 90-minute ride yesterday is invisible, so today's prescription pushes as if the runner had rested. 54% of Strava's users log two sports or more and 60.6% of surveyed runners lift weights. Garmin's users complain that its per-sport coaches don't combine; Runna plans no other sport at all.
+- **Problem:** Runlark reads runs, and strength only to tick off a plan session. A 90-minute ride yesterday is invisible, so today's prescription pushes as if the runner had rested. 54% of Strava's users log two sports or more and 60.6% of surveyed runners lift weights. Garmin's users complain that its per-sport coaches don't combine; Runna plans no other sport at all.
 - **Defaults (the owner can change them here):**
   - Every workout type is read (the workout permission already covers them) and shown in the week screen.
   - Another sport's workout of 45 minutes or more yesterday counts as activity yesterday: no skip, and no push above the baseline or the plan's easy distance today. The reasoning names it: "Yesterday's 90-minute ride counts: easy today."
@@ -480,7 +480,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ### F-27 · Training load, described
 - **Status:** todo
 - **Size:** M   ·   **Merge:** auto
-- **Problem:** Pace Off shows distance, so a week of hard sessions and a week of jogging look the same. Garmin, COROS and Polar set the last 7 days' load against the last 4 to 6 weeks, and Strava charges for its load calendar. The evidence doesn't support a load ratio as injury protection: the acute:chronic ratio failed that test, and in the BJSM 2025 cohort a higher ratio went with fewer injuries.
+- **Problem:** Runlark shows distance, so a week of hard sessions and a week of jogging look the same. Garmin, COROS and Polar set the last 7 days' load against the last 4 to 6 weeks, and Strava charges for its load calendar. The evidence doesn't support a load ratio as injury protection: the acute:chronic ratio failed that test, and in the BJSM 2025 cohort a higher ratio went with fewer injuries.
 - **Defaults (the owner can change them here):**
   - A run's load is its minutes weighted by heart-rate zone (zone 1 ×1 to zone 5 ×5, F-15's zones), or minutes ×2 without heart rate. Other workouts count once F-31 exists.
   - Trends shows this week's load against the average of the four before: "A normal week", "A big week: 38% over your usual", "A light week".
@@ -520,7 +520,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 ### F-36 · A statistics widget on iPad
 - **Status:** todo
 - **Size:** M   ·   **Merge:** auto
-- **Problem:** iPad shows statistics only, but the widget, the Control Center control and the Siri answers are still the iPhone's. On iPad they have no day to show and always say to open Pace Off.
+- **Problem:** iPad shows statistics only, but the widget, the Control Center control and the Siri answers are still the iPhone's. On iPad they have no day to show and always say to open Runlark.
 - **Done when:**
   - On iPad the widget shows this week's distance and the year so far, from numbers the app caches.
   - The control and the "Today's Run" and "Today's Readiness" phrases aren't offered on iPad, or say that the day is on the iPhone.
@@ -564,7 +564,7 @@ These tell the runner the wrong thing, or prescribe a load the evidence warns ag
 
 Ideas the research raised that aren't worth a slot yet. Each needs a reason to come back.
 
-- **A Hyrox goal, the running half.** Over 1.5 million took part in the 2025/26 season and running is about half the race time. Pace Off could offer repeats at threshold between strength stations; a real Hyrox plan needs station work it has no way to coach.
+- **A Hyrox goal, the running half.** Over 1.5 million took part in the 2025/26 season and running is about half the race time. Runlark could offer repeats at threshold between strength stations; a real Hyrox plan needs station work it has no way to coach.
 - **Fuel and cadence cues during the run.** Both need a workout session of our own (D-10).
 - **A personal heat response** from the temperature and heart rate of past runs. Plausible, untested.
 - **Air quality.** WeatherKit has no such data set.
@@ -585,7 +585,7 @@ D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 - **Status:** done (PR #81): optional, by the owner's go-ahead of 2026-12-26
 - **Problem:** CLAUDE.md and SPEC say it's optional, but the code has no way past it, and the next screen says "No accounts".
 - **Options:** add a "Continue without an account" path, or make the docs say it's required.
-- **Recommendation (2026-11-12):** optional. App Review expects an app without significant account-based features to work without a login, and nothing in Pace Off uses the account.
+- **Recommendation (2026-11-12):** optional. App Review expects an app without significant account-based features to work without a login, and nothing in Runlark uses the account.
 
 ### D-03 · Legal text and privacy URL
 - **Status:** decision (a draft is in the app and on nextcute.com/pace-off/ since 2026-12-31; the owner says whether counsel reads it)
@@ -623,9 +623,9 @@ D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 - **Open with Apple:** whether even a count of runs is "personal health information" under Guideline 5.1.3(ii), and whether App Review accepts Game Center in a fitness app. Book an App Review consultation before building.
 - **Recommendation (2026-11-12):** after the first release. Share cards cover sharing until then.
 
-### D-10 · Recording a run in Pace Off
+### D-10 · Recording a run in Runlark
 - **Status:** decision
-- **Problem:** Pace Off does nothing during the run. Recording on iPhone, a Live Activity on the Lock Screen (the old D-04) and audio cues that know the plan would fill that, and would reverse the PRD, which leaves the run to Apple's apps.
+- **Problem:** Runlark does nothing during the run. Recording on iPhone, a Live Activity on the Lock Screen (the old D-04) and audio cues that know the plan would fill that, and would reverse the PRD, which leaves the run to Apple's apps.
 - **For:** 72% of Strava's users recorded with a phone in 2025. Since iOS 26 a workout session runs on iPhone with a Live Activity. Cues that know the plan ("this rep is 6 seconds faster than threshold") need a session of our own, because Workout Buddy can't be driven; reviewers find Workout Buddy pleasant and shallow.
 - **Against:** GPS, battery, pause and crash recovery are a large surface for one developer, and F-12 already serves Apple Watch owners.
 - **Recommendation (2026-11-12):** decide after F-12 has been in use for a few weeks.
@@ -650,7 +650,7 @@ D-04 (Live Activity) is now part of D-10, and D-05 (buddy pairing) is D-09.
 
 ### D-14 · Runners with a Garmin, COROS or Polar watch, and Android
 - **Status:** decision
-- **Problem:** These watches write workouts to Apple Health without the route or with sparse heart rate, and without HRV. Their owners get weekly distance and plan completion from Pace Off, and no map, splits or readiness. Garmin's developer programme takes organisations only and delivers to an HTTPS endpoint, which is a server. Android can't be reached at all.
+- **Problem:** These watches write workouts to Apple Health without the route or with sparse heart rate, and without HRV. Their owners get weekly distance and plan completion from Runlark, and no map, splits or readiness. Garmin's developer programme takes organisations only and delivers to an HTTPS endpoint, which is a server. Android can't be reached at all.
 - **Options:** say so in onboarding and serve them with what Health has; add a FIT or GPX import from the share sheet (no server; untried); or build a backend for Garmin's API (`ARCHITECTURE.md`, Ring 3).
 - **Recommendation (2026-11-12):** the first now, the import when runners ask, the backend only with evidence of demand.
 
@@ -711,7 +711,7 @@ Requests the owner put ahead of the waves on 2026-11-08, in their order. All but
 - **Where:** `TodayView` (`recoverySection`); `VO2MaxDetailView` (the pattern to follow); `HealthKitService.fetchHRVSeries` / `fetchRestingHeartRate`; `ReadinessEngine` (baselines and thresholds).
 - **Done when:**
   - Tapping either card opens its detail screen, and the card shows a chevron.
-  - Each screen shows the latest value against the baseline readiness uses (30-day HRV, 14-day resting HR), a chart with Week / Month / 3 Months ranges with the baseline marked, and what the number means and how Pace Off uses it.
+  - Each screen shows the latest value against the baseline readiness uses (30-day HRV, 14-day resting HR), a chart with Week / Month / 3 Months ranges with the baseline marked, and what the number means and how Runlark uses it.
   - The numbers come from a pure, tested function in `PaceOffShared` that agrees with `ReadinessEngine`.
   - Empty and short-history states read sensibly.
 
@@ -778,7 +778,7 @@ These told the runner the wrong thing or prescribed too much load. All done.
 - **Where:** `PaceOff/Services/NotificationScheduler.swift` (`schedule(id:hour:minute:…)` builds `UNCalendarNotificationTrigger(…, repeats: true)`; the evening condition in `scheduleDailyPushes`); `ProfileStore.signOut()`.
 - **Done when:**
   - Each push is a one-shot for today's date. Slots that have already passed today are not scheduled. The foreground refresh and the background task reschedule them.
-  - Sign-out removes all pending and delivered Pace Off notifications.
+  - Sign-out removes all pending and delivered Runlark notifications.
   - "Last call" fires only when at least one day this week was skipped, as the Profile copy promises.
   - The slot decision (which pushes, at which times, with which text) is a pure function in `PaceOffShared` with unit tests.
 
@@ -889,7 +889,7 @@ These told the runner the wrong thing or prescribed too much load. All done.
 - **Done when:**
   - The app reloads timelines after writing the target or plan status.
   - The widget timeline has an entry at the next midnight.
-  - A target computed on an earlier day renders as "Open Pace Off" with a neutral dot, not as today's, and its voice line ("Run logged. Recover and go again tomorrow.") isn't shown the next day.
+  - A target computed on an earlier day renders as "Open Runlark" with a neutral dot, not as today's, and its voice line ("Run logged. Recover and go again tomorrow.") isn't shown the next day.
 
 ---
 
@@ -917,7 +917,7 @@ All done.
 - **Problem:** With no runs, or with Health access denied, Today shows a 3 km restart target and a skip count, and the evening "Last call" fires.
 - **Where:** `TodayViewModel`, `TodayView`, `PushTargetEngine` with zero runs, `NotificationScheduler`.
 - **Done when:**
-  - With no runs, Today shows a first-run card: what Pace Off needs and how to log a first run, with a link to Health settings when access is denied.
+  - With no runs, Today shows a first-run card: what Runlark needs and how to log a first run, with a link to Health settings when access is denied.
   - There is no target and no pushes until there is data.
   - Tests cover the engine's no-data case.
 
@@ -957,7 +957,7 @@ All done.
   - Changing a time or the toggle reschedules immediately.
   - Turning the toggle on when iOS was never asked ("Not now" in onboarding, Q-01) requests permission then.
 
-### Q-07 · Pace Off doesn't notice a finished run
+### Q-07 · Runlark doesn't notice a finished run
 - **Status:** done (PR #41)
 - **Size:** M   ·   **Merge:** auto
 - **Problem:** The Health observer is never started, so the afternoon reminder still fires after a run until the app is opened. The background task also doesn't end cleanly when it expires.
@@ -1028,6 +1028,9 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
+- [ ] The lark icon: on the Home Screen in light, dark and tinted, on the watch's round app grid (wing and beak inside the circle), in Settings and pushes at small sizes, and as the mark on the splash, sign-in and welcome screens against the blue
+- [ ] The new name, Runlark: under the icon on iPhone and Apple Watch, on the splash, welcome and sign-in screens (one line at large text sizes), in the widget gallery and the watch's complication list, as the title of a push, in the Health and location prompts, and in "Hey Siri, what's my run today in Runlark"
+- [ ] Pace Score: the plan picker's intro, the plan detail's pace line, Plan settings' "Pace Score" row, and the "Training plan retuned" notification
 - [ ] PR #92 (needs a real iPhone): the birthday step skipped after allowing Health, and shown without it; the name field above the keyboard; Profile's settings as a native list (Notifications and Health open in place; only the link opens Apple Weather); ending a plan changes Today at once; the "Plan done" card after a plan's last day; run detail in miles (feet, °F by region); VoiceOver over the pace chart and Profile
 - [ ] PR #91 (needs an iPhone with Apple Intelligence, 15 Pro or later): after a run, the notification, Today's run card with the note, and the run's own screen: read ten notes marked "Written by Apple Intelligence" and check that none says something the numbers don't; "Use the original wording"; Profile's "Notes by Apple Intelligence" switch. On any iPhone: Today's hero opens "Why this today"; the morning push on a yellow or red day leads with the reason; History's verdict under each run since the ledger began
 - [ ] PR #87: the plan picker's "New or coming back" cards (first after a month away or with no runs, else last), the run days menu, the plan preview, the Plan tab during the plan (sessions done, Repeat a week, All weeks) and after it ("30 minutes, no walk breaks"), Today on a session day; on a real Apple Watch: the tap when a run turns into a walk with the wrist down, in our app, and "Run" / "Walk" step names in Apple's Workout app
@@ -1044,17 +1047,17 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 - [ ] PR #76: in Miles, a threshold or interval day's notes on the Plan tab and in plan detail ("WU 1.9 mi · 5 × 1600 m @ T …"), run detail's "PACE PER MILE" chart, table and headline ("s/mi"), and "Mile" under Best efforts
 - [ ] PR #75: Profile → Units (Kilometres/Miles menu) and, after switching to Miles: Today (hero, Last 7 days, Last run, Today's run), History rows, Trends (weekly distance, pace and their charts), run detail (distance, pace, speed, elevation axis), the week screen, the Plan tab and plan detail, Profile's goal and prediction line
 - [ ] PR #74: with the phone's region set to the US: Today's hero in miles ("6 mi"), the plan line, the voice line, a push, the widget and Siri all in miles; with a European region, unchanged
-- [ ] PR #72: "Hey Siri, what's my run today in Pace Off" and "How ready am I in Pace Off" (the Shortcuts app lists both), and the "Today's Run" control in Control Center opening Today
+- [ ] PR #72: "Hey Siri, what's my run today in Runlark" and "How ready am I in Runlark" (the Shortcuts app lists both), and the "Today's Run" control in Control Center opening Today
 - [ ] PR #71: run detail's "Heart rate zones" card (one bar, five rows with bpm ranges and minutes, the orange tortoise note on an easy run run too hard), and the week screen's "Easy and hard" card ("78% easy · 22% hard", its bar and notes)
 - [ ] PR #69: after answering Unwell on Today: the hero reads Rest, the voice line "You said you're unwell. Rest today: …", the plan line "…, rest today: you're unwell", the widget shows Rest, and today's workout leaves the watch's Workout app
 - [ ] PR #68: Today's "How do you feel?" card above Readiness (five buttons in a grid, at large text sizes too), the folded "You feel tired today · Change" row, Clear, and the readiness screen's "How you feel" card; after an answer the readiness card and hero update
 - [ ] PR #65: the readiness screen's Sleep card (teal bed, "6:42 asleep", "18% below your 14-night average of 8:10", its grade dot) under HRV and Resting HR, and the three-signal rules card
 - [ ] PR #64: on the first open after updating, Health's permission sheet asks for Sleep once (an existing runner, not through onboarding); afterwards the readiness card's sentence on a short night ("Less sleep than usual last night — keep it easy.")
 - [ ] PR #63: Profile's prediction line "Projected from your 10 km best on 3 Nov (45:00)."
-- [ ] PR #62: the plan detail's pace line ("Paces from your 10 km on 3 Nov (48:12). VDOT 47.") under the chips, at large text sizes too
+- [ ] PR #62: the plan detail's pace line ("Paces from your 10 km on 3 Nov (48:12). Pace Score 47.") under the chips, at large text sizes too
 - [ ] PR #61: Profile's "Best efforts" card (under goal and prediction), run detail's "Best efforts" section under the splits with the orange "Best" mark, and the "New best: …" notification after a fast run
-- [ ] PR #59 (needs a real iPhone and Apple Watch): the Plan tab's "Send workouts to Apple Watch" row and its permission prompt; the next seven days' runs in the watch's Workout app under Pace Off; start a threshold session and check the warm-up, the reps with their pace alerts, the jogs and the cool-down; how many workouts the watch accepts; whether Workout Buddy speaks during one; switching off removes them
-- [ ] PR #57: on a fresh install, the Health permission sheet lists only read access (no "Pace Off would like to update" section); the background refresh and the workout observer still wake the app (Q-07's check)
+- [ ] PR #59 (needs a real iPhone and Apple Watch): the Plan tab's "Send workouts to Apple Watch" row and its permission prompt; the next seven days' runs in the watch's Workout app under Runlark; start a threshold session and check the warm-up, the reps with their pace alerts, the jogs and the cool-down; how many workouts the watch accepts; whether Workout Buddy speaks during one; switching off removes them
+- [ ] PR #57: on a fresh install, the Health permission sheet lists only read access (no "Runlark would like to update" section); the background refresh and the workout observer still wake the app (Q-07's check)
 - [ ] PR #56: Today's hero on a capped day: the footnote "Kept to 11 km: 10% past your longest run of the last 30 days." and the plan line's "(plan: 18.0 km)"
 - [ ] PR #55: on a plan run day Today's hero shows the plan's distance with decimals ("10.8 km"), on a plan rest day "Rest" with no "km"; the plan line's ", run easy today" / ", cut to an easy run" on a yellow or red day; the run card's "Target hit" against the plan run; the widget (all families) showing the same distance, and "Rest" on a rest day
 - [ ] PR #51: on a strength-only day, the widget dot stays orange/red until a strength workout is in Health, then green with "Strength: … ✓"; after a run on a strength day, the 17:30 push "Run done. Strength left today: …"
@@ -1064,7 +1067,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 - [ ] PR #45: Today's HRV and Resting HR cards: "Yesterday" / "Avg yesterday 58 bpm" after a sync today; after a cold launch on a cache from an earlier day, the weekday ("Thursday", "Avg Thursday 58 bpm"); a week-old cache shows no yesterday values
 - [ ] PR #44: at the largest accessibility text size: Today's hero, Plan, Week, VO₂ max, Heart trend and Run detail heroes, Profile's goal card, onboarding; onboarding with Reduce Motion; VoiceOver on the profile-photo picker
 - [ ] PR #43: Profile's hero without the chips and the goal card (PB row, race countdown with and without a prediction); Trends with no data
-- [ ] PR #42: Profile's Delete My Data button and confirmation, the reworded Sign Out confirmation; on a device, onboarding starts fresh afterwards and the widget shows "Open Pace Off"
+- [ ] PR #42: Profile's Delete My Data button and confirmation, the reworded Sign Out confirmation; on a device, onboarding starts fresh afterwards and the widget shows "Open Runlark"
 - [ ] PR #41: on a device, a run finished on Apple Watch with the phone locked stops the afternoon reminder and shows on the widget without opening the app
 - [ ] PR #40: Profile → Notifications: the Daily pushes switch, the afternoon at :30, steppers greyed out when off; on a device, the permission prompt when switching on after "Not now"
 - [ ] PR #39: the VO₂ max screen's trend line (falling / flat / rising / not enough readings) and its What it means copy
@@ -1076,7 +1079,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 - [ ] PR #30: Today's Last run card (chevron) and the run detail: start–end time, the summary tiles, the heart rate chart, the elevation profile, the splits table; a treadmill run shows "Indoor" and no elevation
 - [ ] PR #29: Today's HRV and Resting HR cards (chevron) and their detail screens: the summary line's colour, the Week / Month / 3 Months picker, the dashed baseline, the "baseline appears after N more days" line with short history, and the empty state
 - [ ] PR #28: onboarding's notifications step: "Not now" goes straight to the last step with no system prompt (and hides while the prompt is up); "Allow Notifications" still shows it; the new footnote; Profile → Notifications → "Allow notifications" shows the prompt after a "Not now"
-- [ ] PR #27: the widget (all four families) right after a run logged in the app, and after midnight before opening the app: "—", "Open Pace Off" and a grey dot; the stale entry in the systemSmall preview
+- [ ] PR #27: the widget (all four families) right after a run logged in the app, and after midnight before opening the app: "—", "Open Runlark" and a grey dot; the stale entry in the systemSmall preview
 - [ ] PR #25: the Plan tab on race day (hero "Race day", the race row marked in the week), the plan detail week with the race, and Today's plan line "… plan · Race day"; a new race plan's week 1 can show a few days already past
 - [ ] PR #20: Today's "N-day streak" label now shows before today's run, and the hero card's voice line follows the new states (streak, recovery, ran today)
 - [ ] PR #17: splash → sign-in hand-off, Health-style Today (with and without data), Plan tab (with and without a plan), Profile sheet from the avatar, Trends
@@ -1085,6 +1088,9 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
+- 2027-01-01 · New app icon, the lark, on iPhone, Apple Watch and in the app
+- 2027-01-01 · The app is called Runlark, because another running app is called Pace Off; bundle IDs, the App Group and saved data are unchanged
+- 2027-01-01 · The fitness number behind the paces is called Pace Score in the app and the App Store texts; saved plans are unchanged
 - 2026-12-31 · RC: legal texts without the placeholder note, public privacy and support pages, no unused background audio on the watch, and planned rest no longer called a skip
 - 2026-12-28 · RC: a privacy manifest in each app and extension bundle, which App Store Connect asks for since May 2024, checked in the built app by CI
 - 2026-12-26 · F-19: the coach's note after every run (seven verdicts, on Today, run detail and History, and one notification), why today's run is what it is, and Apple Intelligence's wording within `NarrationCheck` (PR #91)
@@ -1145,7 +1151,7 @@ Newest first. The loop adds one line per merged item.
 - 2026-11-08 · F-09b: Last run opens the run's detail, which now shows every figure Health recorded, heart rate over time, the elevation profile and a splits table (PR #30)
 - 2026-11-08 · F-09a: the HRV and Resting HR cards open detail screens with their baseline, a Week / Month / 3 Months chart and how readiness grades them (PR #29)
 - 2026-11-08 · Q-01: "Not now" on onboarding's notifications step moves on without asking iOS for permission (PR #28)
-- 2026-11-07 · R-09: the app reloads the widget after each refresh; its timeline turns at noon and midnight, and a day cached earlier shows "Open Pace Off", never as today's (PR #27)
+- 2026-11-07 · R-09: the app reloads the widget after each refresh; its timeline turns at noon and midnight, and a day cached earlier shows "Open Runlark", never as today's (PR #27)
 - 2026-11-06 · R-08: a slow runner's measured VO₂ max or PB is used (below VDOT 20 it's raised to 20); junk readings (outside 10–90) are ignored; the beginner default only when there's no usable measurement (PR #26)
 - 2026-11-05 · R-07a: a reachable race is the plan's last day, counted back from it, with a rest day and no hard sessions before it; R-07b blocked (PR #25)
 - 2026-11-04 · R-06: weekly distance rises at most 10% a week; plans shortened by a race date peak lower instead of jumping (PR #24)

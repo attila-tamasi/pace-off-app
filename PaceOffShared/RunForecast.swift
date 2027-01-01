@@ -1,5 +1,5 @@
 // RunForecast.swift
-// The hourly forecast as Pace Off keeps it on the phone, and when it's worth
+// The hourly forecast as Runlark keeps it on the phone, and when it's worth
 // asking Apple Weather for a new one. The morning push is written hours
 // before it fires, often from the background, where iOS gives no location:
 // so the last known place is kept beside the forecast, and both live in one

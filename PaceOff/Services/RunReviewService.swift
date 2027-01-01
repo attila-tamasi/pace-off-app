@@ -37,7 +37,7 @@ public final class RunReviewService {
     }
 
     /// The note for `run`, in the model's words when it has accepted ones.
-    /// Nil when Pace Off doesn't know what the day asked for, and on iPad,
+    /// Nil when Runlark doesn't know what the day asked for, and on iPad,
     /// which doesn't coach. Keeps the verdict in the ledger.
     public func note(for run: RunRecord, measures: Measures) async -> CoachNote? {
         guard !AppDevice.isStatisticsOnly, AppGroup.isRunnerSetUp else { return nil }
@@ -114,7 +114,7 @@ public final class RunReviewService {
         return note.reworded(by: rewording)
     }
 
-    /// The runner didn't like the model's words: the note keeps Pace Off's
+    /// The runner didn't like the model's words: the note keeps Runlark's
     /// own from now on.
     public func keepOriginal(for run: RunRecord, verdict: RunVerdict) async {
         await RunLedger.shared.updateReview(of: run) { kept in

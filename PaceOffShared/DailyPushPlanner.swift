@@ -362,7 +362,7 @@ public struct DailyPushPlanner: Sendable {
     }
 
     static let restDayBody = "Rest day on your plan. Recovery is training too."
-    static let newDayBody = "New day, new target. Open Pace Off to see yours."
+    static let newDayBody = "New day, new target. Open Runlark to see yours."
 
     /// "Strength day on your plan: Kettlebell · 35 min. No run today."
     static func strengthDayBody(_ session: StrengthSession) -> String {
@@ -396,7 +396,7 @@ public struct DailyPushPlanner: Sendable {
     private func nextMorning(plan: TrainingPlan?, tomorrow: Date, trainingBreak: TrainingBreak?,
                              units: UnitFormatter) -> (body: String, run: RunForWeather?) {
         let newDay = trainingBreak.map {
-            String(localized: "\($0.headline). One easy run ends it. Open Pace Off for today's.")
+            String(localized: "\($0.headline). One easy run ends it. Open Runlark for today's.")
         } ?? Self.newDayBody
         // Midday, so the plan's own calendar lands on the same day.
         let midday = calendar.date(bySettingHour: 12, minute: 0, second: 0, of: tomorrow) ?? tomorrow
@@ -407,7 +407,7 @@ public struct DailyPushPlanner: Sendable {
         // Today's refresh will cut the plan's run after a long break, so
         // this push doesn't name its distance.
         if let trainingBreak, trainingBreak.days >= TrainingBreak.easePlanFromDays { return (newDay, .unknown) }
-        return ("\(Self.planLine(workout, then: day.strength, units: units)). Open Pace Off for your target.",
+        return ("\(Self.planLine(workout, then: day.strength, units: units)). Open Runlark for your target.",
                 RunForWeather(workout))
     }
 
