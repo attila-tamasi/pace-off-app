@@ -83,14 +83,11 @@ struct BrandHero<Footer: View>: View {
     private var content: some View {
         VStack(spacing: 0) {
             VStack(spacing: 12) {
-                LarkMark(width: 104)
+                LarkMark(width: 88)
 
-                Text("Runlark")
-                    .scaledFont(size: 40, weight: .heavy, design: .rounded)
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.5)
-                    .foregroundStyle(.white)
-                    .shadow(color: .black.opacity(0.25), radius: 6, x: 0, y: 2)
+                Wordmark(width: 140)
+                    .padding(.horizontal, 28)
+                    .padding(.bottom, 8)
 
                 VStack(spacing: 8) {
                     Text(headline)

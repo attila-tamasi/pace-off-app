@@ -21,12 +21,9 @@ struct SplashView: View {
 
             LarkMark()
                 .overlay(alignment: .bottom) {
-                    Text("Runlark")
-                        .scaledFont(size: 40, weight: .heavy, design: .rounded)
-                        .lineLimit(1)
+                    Wordmark(width: 150)
                         .fixedSize()
-                        .foregroundStyle(.white)
-                        .offset(y: 72 + wordmarkOffset)
+                        .offset(y: 56 + wordmarkOffset)
                         .opacity(wordmarkOpacity)
                 }
         }

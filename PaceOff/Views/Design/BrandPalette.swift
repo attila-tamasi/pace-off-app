@@ -148,7 +148,7 @@ struct BrandMark: View {
 /// The lark alone, without the icon's tile, for dark backdrops. The launch
 /// screen shows the same picture at its own size, `LarkMark.launchWidth`.
 struct LarkMark: View {
-    static let launchWidth: CGFloat = 150
+    static let launchWidth: CGFloat = 128
 
     var width: CGFloat = LarkMark.launchWidth
 
@@ -158,6 +158,24 @@ struct LarkMark: View {
             .scaledToFit()
             .frame(width: width)
             .accessibilityHidden(true)
+    }
+}
+
+/// "runlark." as the artwork draws it, for dark backdrops: lowercase in the
+/// logo only, the name in text is Runlark. It grows with the text size.
+struct Wordmark: View {
+    @ScaledMetric private var width: CGFloat
+
+    init(width: CGFloat) {
+        _width = ScaledMetric(wrappedValue: width, relativeTo: .largeTitle)
+    }
+
+    var body: some View {
+        Image("Wordmark")
+            .resizable()
+            .scaledToFit()
+            .frame(idealWidth: width, maxWidth: width)
+            .accessibilityLabel("Runlark")
     }
 }
 
