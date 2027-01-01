@@ -1028,6 +1028,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
+- [ ] The lark icon: on the Home Screen in light, dark and tinted, on the watch's round app grid (wing and beak inside the circle), in Settings and pushes at small sizes, and as the mark on the splash, sign-in and welcome screens against the blue
 - [ ] The new name, Runlark: under the icon on iPhone and Apple Watch, on the splash, welcome and sign-in screens (one line at large text sizes), in the widget gallery and the watch's complication list, as the title of a push, in the Health and location prompts, and in "Hey Siri, what's my run today in Runlark"
 - [ ] Pace Score: the plan picker's intro, the plan detail's pace line, Plan settings' "Pace Score" row, and the "Training plan retuned" notification
 - [ ] PR #92 (needs a real iPhone): the birthday step skipped after allowing Health, and shown without it; the name field above the keyboard; Profile's settings as a native list (Notifications and Health open in place; only the link opens Apple Weather); ending a plan changes Today at once; the "Plan done" card after a plan's last day; run detail in miles (feet, °F by region); VoiceOver over the pace chart and Profile
@@ -1087,6 +1088,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
+- 2027-01-01 · New app icon, the lark, on iPhone, Apple Watch and in the app
 - 2027-01-01 · The app is called Runlark, because another running app is called Pace Off; bundle IDs, the App Group and saved data are unchanged
 - 2027-01-01 · The fitness number behind the paces is called Pace Score in the app and the App Store texts; saved plans are unchanged
 - 2026-12-31 · RC: legal texts without the placeholder note, public privacy and support pages, no unused background audio on the watch, and planned rest no longer called a skip

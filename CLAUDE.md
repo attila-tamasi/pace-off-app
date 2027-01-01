@@ -36,16 +36,16 @@ All targets read/write shared state through the `group.com.paceoff.app` App Grou
 
 Each of the four app and extension bundles has its own `PrivacyInfo.xcprivacy` (no tracking, nothing collected, `UserDefaults` for the App Group). Code that starts using another of Apple's required reason APIs (file timestamps, disk space, boot time, active keyboards) declares it there, in every bundle that compiles it; CI checks that the files reach the built app.
 
-The app icon is one opaque 1024×1024 PNG, the same file in the iOS, widget and watch `AppIcon.appiconset`s. iOS derives the dark and tinted appearances. Don't build an icon from SF Symbols: their licence rules them out of app icons.
+The app icon is one opaque 1024×1024 PNG, the same file in the iOS, widget and watch `AppIcon.appiconset`s. It is the owner's orange lark on near-black navy; `BrandMark` is the same picture at 512 px. iOS derives the dark and tinted appearances. Don't build an icon from SF Symbols: their licence rules them out of app icons.
 
 ## Design rules
 - iOS 26 **Liquid Glass** design language: prefer native materials (`.glassEffect`, `.background`, system backgrounds); never fake glass with manual blur/opacity hacks
-- Screens read like Apple's Health app: large titles, data in `MetricCard`s (solid `secondarySystemGroupedBackground` cards with a coloured symbol + category, a big value, an optional mini chart). Glass stays on the navigation layer (tab bar, toolbar, pills), as in Health. Colour by meaning: the icon's blue (accent) for fitness and the plan, the track orange for running, pink for heart data
+- Screens read like Apple's Health app: large titles, data in `MetricCard`s (solid `secondarySystemGroupedBackground` cards with a coloured symbol + category, a big value, an optional mini chart). Glass stays on the navigation layer (tab bar, toolbar, pills), as in Health. Colour by meaning: the brand blue (accent) for fitness and the plan, the track orange for running, pink for heart data
 - Follow Apple HIG: SF Symbols only, Dynamic Type, system colors, standard navigation. A big custom size (hero numbers, artwork symbols) uses `.scaledFont(size:weight:design:)` from `Views/Design/ScaledFont.swift`, never a fixed `.font(.system(size:))`, so it follows the text-size setting; repeating or sliding animations respect `accessibilityReduceMotion`
 - Support Dark Mode from day one; respect safe areas
 - Minimal UI: one screen = one job. Don't stuff dashboards with stats.
 - Accessibility: VoiceOver labels on interactive elements, sensible Dynamic Type behavior
-- Brand colors/gradients are centralized in `PaceOff/Views/Design/`: `BrandPalette` (the icon's blues and track oranges, `BrandMark`), `TrackBend` (the icon's running track, drawn, plus the full-screen `BrandBackdrop`) and `BrandHero`. Reuse them, don't hardcode hex values in views. Small coloured text takes `BrandPalette`'s text colours (`trackText`, `goodText`, `cautionText`, `stopText`, `tealText`), which meet the contrast minimums; the bright ones are for fills and lines. Corner radii come from `CornerRadius`, no numbers in views
+- Brand colors/gradients are centralized in `PaceOff/Views/Design/`: `BrandPalette` (the brand's blues and track oranges, `BrandMark`), `TrackBend` (the running track, drawn, plus the full-screen `BrandBackdrop`) and `BrandHero`. Reuse them, don't hardcode hex values in views. Small coloured text takes `BrandPalette`'s text colours (`trackText`, `goodText`, `cautionText`, `stopText`, `tealText`), which meet the contrast minimums; the bright ones are for fills and lines. Corner radii come from `CornerRadius`, no numbers in views
 
 ## Architecture
 - Tabs: Today · History · Trends · Plan. Profile opens as a sheet from the avatar on Today, as in Health. The selected tab lives in `AppNavigation` (`@Observable`, in `RootView.swift`, injected with `.environment`), so a screen inside one tab can switch to another

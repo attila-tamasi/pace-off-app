@@ -1,15 +1,15 @@
 // BrandPalette.swift
-// Shared brand styling, taken from the app icon: a sky-to-deep-blue
-// background with an orange running track. The splash, auth gate,
-// onboarding and the Today hero all draw from here, so the app and its
-// icon read as one piece.
+// Shared brand styling: a sky-to-deep-blue background with an orange
+// running track, from the app's first icon. The splash, auth gate,
+// onboarding and the Today hero all draw from here. The icon since is the
+// orange lark on navy (`BrandMark`).
 
 import SwiftUI
 import UIKit
 
 enum BrandPalette {
 
-    // MARK: - Colours (sampled from the icon)
+    // MARK: - Colours (the icon below is the first one)
 
     /// Light sky blue, the icon's top-leading corner.
     static let sky = Color(red: 0.17, green: 0.53, blue: 0.99)
