@@ -34,7 +34,7 @@ They are the app's real screens with a sample runner's data: `StoreScreen` on iP
 
 ## Header and search results (`artwork/`)
 
-`universal.png` (5244 × 2950, no alpha) fills both places on App Store Connect's "Header and Search Results" tab. It is the first iPhone screenshot's Today screen on the brand's blue with the track behind it, with the target card inside the area Apple never crops. `universal.html` is its source; render it again when that screenshot changes.
+`universal.png` (5244 × 2950, no alpha) fills both places on App Store Connect's "Header and Search Results" tab. It is the owner's photo of a runner at dawn, with the lark and the lowercase "runlark." wordmark inside the area Apple never crops (1402 × 962 at x 1921, y 660). The wordmark is lowercase in artwork only; in text the name is Runlark.
 
 The support page (https://nextcute.com/pace-off/) and the privacy policy (https://nextcute.com/pace-off/privacy.html) are on the owner's website, not in this repository. The privacy page says the same as the app's Legal screen (`LegalView`): change the two together.
 
