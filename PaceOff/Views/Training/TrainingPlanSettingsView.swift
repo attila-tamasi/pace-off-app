@@ -1,6 +1,6 @@
 // TrainingPlanSettingsView.swift
 // Mini settings sheet for the currently-active training plan. Lets the user
-// see the long-run day, the VDOT used, and end the plan. To switch tier or
+// see the long-run day, the Pace Score used, and end the plan. To switch tier or
 // long-run day mid-plan, end this plan and pick a new one — that's simpler
 // than partial regeneration and avoids surprising progress loss.
 
@@ -26,7 +26,7 @@ struct TrainingPlanSettingsView: View {
                         } else {
                             LabeledContent("Long-run day", value: plan.longRunDay.displayName)
                             LabeledContent("Cross training", value: plan.crossTraining?.displayName ?? String(localized: "None"))
-                            LabeledContent("VDOT", value: String(format: "%.0f", plan.vdot))
+                            LabeledContent("Pace Score", value: String(format: "%.0f", plan.vdot))
                         }
                         LabeledContent(
                             plan.startsLater() ? "Starts" : "Started",

@@ -2,12 +2,15 @@
 // Produces a concrete `TrainingPlan` from (race goal, VO₂ max / PB, age,
 // tier, long-run day). Pure-Swift, `Sendable`, no I/O.
 //
-// Pace math: **Jack Daniels' VDOT methodology** ("Daniels' Running Formula").
+// Pace math: the published equations of Daniels and Gilbert ("Oxygen
+// Power", 1979). Only the equations are used: no table of theirs is stored
+// or shipped. `vdot` is the name in code and in saved plans; VDOT is a
+// trademark of The Run SMART Project, so a runner reads "Pace Score".
 //
 // Two formulas underlie everything below:
 //
 // 1. **VO₂ demand** of running at velocity v (m/min):
-//      VO₂(v) = -4.6 + 0.182258·v + 0.000104·v²       (Daniels 1998/2014)
+//      VO₂(v) = -4.6 + 0.182258·v + 0.000104·v²
 //
 // 2. **Fraction of VO₂ max** sustainable for time t (minutes) of all-out
 //    running:
@@ -25,10 +28,8 @@
 //   I (interval) ≈ 98%   ← VO₂ max stimulus
 // Solving VO₂(v) = pct·VDOT for v gives the velocity, then sec/km.
 //
-// None of this aims to replicate Daniels' published tables exactly — we
-// trade ±a-few-seconds-per-km of nominal accuracy for a clean, dependency-
-// free implementation. Tests assert paces match the published 5K @ 20:00
-// table within 5 s/km, which is well inside coach-tolerance.
+// The intensities are single midpoints, so the paces are our own and can
+// differ from other calculators' by a few seconds per km.
 
 import Foundation
 
@@ -130,8 +131,8 @@ public struct VDOTCalculator: Sendable {
 
 // MARK: - Training intensity targets
 
-/// Daniels' standard intensity zones, expressed as a fraction of VDOT
-/// (≈ %VO₂ max). Midpoints chosen from his published ranges so a single
+/// The training intensities, as a fraction of VDOT (≈ %VO₂ max). Each is
+/// one midpoint of the usual range for that kind of run, so a single
 /// number maps to a single pace; the generator emits a band around it.
 public enum TrainingIntensity: Sendable {
     case easy

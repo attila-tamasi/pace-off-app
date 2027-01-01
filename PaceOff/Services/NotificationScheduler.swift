@@ -189,7 +189,7 @@ public final class NotificationScheduler {
         content.title = "Training plan retuned"
         let direction = new > old ? "up" : "down"
         content.body = String(
-            format: "Your fitness moved %@ (VDOT %.0f → %.0f). Remaining workouts now target your current paces.",
+            format: "Your fitness moved %@ (Pace Score %.0f → %.0f). Remaining workouts now target your current paces.",
             direction, old, new
         )
         content.sound = .default

@@ -1028,6 +1028,7 @@ All done.
 
 The loop works in a cloud session with no simulator: CI proves a change compiles and the tests pass, not how it looks. Every merged PR that changes UI is added here. The owner ticks it after a look on a device, in Light and Dark Mode.
 
+- [ ] Pace Score: the plan picker's intro, the plan detail's pace line, Plan settings' "Pace Score" row, and the "Training plan retuned" notification
 - [ ] PR #92 (needs a real iPhone): the birthday step skipped after allowing Health, and shown without it; the name field above the keyboard; Profile's settings as a native list (Notifications and Health open in place; only the link opens Apple Weather); ending a plan changes Today at once; the "Plan done" card after a plan's last day; run detail in miles (feet, °F by region); VoiceOver over the pace chart and Profile
 - [ ] PR #91 (needs an iPhone with Apple Intelligence, 15 Pro or later): after a run, the notification, Today's run card with the note, and the run's own screen: read ten notes marked "Written by Apple Intelligence" and check that none says something the numbers don't; "Use the original wording"; Profile's "Notes by Apple Intelligence" switch. On any iPhone: Today's hero opens "Why this today"; the morning push on a yellow or red day leads with the reason; History's verdict under each run since the ledger began
 - [ ] PR #87: the plan picker's "New or coming back" cards (first after a month away or with no runs, else last), the run days menu, the plan preview, the Plan tab during the plan (sessions done, Repeat a week, All weeks) and after it ("30 minutes, no walk breaks"), Today on a session day; on a real Apple Watch: the tap when a run turns into a walk with the wrist down, in our app, and "Run" / "Walk" step names in Apple's Workout app
@@ -1051,7 +1052,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 - [ ] PR #65: the readiness screen's Sleep card (teal bed, "6:42 asleep", "18% below your 14-night average of 8:10", its grade dot) under HRV and Resting HR, and the three-signal rules card
 - [ ] PR #64: on the first open after updating, Health's permission sheet asks for Sleep once (an existing runner, not through onboarding); afterwards the readiness card's sentence on a short night ("Less sleep than usual last night — keep it easy.")
 - [ ] PR #63: Profile's prediction line "Projected from your 10 km best on 3 Nov (45:00)."
-- [ ] PR #62: the plan detail's pace line ("Paces from your 10 km on 3 Nov (48:12). VDOT 47.") under the chips, at large text sizes too
+- [ ] PR #62: the plan detail's pace line ("Paces from your 10 km on 3 Nov (48:12). Pace Score 47.") under the chips, at large text sizes too
 - [ ] PR #61: Profile's "Best efforts" card (under goal and prediction), run detail's "Best efforts" section under the splits with the orange "Best" mark, and the "New best: …" notification after a fast run
 - [ ] PR #59 (needs a real iPhone and Apple Watch): the Plan tab's "Send workouts to Apple Watch" row and its permission prompt; the next seven days' runs in the watch's Workout app under Pace Off; start a threshold session and check the warm-up, the reps with their pace alerts, the jogs and the cool-down; how many workouts the watch accepts; whether Workout Buddy speaks during one; switching off removes them
 - [ ] PR #57: on a fresh install, the Health permission sheet lists only read access (no "Pace Off would like to update" section); the background refresh and the workout observer still wake the app (Q-07's check)
@@ -1085,6 +1086,7 @@ The loop works in a cloud session with no simulator: CI proves a change compiles
 
 Newest first. The loop adds one line per merged item.
 
+- 2027-01-01 · The fitness number behind the paces is called Pace Score in the app and the App Store texts; saved plans are unchanged
 - 2026-12-31 · RC: legal texts without the placeholder note, public privacy and support pages, no unused background audio on the watch, and planned rest no longer called a skip
 - 2026-12-28 · RC: a privacy manifest in each app and extension bundle, which App Store Connect asks for since May 2024, checked in the built app by CI
 - 2026-12-26 · F-19: the coach's note after every run (seven verdicts, on Today, run detail and History, and one notification), why today's run is what it is, and Apple Intelligence's wording within `NarrationCheck` (PR #91)

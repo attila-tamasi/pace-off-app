@@ -35,7 +35,7 @@ KNOW WHAT TO RUN TODAY
 
 FOLLOW A PLAN TO RACE DAY
 • Plans for 5K, 10K, half marathon and marathon, at 3 levels
-• Paces worked out from your own fitness with Daniels' VDOT method, and adjusted as it changes
+• Paces worked out from your Pace Score, one number for your fitness, and adjusted as it changes
 • Your race is the last day of the plan, with a taper before it
 • Optional strength sessions with a kettlebell or free weights
 
