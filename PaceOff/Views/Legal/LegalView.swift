@@ -148,7 +148,7 @@ struct LegalView: View {
     }
 
     private static var lastUpdated: String {
-        String(localized: "December 2026")
+        String(localized: "January 2027")
     }
 }
 
