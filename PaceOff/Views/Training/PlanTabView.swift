@@ -193,14 +193,14 @@ private struct ActivePlanView: View {
                 .font(.system(.body, design: .rounded, weight: .medium))
                 .foregroundStyle(.white)
                 .fixedSize(horizontal: false, vertical: true)
-                .padding(.trailing, 96)
+                .padding(.trailing, 120)
 
             if let notes = workout?.notes(in: .runner), workout?.kind != .rest {
                 Text(notes)
                     .font(.system(.footnote, design: .rounded))
                     .foregroundStyle(.white.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.trailing, 96)
+                    .padding(.trailing, 120)
             }
 
             if let strength {
@@ -210,7 +210,7 @@ private struct ActivePlanView: View {
                     .font(.system(.footnote, design: .rounded))
                     .foregroundStyle(.white.opacity(0.85))
                     .fixedSize(horizontal: false, vertical: true)
-                    .padding(.trailing, 96)
+                    .padding(.trailing, 120)
             }
         }
         .padding(20)
