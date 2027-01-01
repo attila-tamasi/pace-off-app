@@ -366,7 +366,7 @@ private struct ActivePlanView: View {
                 set: { on in Task { await watch.setEnabled(on) } }
             ))
             Text(watch.isDenied
-                 ? "Pace Off isn't allowed to schedule workouts. You can allow it in Settings."
+                 ? "Runlark isn't allowed to schedule workouts. You can allow it in Settings."
                  : plan.runWalk == nil
                  ? "The next seven days' runs appear in the Workout app on your watch, with pace alerts."
                  : "The next seven days' sessions appear in the Workout app on your watch, which tells you when to run and when to walk.")

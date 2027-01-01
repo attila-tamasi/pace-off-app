@@ -70,7 +70,7 @@ final class WidgetCacheTests: XCTestCase {
     }
 
     func test_noTarget_isEmpty() {
-        let cache = WidgetCache(voiceLine: "Open Pace Off.", planSummary: "Rest")
+        let cache = WidgetCache(voiceLine: "Open Runlark.", planSummary: "Rest")
         XCTAssertEqual(cache.asOf(date(day: 6, hour: 9)), .empty)
     }
 

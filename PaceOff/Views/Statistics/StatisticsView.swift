@@ -391,7 +391,7 @@ struct NoRunsView: View {
         ContentUnavailableView {
             Label("No runs on this iPad yet", systemImage: "figure.run")
         } description: {
-            Text("Your runs arrive from your iPhone through iCloud. Turn on Health in Settings, under your name and iCloud, on both devices. Then check that Pace Off may read your workouts in the Health app.")
+            Text("Your runs arrive from your iPhone through iCloud. Turn on Health in Settings, under your name and iCloud, on both devices. Then check that Runlark may read your workouts in the Health app.")
         } actions: {
             Button("Open Health") {
                 if let url = URL(string: "x-apple-health://") { openURL(url) }

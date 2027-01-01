@@ -111,7 +111,7 @@ struct WatchTodayView: View {
         VStack(alignment: .leading, spacing: 6) {
             Label("No run for today yet", systemImage: "iphone")
                 .font(.headline)
-            Text("Open Pace Off on your iPhone to get today's run. You can still run without a goal.")
+            Text("Open Runlark on your iPhone to get today's run. You can still run without a goal.")
                 .font(.footnote)
                 .foregroundStyle(.secondary)
         }
@@ -152,7 +152,7 @@ private struct ProblemNote: View {
         Label {
             switch problem {
             case .healthAccess:
-                Text("Pace Off can't save runs. Allow Workouts in Settings › Health › Apps on this watch, then start again.")
+                Text("Runlark can't save runs. Allow Workouts in Settings › Health › Apps on this watch, then start again.")
             case .couldNotStart:
                 Text("The run didn't start. End any other workout, then try again.")
             }

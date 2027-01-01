@@ -213,7 +213,7 @@ private struct WelcomeStep: View {
     var body: some View {
         OnboardingStepScaffold(
             progress: OnboardingStep.welcome.progress,
-            title: "Welcome to Pace Off.",
+            title: "Welcome to Runlark.",
             subtitle: AppDevice.isStatisticsOnly
                 ? "Your running statistics, on a big screen. The daily target and your training plan stay on your iPhone."
                 : "A running coach that knows when to push you and when you need rest. Setup takes about 60 seconds.",
@@ -349,7 +349,7 @@ private struct HealthPermissionStep: View {
         OnboardingStepScaffold(
             progress: OnboardingStep.health.progress,
             title: "Read your run data.",
-            subtitle: "Pace Off computes everything on-device from your Apple Health data. Nothing is uploaded anywhere.",
+            subtitle: "Runlark computes everything on-device from your Apple Health data. Nothing is uploaded anywhere.",
             primaryTitle: isRequesting ? "Requesting…" : "Allow Health Access",
             primaryEnabled: !isRequesting,
             onPrimary: { Task { await onAllow() } },
@@ -596,7 +596,7 @@ private struct DoneStep: View {
             subtitle: AppDevice.isStatisticsOnly
                 ? "Your statistics fill in as your runs arrive from Apple Health."
                 : "Your Today screen is ready. Your first target lands in a moment.",
-            primaryTitle: "Open Pace Off",
+            primaryTitle: "Open Runlark",
             onPrimary: onFinish,
             onBack: nil
         ) {

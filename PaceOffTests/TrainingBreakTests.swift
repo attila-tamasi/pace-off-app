@@ -1,5 +1,5 @@
 // TrainingBreakTests.swift
-// Covers what Pace Off does when the runner stops running: when it speaks
+// Covers what Runlark does when the runner stops running: when it speaks
 // up, that the voice line, the plan and the pushes follow, and that a run
 // today ends it.
 
@@ -127,7 +127,7 @@ final class TrainingBreakTests: XCTestCase {
 
     func test_nextMorning_countsTheDay() {
         XCTAssertEqual(pushes(gap: 22).first { $0.slot == .nextMorning }?.body,
-                       "23 days without a run. One easy run ends it. Open Pace Off for today's.")
+                       "23 days without a run. One easy run ends it. Open Runlark for today's.")
         XCTAssertEqual(pushes(gap: 2).first { $0.slot == .nextMorning }?.body, DailyPushPlanner.newDayBody)
     }
 }

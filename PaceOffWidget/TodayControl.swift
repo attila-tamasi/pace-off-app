@@ -1,5 +1,5 @@
 // TodayControl.swift
-// A Control Center (and Lock Screen) control that opens Pace Off on Today.
+// A Control Center (and Lock Screen) control that opens Runlark on Today.
 
 import AppIntents
 import SwiftUI
@@ -13,6 +13,6 @@ struct TodayControl: ControlWidget {
             }
         }
         .displayName("Today's Run")
-        .description("Opens Pace Off on Today.")
+        .description("Opens Runlark on Today.")
     }
 }

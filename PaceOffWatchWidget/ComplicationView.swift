@@ -89,7 +89,7 @@ struct ComplicationView: View {
 
     private var rectangular: some View {
         VStack(alignment: .leading, spacing: 0) {
-            Label(day?.title ?? "Pace Off", systemImage: symbol)
+            Label(day?.title ?? "Runlark", systemImage: symbol)
                 .font(.headline)
                 .widgetAccentable()
             if let day, let distance {
@@ -98,7 +98,7 @@ struct ComplicationView: View {
                 Text(isDone ? String(localized: "Done") : day.paceText(in: units) ?? "")
                     .foregroundStyle(.secondary)
             } else {
-                Text(day?.strengthSummary ?? day?.voiceLine ?? String(localized: "Open Pace Off on iPhone"))
+                Text(day?.strengthSummary ?? day?.voiceLine ?? String(localized: "Open Runlark on iPhone"))
                     .foregroundStyle(.secondary)
                     .lineLimit(2)
             }
@@ -115,7 +115,7 @@ struct ComplicationView: View {
     }
 
     private var spoken: String {
-        guard let day else { return String(localized: "Open Pace Off on iPhone") }
+        guard let day else { return String(localized: "Open Runlark on iPhone") }
         if isDone { return String(localized: "Today's run is done") }
         return [day.title, distance].compactMap { $0 }.joined(separator: ", ")
     }

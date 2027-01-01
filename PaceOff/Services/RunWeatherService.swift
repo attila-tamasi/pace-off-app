@@ -28,7 +28,7 @@ public final class RunWeatherService {
 
     /// The Profile switch, stored in App Group defaults.
     public private(set) var isEnabled: Bool
-    /// iOS doesn't give Pace Off the location: only Settings can change that.
+    /// iOS doesn't give Runlark the location: only Settings can change that.
     public private(set) var isDenied = false
     /// The last forecast fetched. Whoever quotes it checks `isFresh(at:)`.
     public private(set) var forecast: RunForecast?

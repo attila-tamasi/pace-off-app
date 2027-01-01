@@ -1,5 +1,5 @@
 // HealthKitService.swift
-// All HealthKit reads and writes for Pace Off.
+// All HealthKit reads and writes for Runlark.
 // PRD §12.2 — full set of running dynamics types.
 
 import Foundation
@@ -893,7 +893,7 @@ public final class HealthKitService {
     @ObservationIgnored private var observerQueries: [HKObserverQuery] = []
 
     /// Watches for new workouts and VO₂ max readings, with background
-    /// delivery, so a finished run reaches Pace Off without the app being
+    /// delivery, so a finished run reaches Runlark without the app being
     /// opened. `onUpdate` runs for each change and gets a completion to
     /// call once the change is handled, as HealthKit requires. Started at
     /// most once per launch; call it at launch (once onboarding has asked

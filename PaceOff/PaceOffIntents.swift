@@ -8,7 +8,7 @@ import Foundation
 
 struct RunTodayIntent: AppIntent {
     static var title: LocalizedStringResource { "Today's Run" }
-    static var description: IntentDescription { IntentDescription("Says today's run from Pace Off: the plan's workout or the daily target.") }
+    static var description: IntentDescription { IntentDescription("Says today's run from Runlark: the plan's workout or the daily target.") }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let answer = SiriAnswer.runToday(WidgetCache.load(from: AppGroup.sharedDefaults), units: .runner)
@@ -18,7 +18,7 @@ struct RunTodayIntent: AppIntent {
 
 struct ReadinessIntent: AppIntent {
     static var title: LocalizedStringResource { "Today's Readiness" }
-    static var description: IntentDescription { IntentDescription("Says today's readiness from Pace Off and why.") }
+    static var description: IntentDescription { IntentDescription("Says today's readiness from Runlark and why.") }
 
     func perform() async throws -> some IntentResult & ProvidesDialog {
         let answer = SiriAnswer.readiness(WidgetCache.load(from: AppGroup.sharedDefaults))

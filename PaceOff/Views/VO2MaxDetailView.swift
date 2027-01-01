@@ -138,7 +138,7 @@ struct VO2MaxDetailView: View {
                 Text("There's no reference range for your age: the data covers ages 20 to 79. Your own trend is what counts.")
                     .font(.system(.body, design: .rounded))
             } else {
-                Text("The average range depends on sex, and Health has none set. Whom should Pace Off compare you with?")
+                Text("The average range depends on sex, and Health has none set. Whom should Runlark compare you with?")
                     .font(.system(.body, design: .rounded))
             }
             if healthSex == nil, let userAge, (20...79).contains(userAge) {
@@ -333,7 +333,7 @@ struct VO2MaxDetailView: View {
             Text("It climbs when you run regularly and falls when you skip weeks. One reading up or down means little; weeks in one direction mean a lot.")
                 .font(.system(.body, design: .rounded))
             if navigation != nil {
-                Text("Pace Off reads the trend of your last 4 weeks, once there are at least 3 readings over 2 weeks. A falling trend adds 15% to today's target, a flat one 10%, a rising one nothing. Skipped days, recovery and readiness still apply on top.")
+                Text("Runlark reads the trend of your last 4 weeks, once there are at least 3 readings over 2 weeks. A falling trend adds 15% to today's target, a flat one 10%, a rising one nothing. Skipped days, recovery and readiness still apply on top.")
                     .font(.system(.body, design: .rounded))
             }
         }

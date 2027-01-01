@@ -8,7 +8,7 @@ import Foundation
 
 public enum SiriAnswer {
 
-    public static let openApp = "Open Pace Off to get today's target."
+    public static let openApp = "Open Runlark to get today's target."
 
     /// "Today's run: 8.0 km · 5:25–5:45/km.", "Rest day today.", "Today's
     /// run is done: 6 km."

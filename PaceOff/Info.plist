@@ -9,7 +9,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Pace Off</string>
+	<string>Runlark</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -17,7 +17,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>Runlark</string>
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
@@ -29,14 +29,14 @@
 	<key>ITSAppUsesNonExemptEncryption</key>
 	<false/>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pace Off reads your VO₂ max, runs, heart rate, sleep, running dynamics, workout routes, date of birth and sex from Apple Health to compute today's push target, compare your VO₂ max with people your age, and visualize your runs on a map. Your health data never leaves your device.</string>
+	<string>Runlark reads your VO₂ max, runs, heart rate, sleep, running dynamics, workout routes, date of birth and sex from Apple Health to compute today's push target, compare your VO₂ max with people your age, and visualize your runs on a map. Your health data never leaves your device.</string>
 	<!-- The app only reads Health, but App Store Connect asks for this key of any app with HealthKit (ITMS-90683). -->
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Pace Off on iPhone only reads from Apple Health. The runs you record with Pace Off on Apple Watch are saved to Apple Health by the watch.</string>
+	<string>Runlark on iPhone only reads from Apple Health. The runs you record with Runlark on Apple Watch are saved to Apple Health by the watch.</string>
 	<key>NSLocationDefaultAccuracyReduced</key>
 	<true/>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Pace Off asks Apple Weather for the forecast around you, to tell you when to run. Your approximate location goes to Apple Weather only.</string>
+	<string>Runlark asks Apple Weather for the forecast around you, to tell you when to run. Your approximate location goes to Apple Weather only.</string>
 	<key>UIApplicationSceneManifest</key>
 	<dict>
 		<key>UIApplicationSupportsMultipleScenes</key>

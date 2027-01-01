@@ -46,7 +46,7 @@ final class PushTargetEngineTests: XCTestCase {
 
     func test_target_forARunnerSeenBefore_isTheRestartTarget_evenWithNoRunInTheWindow() {
         // Back after more than 90 days off: the snapshot holds no run, but
-        // Pace Off has seen this runner run, so it's a restart, not a start.
+        // Runlark has seen this runner run, so it's a restart, not a start.
         let today = Date()
         let inputs = PushTargetEngine.Inputs(today: today, runs: [], vo2Max: [], restingHeartRate: [])
         let target = engine.target(inputs, hasRunBefore: true)

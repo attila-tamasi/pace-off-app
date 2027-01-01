@@ -20,6 +20,13 @@ final class CopyStyleTests: XCTestCase {
         XCTAssertEqual(found, [], "VDOT or Daniels in text a runner can see")
     }
 
+    /// Another running app is called Pace Off: this one is Runlark. Only the
+    /// code's own names (`PaceOff`, `paceoff.`) keep the old one.
+    func testNoOldAppNameInCopy() throws {
+        let found = try lines { $0.contains("Pace Off") }
+        XCTAssertEqual(found, [], "The app's old name in text a runner can see")
+    }
+
     func testOnlyVDOTInTextCounts() {
         XCTAssertTrue(Self.namesVDOT("LabeledContent(\"VDOT\", value: text)"))
         XCTAssertTrue(Self.namesVDOT("Text(\"Paces by Daniels' method\")"))

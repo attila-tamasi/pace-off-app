@@ -246,7 +246,7 @@ final class DailyPushPlannerTests: XCTestCase {
     func test_nextMorning_namesTomorrowsPlanWorkout() {
         // Thursday evening; Friday is an easy day in the plan.
         let next = allPushes(now: date(day: 8, hour: 22), runs: [run(day: 5)], plan: plan()).last
-        XCTAssertEqual(next?.body, "Today's plan: \(easy.summary). Open Pace Off for your target.")
+        XCTAssertEqual(next?.body, "Today's plan: \(easy.summary). Open Runlark for your target.")
 
         // Wednesday evening; Thursday is a planned rest day.
         let beforeRest = allPushes(now: date(day: 7, hour: 22), runs: [run(day: 5)], plan: plan()).last
@@ -302,7 +302,7 @@ final class DailyPushPlannerTests: XCTestCase {
         // Monday evening: Tuesday's easy run, then strength.
         let monday = allPushes(now: date(day: 5, hour: 22), runs: [], plan: strengthPlan())
         XCTAssertEqual(monday.last?.body,
-                       "Today's plan: \(easy.summary), then strength (Kettlebell · 35 min). Open Pace Off for your target.")
+                       "Today's plan: \(easy.summary), then strength (Kettlebell · 35 min). Open Runlark for your target.")
     }
 
     func test_aStrengthDay_isNoSkip() {

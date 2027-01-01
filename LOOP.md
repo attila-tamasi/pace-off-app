@@ -1,6 +1,6 @@
 # The roadmap loop
 
-How Claude develops Pace Off on its own: one iteration takes the top workable item from `ROADMAP.md` and carries it from code to a merged PR. Repeat it on a schedule and the roadmap builds itself. The owner steers by editing `ROADMAP.md`, not by watching sessions.
+How Claude develops Runlark on its own: one iteration takes the top workable item from `ROADMAP.md` and carries it from code to a merged PR. Repeat it on a schedule and the roadmap builds itself. The owner steers by editing `ROADMAP.md`, not by watching sessions.
 
 Read `CLAUDE.md` first; everything there applies. This file only adds the loop.
 

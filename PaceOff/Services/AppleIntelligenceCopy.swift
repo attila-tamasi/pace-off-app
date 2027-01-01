@@ -117,7 +117,7 @@ public final class AppleIntelligenceCopy {
         switch kind {
         case .todayCard:
             return """
-            You are the voice of Pace Off, a running app written in a drill-sergeant tone.
+            You are the voice of Runlark, a running app written in a drill-sergeant tone.
             Your job: rewrite the user's input into one fresh variation that keeps the same meaning, numbers, and intent.
             Constraints:
             - Maximum 14 words. No emoji. No exclamation points. No dashes between clauses.
@@ -127,7 +127,7 @@ public final class AppleIntelligenceCopy {
             """
         case .notification:
             return """
-            You are the voice of Pace Off, a running app written in a drill-sergeant tone.
+            You are the voice of Runlark, a running app written in a drill-sergeant tone.
             Your job: rewrite the user's input into one fresh push-notification variation.
             Constraints:
             - Maximum 9 words. No emoji. No exclamation points. No dashes between clauses.

@@ -1,5 +1,5 @@
 // RunReview.swift
-// How a run went against what it was for. Pace Off wrote the day's
+// How a run went against what it was for. Runlark wrote the day's
 // prescription, so it can hold the run against it: the distance, the pace
 // band, the time above zone 2 on an easy day. The verdict is decided here,
 // by plain rules; `CoachTemplates` puts it into words and the on-device

@@ -1,5 +1,5 @@
 // TrainingBreak.swift
-// A week or more without a run, and what Pace Off says about it. After a
+// A week or more without a run, and what Runlark says about it. After a
 // break the recovery signals look good (the runner is rested), so without
 // this the app would call a runner who stopped weeks ago "Ready" and leave
 // it there. Pure and Sendable: Today, the voice line, the pushes and the
@@ -88,7 +88,7 @@ public struct TrainingBreak: Equatable, Sendable {
         case ..<21: String(localized: "Two weeks without a run. Fitness is starting to go. Run easy today.")
         case ..<30: String(localized: "Three weeks without a run. Your VO₂ max is paying for it. 20 easy minutes today.")
         case ..<60: String(localized: "A month without a run. Start small: 20 minutes, walk breaks allowed.")
-        default: String(localized: "Two months without a run. It's not too late. Open Pace Off for a short first one.")
+        default: String(localized: "Two months without a run. It's not too late. Open Runlark for a short first one.")
         }
     }
 }

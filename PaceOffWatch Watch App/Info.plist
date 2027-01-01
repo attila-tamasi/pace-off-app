@@ -5,7 +5,7 @@
 	<key>CFBundleDevelopmentRegion</key>
 	<string>$(DEVELOPMENT_LANGUAGE)</string>
 	<key>CFBundleDisplayName</key>
-	<string>Pace Off</string>
+	<string>Runlark</string>
 	<key>CFBundleExecutable</key>
 	<string>$(EXECUTABLE_NAME)</string>
 	<key>CFBundleIdentifier</key>
@@ -13,7 +13,7 @@
 	<key>CFBundleInfoDictionaryVersion</key>
 	<string>6.0</string>
 	<key>CFBundleName</key>
-	<string>$(PRODUCT_NAME)</string>
+	<string>Runlark</string>
 	<key>CFBundlePackageType</key>
 	<string>$(PRODUCT_BUNDLE_PACKAGE_TYPE)</string>
 	<key>CFBundleShortVersionString</key>
@@ -35,10 +35,10 @@
 		<string>location</string>
 	</array>
 	<key>NSHealthShareUsageDescription</key>
-	<string>Pace Off reads your runs and running dynamics from Apple Health.</string>
+	<string>Runlark reads your runs and running dynamics from Apple Health.</string>
 	<key>NSHealthUpdateUsageDescription</key>
-	<string>Pace Off saves the runs you record on this watch, with their routes, to Apple Health.</string>
+	<string>Runlark saves the runs you record on this watch, with their routes, to Apple Health.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
-	<string>Pace Off records your route while you run, so your iPhone can show it on a map.</string>
+	<string>Runlark records your route while you run, so your iPhone can show it on a map.</string>
 </dict>
 </plist>

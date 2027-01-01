@@ -92,7 +92,7 @@ public final class WatchWorkoutScheduler {
         #endif
     }
 
-    /// Removes every workout Pace Off scheduled.
+    /// Removes every workout Runlark scheduled.
     public func removeAll() async {
         #if canImport(WorkoutKit)
         await WorkoutScheduler.shared.removeAllWorkouts()
