@@ -1,7 +1,7 @@
 // LegalView.swift
 // Enum-driven scrollable long-form legal screens. The terms and the
-// privacy policy say the same as the public pages, nextcute.com/runlark/
-// (`public/runlark/` in the nextcute-website repository): change them together.
+// privacy policy say the same as the public pages, nextcute.com/pace-off/
+// (`public/pace-off/` in the nextcute-website repository): change them together.
 
 import SwiftUI
 
@@ -122,7 +122,7 @@ struct LegalView: View {
             section("Your controls",
                     "Delete My Data in Profile erases what the App keeps on the iPhone. You can turn off Health access in the Health app and location in Settings, and deleting the App removes its data. Runs saved to Apple Health stay there until you delete them in Health.")
             section("Changes and contact",
-                    "When this policy changes, the new version appears here with a new date. Runlark is made by Attila Tamasi. Questions go to [info@nextcute.com](mailto:info@nextcute.com). The full policy, with your rights under the GDPR, is on [nextcute.com](https://nextcute.com/runlark/privacy.html).")
+                    "When this policy changes, the new version appears here with a new date. Runlark is made by Attila Tamasi. Questions go to [info@nextcute.com](mailto:info@nextcute.com). The full policy, with your rights under the GDPR, is on [nextcute.com](https://nextcute.com/pace-off/privacy.html).")
         }
     }
 

@@ -90,13 +90,13 @@ The first version of Runlark.
 **Support URL**
 
 ```
-https://nextcute.com/runlark/
+https://nextcute.com/pace-off/
 ```
 
 **Privacy Policy URL**
 
 ```
-https://nextcute.com/runlark/privacy.html
+https://nextcute.com/pace-off/privacy.html
 ```
 
 ## App
