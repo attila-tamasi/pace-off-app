@@ -204,7 +204,8 @@ final class GoalPredictionServiceTests: XCTestCase {
     }
 
     func test_predict_oldPBOnly_isPenalisedForAge() {
-        let today = Date()
+        // A fixed day, so the PB is ten years old whenever the test runs.
+        let today = Calendar.current.date(from: DateComponents(year: 2025, month: 6, day: 15, hour: 9))!
         let pb = PersonalBest(durationSeconds: 2700, year: 2015, distance: .tenK)  // 10-year-old 45:00 10K
         let p = service.predict(goal: .tenK,
                                 runs: [],
@@ -216,8 +217,7 @@ final class GoalPredictionServiceTests: XCTestCase {
         // 10y decay ≈ +7.8%. 2700 × 1.078 ≈ 2,910.
         XCTAssertEqual(p.projectedTimeSeconds, 2_910, accuracy: 60)
         if case .agedPersonalBest(let years) = p.basis {
-            // Tolerate 9 or 10 here in case the test runs early/late in the calendar year.
-            XCTAssertTrue(years >= 9 && years <= 11, "Got \(years)y")
+            XCTAssertEqual(years, 10)
         } else {
             XCTFail("Expected aged-PB basis, got \(p.basis)")
         }
