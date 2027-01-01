@@ -271,13 +271,13 @@ struct VO2MaxDetailView: View {
                     y: .value("VO₂ Max", snap.value)
                 )
                 .interpolationMethod(.monotone)
-                .foregroundStyle(.tint)
+                .foregroundStyle(BrandPalette.fitness)
 
                 PointMark(
                     x: .value("Date", snap.date),
                     y: .value("VO₂ Max", snap.value)
                 )
-                .foregroundStyle(.tint)
+                .foregroundStyle(BrandPalette.fitness)
                 .symbolSize(24)
             }
         }

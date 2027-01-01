@@ -131,7 +131,7 @@ struct VO2MaxForecastCard: View {
                     y: .value("VO₂ Max", reading.value)
                 )
                 .interpolationMethod(.monotone)
-                .foregroundStyle(.tint)
+                .foregroundStyle(BrandPalette.fitness)
             }
         }
         .chartYScale(domain: yDomain)
